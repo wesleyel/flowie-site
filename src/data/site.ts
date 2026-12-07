@@ -43,7 +43,7 @@ export const I18N = {
     nav_docs: 'Docs',
     nav_changelog: 'Changelog',
     nav_roadmap: 'Roadmap',
-    nav_community: 'Community',
+    nav_community: 'Discussions',
     nav_download: 'Download',
     nav_web: 'Web App',
     star: 'Star',
@@ -63,7 +63,7 @@ export const I18N = {
       {
         icon: 'zap',
         title: 'Instant at scale',
-        text: 'Drawn on the GPU with GPUI; only visible rows render, so 13,505 bullets lay out in 1.3 ms.',
+        text: 'Drawn on the GPU with GPUI; only visible rows render so massive outlines stay responsive.',
       },
       {
         icon: 'lock',
@@ -80,13 +80,6 @@ export const I18N = {
         title: 'Self-hosted Docker sync',
         text: 'Keep devices in step with <code>flowie-server</code> from GitHub Container Registry, with field-level offline merging.',
       },
-    ],
-    bench_caption: "Measured on Apple M4 with 13,505 bullets (5× Bike's Moby-Dick):",
-    bench_items: [
-      { value: '42 ms', label: 'Import 13,505 bullets' },
-      { value: '1.3 ms', label: 'Lay out all expanded' },
-      { value: '9.6 MB', label: 'Memory footprint' },
-      { value: '6 ms', label: 'Read 6.4 MB Markdown' },
     ],
     platforms_eyebrow: 'Platforms',
     platforms_title: 'One outline, everywhere you work.',
@@ -207,7 +200,7 @@ export const I18N = {
       {
         icon: 'zap',
         title: '上万条目依然瞬时响应',
-        text: '基于 GPUI 在 GPU 上绘制，只渲染可见行，13,505 条大纲全展开排版仅需 1.3 ms。',
+        text: '基于 GPUI 在 GPU 上绘制，只渲染屏幕可见行，超大规模大纲依然流畅跟手。',
       },
       {
         icon: 'lock',
@@ -224,13 +217,6 @@ export const I18N = {
         title: 'Docker 自建同步',
         text: '通过 GitHub Container Registry 发布的 <code>flowie-server</code> 镜像同步多端，支持离线按字段合并。',
       },
-    ],
-    bench_caption: 'Apple M4 实测 13,505 个条目（5 倍 Bike《白鲸》大纲）：',
-    bench_items: [
-      { value: '42 ms', label: '导入 13,505 条' },
-      { value: '1.3 ms', label: '全展开排版' },
-      { value: '9.6 MB', label: '内存占用' },
-      { value: '6 ms', label: '读取 6.4 MB Markdown' },
     ],
     platforms_eyebrow: '全平台',
     platforms_title: '一份大纲，随处可用。',

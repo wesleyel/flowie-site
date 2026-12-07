@@ -26,8 +26,11 @@ const openTasks = [...active, ...planned];
 >
   <div class="cl-header">
     <div>
-      <span class="eyebrow">{isZh ? '公开路线图 · 单源自动同步' : 'Public Roadmap · Synced from todo.txt'}</span>
-      <h1>{isZh ? '路线图与功能讨论' : 'Roadmap & Discussions'}</h1>
+      <div class="subnav-pills" role="navigation" aria-label={isZh ? '版本与路线图切换' : 'Updates navigation'}>
+        <a href={localizedPath(locale, '/changelog/')}>{isZh ? '更新日志' : 'Changelog'}</a>
+        <a href={localizedPath(locale, '/roadmap/')} aria-current="page">{isZh ? '公开路线图' : 'Roadmap'}</a>
+      </div>
+      <h1>{isZh ? '开发路线图' : 'Public Roadmap'}</h1>
       <p class="lead" style="margin-bottom: 0">
         {isZh
           ? '构建时自动从主仓库任务清单生成（原始任务以中文记录）。欢迎在页面底部直接留言提议新功能或为想法投票。'

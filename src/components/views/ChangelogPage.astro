@@ -27,7 +27,10 @@ const rssHref = localizedPath(locale, '/rss.xml');
 >
   <div class="cl-header">
     <div>
-      <span class="eyebrow">{isZh ? '版本历史' : 'Release Notes'}</span>
+      <div class="subnav-pills" role="navigation" aria-label={isZh ? '版本与路线图切换' : 'Updates navigation'}>
+        <a href={localizedPath(locale, '/changelog/')} aria-current="page">{isZh ? '更新日志' : 'Changelog'}</a>
+        <a href={localizedPath(locale, '/roadmap/')}>{isZh ? '公开路线图' : 'Roadmap'}</a>
+      </div>
       <h1>{isZh ? '更新日志' : 'Changelog'}</h1>
       <p class="lead" style="margin-bottom: 0">
         {isZh

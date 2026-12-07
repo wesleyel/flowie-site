@@ -1,34 +1,137 @@
-/* Align Starlight docs with Flowie's design system */
+/* Align Starlight docs with Flowie's "水墨 · 石青" VI and lock header geometry 1:1 with MarketingLayout */
 :root {
   --sl-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --sl-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --sl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sl-nav-height: 60px;
+  --sl-nav-pad-x: 24px;
+  --sl-nav-pad-y: 0px;
+}
+
+@media (min-width: 50em) {
+  :root {
+    --sl-nav-height: 60px;
+    --sl-nav-pad-x: 24px;
+    --sl-nav-pad-y: 0px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --sl-nav-pad-x: 16px;
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-font-smoothing: antialiased;
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #eef1ff;
-  --sl-color-accent: #3557e6;
-  --sl-color-accent-high: #1f3699;
-  --sl-color-bg: #ffffff;
-  --sl-color-bg-nav: rgba(255, 255, 255, 0.88);
-  --sl-color-bg-sidebar: #fafbfc;
-  --sl-color-hairline-shade: rgba(11, 11, 15, 0.08);
-  --sl-color-hairline-light: rgba(11, 11, 15, 0.06);
+  --sl-color-accent-low: #e2eff4;
+  --sl-color-accent: #1e6b8c;
+  --sl-color-accent-high: #16526c;
+  --sl-color-bg: #f8f6f1;
+  --sl-color-bg-nav: rgba(248, 246, 241, 0.88);
+  --sl-color-bg-sidebar: #f1eee7;
+  --sl-color-bg-inline-code: #eae6dd;
+  --sl-color-hairline-shade: rgba(31, 35, 40, 0.09);
+  --sl-color-hairline-light: rgba(31, 35, 40, 0.06);
+  --flowie-nav-text: #1f2328;
+  --flowie-nav-muted: #5c626b;
+  --flowie-nav-hover: #ece8df;
 }
 
 :root[data-theme='dark'] {
-  --sl-color-accent-low: #1a1f3d;
-  --sl-color-accent: #8ea2ff;
-  --sl-color-accent-high: #d6deff;
-  --sl-color-bg: #0b0b0f;
-  --sl-color-bg-nav: rgba(11, 11, 15, 0.88);
-  --sl-color-bg-sidebar: #111116;
+  --sl-color-accent-low: #173038;
+  --sl-color-accent: #4db0c6;
+  --sl-color-accent-high: #82d1e3;
+  --sl-color-bg: #181a1f;
+  --sl-color-bg-nav: rgba(24, 26, 31, 0.88);
+  --sl-color-bg-sidebar: #131519;
+  --sl-color-bg-inline-code: #22262e;
   --sl-color-hairline-shade: rgba(255, 255, 255, 0.08);
   --sl-color-hairline-light: rgba(255, 255, 255, 0.06);
+  --flowie-nav-text: #e6e4df;
+  --flowie-nav-muted: #9aa0aa;
+  --flowie-nav-hover: #282c35;
 }
 
 header.header {
+  height: 60px;
+  padding: 0 var(--sl-nav-pad-x);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+header.header .title-wrapper {
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+/* Keep right-side social icons minimal (GitHub only) */
+header.header .social-icons a:not([href*="github.com"]) {
+  display: none;
+}
+
+.flowie-site-title-bar {
+  display: inline-flex;
+  align-items: center;
+  height: 60px;
+}
+
+.flowie-site-title-bar .site-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 17px/1 var(--sl-font-display);
+  letter-spacing: -0.01em;
+  color: var(--flowie-nav-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.flowie-site-title-bar .site-title span {
+  color: var(--flowie-nav-text);
+}
+
+.flowie-site-title-bar .site-title img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex: none;
+}
+
+.flowie-doc-topnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--sl-color-hairline-shade);
+}
+
+.flowie-doc-topnav a {
+  color: var(--flowie-nav-muted);
+  text-decoration: none;
+  font: 500 14px/1 var(--sl-font);
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.flowie-doc-topnav a:hover,
+.flowie-doc-topnav a[aria-current='page'] {
+  color: var(--flowie-nav-text);
+  background: var(--flowie-nav-hover);
+}
+
+@media (max-width: 64rem) {
+  .flowie-doc-topnav {
+    display: none;
+  }
 }
 
 .sl-markdown-content kbd {
@@ -48,70 +151,6 @@ header.header {
   font-size: 0.94rem;
 }
 
-.flowie-doc-topnav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-left: 0.75rem;
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--sl-color-hairline-shade);
-}
-
-.flowie-doc-topnav a {
-  color: var(--sl-color-gray-2);
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  transition: background-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-
-.flowie-doc-topnav a:hover {
-  color: var(--sl-color-white);
-  background: var(--sl-color-gray-6);
-}
-
-@media (max-width: 72rem) {
-  .flowie-doc-topnav {
-    display: none;
-  }
-}
-
-.flowie-giscus-wrap {
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--sl-color-hairline-shade);
-}
-
-.flowie-giscus-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1rem;
-}
-
-.flowie-giscus-head h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 650;
-  color: var(--sl-color-white);
-}
-
-.flowie-giscus-head a {
-  font-size: 0.875rem;
-  color: var(--sl-color-accent);
-  text-decoration: none;
-}
-
-.flowie-giscus-head a:hover {
-  text-decoration: underline;
-}
-
-
 /* Clean syntax-highlighted plain code boxes in Starlight Docs (no terminal chrome) */
 .expressive-code {
   margin: 1.1rem 0;
@@ -120,11 +159,11 @@ header.header {
   box-shadow: none !important;
 }
 :root[data-theme='light'] .expressive-code pre {
-  background: #f6f8fa !important;
-  border-color: rgba(11, 11, 15, 0.1) !important;
+  background: #f1eee7 !important;
+  border-color: rgba(31, 35, 40, 0.11) !important;
 }
 :root[data-theme='dark'] .expressive-code pre {
-  background: #13151c !important;
+  background: #131519 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 .sl-markdown-content :not(pre) > code {

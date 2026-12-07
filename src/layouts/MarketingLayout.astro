@@ -41,8 +41,8 @@ const rssPath = localizedPath(locale, '/rss.xml');
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181a1f" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:image" content={`${SITE.url}/images/01-outline-${t.shot}.jpg`} />
@@ -61,6 +61,14 @@ const rssPath = localizedPath(locale, '/rss.xml');
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="Flowie for LLMs" />
     <link rel="icon" href="/images/icon.png" />
     <link rel="apple-touch-icon" href="/images/icon.png" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('starlight-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6cdcffa5-2c64-4a44-b744-982aace8c701"></script>
   </head>
@@ -68,18 +76,21 @@ const rssPath = localizedPath(locale, '/rss.xml');
     <a class="skip" href="#content">{locale === 'zh' ? '跳到正文' : 'Skip to content'}</a>
 
     <header class="nav">
-      <div class="container nav-inner">
+      <div class="nav-inner">
         <a class="brand" href={homePath}>
-          <img src="/images/icon.png" width="30" height="30" alt="" />
-          Flowie
+          <img src="/images/icon.png" width="28" height="28" alt="" />
+          <span>Flowie</span>
         </a>
         <nav class="nav-links" aria-label="Site">
           <a href={docsPath}>{t.nav_docs}</a>
-          <a href={changelogPath} aria-current={routePath === '/changelog/' ? 'page' : undefined}>{t.nav_changelog}</a>
-          <a href={roadmapPath} aria-current={routePath === '/roadmap/' ? 'page' : undefined}>{t.nav_roadmap}</a>
+          <a
+            href={changelogPath}
+            aria-current={routePath === '/changelog/' || routePath === '/roadmap/' ? 'page' : undefined}
+          >
+            {t.nav_changelog}
+          </a>
           <a href={discussionsPath} aria-current={routePath === '/discussions/' ? 'page' : undefined}>{t.nav_community}</a>
           <a href={downloadPath} aria-current={routePath === '/download/' ? 'page' : undefined}>{t.nav_download}</a>
-          <a href="/app/">{t.nav_web}</a>
         </nav>
         <div class="nav-actions">
           <a class="gh-star" href={SITE.githubUrl} aria-label={t.star_label}>
@@ -90,7 +101,6 @@ const rssPath = localizedPath(locale, '/rss.xml');
             <a href={localizedPath('en', routePath)} aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
             <a href={localizedPath('zh', routePath)} aria-current={locale === 'zh' ? 'true' : undefined}>中文</a>
           </div>
-          <a class="btn btn-primary btn-sm" href={downloadPath}>{t.nav_download}</a>
         </div>
       </div>
     </header>

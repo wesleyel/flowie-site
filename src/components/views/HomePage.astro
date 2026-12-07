@@ -10,70 +10,177 @@ interface Props {
 
 const { locale } = Astro.props;
 const isZh = locale === 'zh';
-const t = I18N[locale];
 const sandboxSrc = `/app/?sandbox=1&lang=${isZh ? 'zh-CN' : 'en'}`;
 
-const capabilities = isZh
+const capabilities: { icon: string; token: string; title: string; text: string }[] = isZh
   ? [
-      { icon: 'write', title: '条目即页面', text: '⌘] 进入任意节点专注书写，退回纵览全局。' },
-      { icon: 'zap', title: '1.3 ms 排版', text: 'GPUI 原生 GPU 绘制，万级大纲零卡顿。' },
-      { icon: 'lock', title: '本地 SQLite', text: '单文件存本机，无账号、无云绑定、无追踪。' },
-      { icon: 'link', title: '双链与镜像', text: '[[ 反向链接、跨页实时镜像与每日日记。' },
-      { icon: 'math', title: '原生数学公式', text: '$…$ 实时排版，仅在光标处展开 LaTeX。' },
-      { icon: 'sync', title: '自建同步与 AI', text: 'Docker 离线合并同步，内置可撤销 MCP。' },
+      {
+        icon: 'write',
+        token: '⌘]',
+        title: '条目即页面',
+        text: '进入任意节点专注书写细节，退回即纵览全局脉络。',
+      },
+      {
+        icon: 'link',
+        token: '[[',
+        title: '双向链接与镜像',
+        text: '跨页引用自动聚合分组反链，镜像节点在多处实时同源。',
+      },
+      {
+        icon: 'math',
+        token: '$…$',
+        title: '原位数学公式',
+        text: 'LaTeX 在行内经 GPU 直接排版，仅在光标移入时展开源码。',
+      },
+      {
+        icon: 'search',
+        token: '⌘K',
+        title: '瞬时检索与动态查询',
+        text: '按标签、日期与待办状态过滤，或在大纲内嵌实时查询列表。',
+      },
+      {
+        icon: 'lock',
+        token: 'SQLite',
+        title: '本地优先存储',
+        text: '笔记、图片与撤销记录存放在本机单库，无账号、无云端绑定。',
+      },
+      {
+        icon: 'sync',
+        token: 'MCP',
+        title: '自建同步与 AI 接入',
+        text: 'Docker 容器支持字段级离线合并，内置单步可撤销的 MCP 服务。',
+      },
     ]
   : [
-      { icon: 'write', title: 'Every bullet a page', text: 'Zoom in with ⌘] to focus; zoom out for context.' },
-      { icon: 'zap', title: '1.3 ms GPU layout', text: 'Drawn on the GPU — 13,505 bullets feel instant.' },
-      { icon: 'lock', title: 'Local SQLite', text: 'Stored on your device. No account, no lock-in.' },
-      { icon: 'link', title: 'Links & mirrors', text: '[[ backlinks, live mirrors, and daily journals.' },
-      { icon: 'math', title: 'Native LaTeX', text: 'Typeset inline; raw code expands only at cursor.' },
-      { icon: 'sync', title: 'Docker sync & MCP', text: 'Self-hosted sync and one-step-undo AI access.' },
+      {
+        icon: 'write',
+        token: '⌘]',
+        title: 'Every bullet a page',
+        text: 'Zoom into any node to focus on details; zoom out for the full picture.',
+      },
+      {
+        icon: 'link',
+        token: '[[',
+        title: 'Backlinks & mirrors',
+        text: 'Connect ideas with grouped backlinks and live-synced mirror nodes.',
+      },
+      {
+        icon: 'math',
+        token: '$…$',
+        title: 'Native LaTeX math',
+        text: 'Typeset inline on the GPU; raw source expands only at the cursor.',
+      },
+      {
+        icon: 'search',
+        token: '⌘K',
+        title: 'Instant search & queries',
+        text: 'Filter by tag, date, or to-do state, or embed live query blocks.',
+      },
+      {
+        icon: 'lock',
+        token: 'SQLite',
+        title: 'Local-first storage',
+        text: 'Notes, images, and undo history stay on disk — no account or lock-in.',
+      },
+      {
+        icon: 'sync',
+        token: 'MCP',
+        title: 'Self-hosted sync & AI',
+        text: 'Field-level offline Docker sync and built-in MCP with one-step undo.',
+      },
     ];
 
 const sandboxKeys = isZh
   ? [
-      { k: 'Tab', l: '缩进层级' },
-      { k: '⌘]', l: '进入单页' },
-      { k: '$…$', l: '原位公式' },
-      { k: '⌘K', l: '快速跳转' },
+      { k: 'Tab', l: '缩进' },
+      { k: '⌘]', l: '聚焦单页' },
+      { k: '[[', l: '双链' },
+      { k: '$…$', l: '公式' },
+      { k: '⌘K', l: '跳转' },
     ]
   : [
       { k: 'Tab', l: 'Indent' },
       { k: '⌘]', l: 'Zoom in' },
-      { k: '$…$', l: 'Live math' },
-      { k: '⌘K', l: 'Quick jump' },
+      { k: '[[', l: 'Link' },
+      { k: '$…$', l: 'Math' },
+      { k: '⌘K', l: 'Jump' },
     ];
 
 const termTabs = isZh
   ? [
-      { id: 'brew', label: 'macOS', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
+      { id: 'brew', label: 'Homebrew', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
       {
         id: 'docker',
-        label: 'Docker 同步',
+        label: 'Docker',
         title: 'zsh — flowie-server',
         code: 'docker compose up -d\ndocker compose exec flowie-server flowie-server token add laptop',
       },
       {
         id: 'source',
-        label: '源码编译',
-        title: 'zsh — Cargo',
+        label: 'Cargo',
+        title: 'zsh — Source',
         code: 'git clone https://github.com/wesleyel/flowie.git && cd flowie\ncargo run -p flowie-app',
       },
     ]
   : [
-      { id: 'brew', label: 'macOS', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
+      { id: 'brew', label: 'Homebrew', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
       {
         id: 'docker',
-        label: 'Docker Sync',
+        label: 'Docker',
         title: 'zsh — flowie-server',
         code: 'docker compose up -d\ndocker compose exec flowie-server flowie-server token add laptop',
       },
       {
         id: 'source',
-        label: 'From Source',
-        title: 'zsh — Cargo',
+        label: 'Cargo',
+        title: 'zsh — Source',
         code: 'git clone https://github.com/wesleyel/flowie.git && cd flowie\ncargo run -p flowie-app',
+      },
+    ];
+
+const exploreLinks = isZh
+  ? [
+      {
+        title: '使用手册',
+        desc: '五分钟上手、搜索语法与自建同步指南',
+        href: localizedPath(locale, '/docs/'),
+      },
+      {
+        title: '社区讨论区',
+        desc: '用法交流、问题解答与新功能投票',
+        href: localizedPath(locale, '/discussions/'),
+      },
+      {
+        title: '更新日志与路线图',
+        desc: '历次版本记录、开发计划与 RSS 订阅',
+        href: localizedPath(locale, '/changelog/'),
+      },
+      {
+        title: '大纲工具横向对比',
+        desc: '与 Tana、Logseq、幕布、Dynalist 的设计取舍',
+        href: localizedPath(locale, '/alternatives/'),
+      },
+    ]
+  : [
+      {
+        title: 'Documentation',
+        desc: 'Quick start, search syntax & self-hosted sync guides',
+        href: localizedPath(locale, '/docs/'),
+      },
+      {
+        title: 'Discussions',
+        desc: 'Workflows, Q&A, and community feature proposals',
+        href: localizedPath(locale, '/discussions/'),
+      },
+      {
+        title: 'Changelog & Roadmap',
+        desc: 'Release history, active roadmap & RSS feed',
+        href: localizedPath(locale, '/changelog/'),
+      },
+      {
+        title: 'Compare Outliners',
+        desc: 'How Flowie differs from Tana, Logseq & Dynalist',
+        href: localizedPath(locale, '/alternatives/'),
       },
     ];
 
@@ -96,44 +203,35 @@ const jsonLd = {
 };
 ---
 
-<MarketingLayout locale={locale} routePath="/" mainClass="home" jsonLd={jsonLd}>
-  <!-- 1. Minimal Hero + Unified Interactive Stage -->
-  <section class="hero minimal-hero">
-    <div class="container">
-      <img class="app-icon" src="/images/icon.png" width="76" height="76" alt="" />
-      <span class="eyebrow">
-        {isZh ? '开源免费 · 本地优先 · Rust & GPUI' : 'Open Source · Local-First · Rust & GPUI'}
-      </span>
-      <h1 class="display-xl">
-        {isZh ? '用大纲思考，由你掌控。' : 'Think in outlines. Stay in control.'}
-      </h1>
-      <p class="lede">
-        {isZh
-          ? '原生 GPU 渲染与本地 SQLite 存储，上万条目依然瞬时响应。'
-          : 'Native GPU speed over local SQLite — instant even at 10,000+ bullets.'}
-      </p>
-      <div class="cta">
-        <a class="btn btn-primary" href={localizedPath(locale, '/download/')}>
-          {isZh ? '下载客户端' : 'Download'}
-          <Icon name="arrow" />
-        </a>
-        <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>
-          {isZh ? '查阅手册' : 'Documentation'}
-        </a>
-      </div>
-    </div>
-
-    <div class="container stage-wrap" id="sandbox">
-      <div class="stage-switch" role="tablist" aria-label={isZh ? '预览模式' : 'Preview mode'}>
-        <button type="button" role="tab" data-stage-tab="sandbox" aria-pressed="true">
-          {isZh ? '⚡ 交互式沙盒' : '⚡ Live Sandbox'}
-        </button>
-        <button type="button" role="tab" data-stage-tab="devices" aria-pressed="false">
-          {isZh ? '多端预览' : 'Devices'}
-        </button>
+<MarketingLayout locale={locale} routePath="/" mainClass="home-canvas" jsonLd={jsonLd}>
+  <!-- 1. Typographic Hero + Framed Live Sandbox -->
+  <section class="home-hero">
+    <div class="home-shell">
+      <div class="home-hero-head">
+        <span class="hero-kicker">
+          <span class="hero-kicker-dot" aria-hidden="true"></span>
+          {isZh ? '开源免费 · 本地优先 · Rust & GPUI' : 'Open Source · Local-First · Rust & GPUI'}
+        </span>
+        <h1 class="home-display">
+          {isZh ? '用大纲思考，由你掌控。' : 'Think in outlines. Stay in control.'}
+        </h1>
+        <p class="home-lede">
+          {isZh
+            ? '键盘优先的本地大纲笔记——节点即页面、双向链接与原位公式，原生 GPU 瞬时响应。'
+            : 'A keyboard-first local outliner with zoomable bullets, backlinks, and live LaTeX on the GPU.'}
+        </p>
+        <div class="home-cta">
+          <a class="btn btn-primary" href={localizedPath(locale, '/download/')}>
+            {isZh ? '下载客户端' : 'Download'}
+            <Icon name="arrow" />
+          </a>
+          <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>
+            {isZh ? '阅读文档' : 'Documentation'}
+          </a>
+        </div>
       </div>
 
-      <div id="stage-panel-sandbox">
+      <div class="sandbox-frame" id="sandbox">
         <div class="sandbox-window" id="sandbox-window" data-sandbox-src={sandboxSrc}>
           <div class="sandbox-titlebar">
             <span class="mac-dots" aria-hidden="true">
@@ -142,57 +240,64 @@ const jsonLd = {
               <span class="dot max"></span>
             </span>
             <span class="sandbox-title">
-              {isZh ? 'Flowie — 内存沙盒 (GPUI · WebAssembly)' : 'Flowie — Live Sandbox (GPUI · WebAssembly)'}
+              {isZh ? 'Flowie · 实时体验沙盒' : 'Flowie · Interactive Sandbox'}
             </span>
             <div class="sandbox-actions">
               <button type="button" class="sandbox-btn" id="sandbox-reset">
                 {isZh ? '重置' : 'Reset'}
               </button>
               <a class="sandbox-btn primary" href="/app/" target="_blank" rel="noopener">
-                {isZh ? '全屏 ↗' : 'Full App ↗'}
+                {isZh ? '全屏体验 ↗' : 'Full App ↗'}
               </a>
             </div>
           </div>
+
           <div class="sandbox-viewport" id="sandbox-viewport">
             <div class="sandbox-loading" id="sandbox-loading">
-              <img src="/images/icon.png" width="40" height="40" alt="" />
+              <img src="/images/icon.png" width="36" height="36" alt="" />
               <span>{isZh ? '正在启动 GPUI 引擎…' : 'Starting GPUI engine…'}</span>
             </div>
           </div>
-        </div>
-        <div class="sandbox-tips">
-          {sandboxKeys.map((item) => (
-            <span class="sandbox-tip">
-              <kbd>{item.k}</kbd>
-              {item.l}
-            </span>
-          ))}
-        </div>
-      </div>
 
-      <div id="stage-panel-devices" hidden>
-        <div class="stage" style="margin-top: 0">
-          <figure class="device-mac">
-            <img src={`/images/01-outline-${t.shot}.jpg`} width="1600" height="1000" alt={t.shot_alt} loading="lazy" />
-          </figure>
-          <figure class="device-pad">
-            <img src={`/images/ipad-01-home-${t.shot}.jpg`} width="1200" height="900" alt={t.pad_alt} loading="lazy" />
-          </figure>
-          <figure class="device-phone">
-            <img src={`/images/iphone-01-home-${t.shot}.jpg`} width="600" height="1304" alt={t.phone_alt} loading="lazy" />
-          </figure>
+          <div class="sandbox-statusbar">
+            <div class="sandbox-hints">
+              <span class="sandbox-hint-label">{isZh ? '试一试' : 'Try'}</span>
+              {sandboxKeys.map((item) => (
+                <span class="sandbox-hint-item">
+                  <kbd>{item.k}</kbd>
+                  <span>{item.l}</span>
+                </span>
+              ))}
+            </div>
+            <span class="sandbox-meta">
+              {isZh ? '纯内存运行 · 免登录' : 'In-memory · Zero setup'}
+            </span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Six Concise One-Line Capabilities -->
-  <section class="section compact-section subtle" id="features">
-    <div class="container">
-      <div class="min-grid">
+  <!-- 2. Architectural 1px-Hairline 3x2 Feature Matrix -->
+  <section class="home-block" id="features">
+    <div class="home-shell">
+      <div class="block-bar">
+        <div>
+          <span class="block-eyebrow">{isZh ? '核心体验' : 'Core Design'}</span>
+          <h2>{isZh ? '只留大纲真正需要的能力' : 'Everything an outline needs, nothing in the way'}</h2>
+        </div>
+        <a class="block-more" href={localizedPath(locale, '/guide/cheatsheet/')}>
+          {isZh ? '快捷键与语法速查 →' : 'Shortcuts & syntax →'}
+        </a>
+      </div>
+
+      <div class="feature-matrix">
         {capabilities.map((c) => (
-          <article class="min-card">
-            <span class="icon-chip"><Icon name={c.icon} /></span>
+          <article class="feature-cell">
+            <div class="feature-cell-top">
+              <span class="feature-glyph"><Icon name={c.icon} /></span>
+              <kbd class="feature-token">{c.token}</kbd>
+            </div>
             <h3>{c.title}</h3>
             <p>{c.text}</p>
           </article>
@@ -201,93 +306,92 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- 3. Single Tabbed macOS Terminal Frame + Compact Platform Strip -->
-  <section class="section compact-section" id="install">
-    <div class="container narrow">
-      <div class="min-term-head">
-        <h2>{isZh ? '一行命令开始' : 'Up and running in seconds'}</h2>
-        <div class="cl-filters" role="tablist" aria-label={isZh ? '安装方式' : 'Install method'}>
-          {termTabs.map((tab, idx) => (
-            <button
-              type="button"
-              role="tab"
-              data-term-tab={tab.id}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              {tab.label}
-            </button>
+  <!-- 3. Editorial Split: Quick Install Terminal + Explore & Support Index -->
+  <section class="home-block home-block-last">
+    <div class="home-shell home-split">
+      <div class="home-col" id="install">
+        <div class="col-head">
+          <h2>{isZh ? '即刻开始' : 'Get started'}</h2>
+          <div class="term-pills" role="tablist" aria-label={isZh ? '安装方式' : 'Install method'}>
+            {termTabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-term-tab={tab.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {termTabs.map((tab, idx) => (
+          <div data-term-panel={tab.id} hidden={idx !== 0}>
+            <TerminalFrame title={tab.title} code={tab.code} locale={locale} />
+          </div>
+        ))}
+
+        <div class="platform-pills" aria-label={isZh ? '支持平台' : 'Supported platforms'}>
+          <a class="plat-pill" href={localizedPath(locale, '/download/#macos')}>
+            <Icon name="laptop" />
+            <span>macOS</span>
+          </a>
+          <a class="plat-pill" href={SITE.appStoreUrl}>
+            <Icon name="smartphone" />
+            <span>iPhone & iPad</span>
+          </a>
+          <a class="plat-pill" href={localizedPath(locale, '/download/#windows')}>
+            <Icon name="monitor" />
+            <span>Windows</span>
+          </a>
+          <a class="plat-pill" href={localizedPath(locale, '/download/#linux')}>
+            <Icon name="terminal" />
+            <span>Linux</span>
+          </a>
+          <a class="plat-pill" href="/app/">
+            <Icon name="globe" />
+            <span>{isZh ? '网页版' : 'Web'}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="home-col" id="support">
+        <div class="col-head">
+          <h2>{isZh ? '文档与社区' : 'Explore & community'}</h2>
+        </div>
+
+        <nav class="editorial-index" aria-label={isZh ? '深入了解' : 'Explore resources'}>
+          {exploreLinks.map((item) => (
+            <a class="editorial-row" href={item.href}>
+              <div class="editorial-row-text">
+                <strong>{item.title}</strong>
+                <span>{item.desc}</span>
+              </div>
+              <span class="editorial-arrow" aria-hidden="true">→</span>
+            </a>
           ))}
-        </div>
+        </nav>
+
+        <p class="support-caption">
+          {isZh ? (
+            <>
+              遇到问题？可在应用内选择<b>「帮助 → 发送反馈…」</b>，或在{' '}
+              <a href={`${SITE.githubUrl}/issues`}>GitHub Issues</a> 提交反馈。
+            </>
+          ) : (
+            <>
+              Need help? Choose <b>Help → Send Feedback…</b> in the app, or open an issue on{' '}
+              <a href={`${SITE.githubUrl}/issues`}>GitHub</a>.
+            </>
+          )}
+        </p>
       </div>
-
-      {termTabs.map((tab, idx) => (
-        <div data-term-panel={tab.id} hidden={idx !== 0}>
-          <TerminalFrame title={tab.title} code={tab.code} locale={locale} />
-        </div>
-      ))}
-
-      <p class="min-platforms">
-        <a href={localizedPath(locale, '/download/#macos')}>macOS</a>
-        <span>·</span>
-        <a href={SITE.appStoreUrl}>iPhone & iPad (App Store)</a>
-        <span>·</span>
-        <a href={localizedPath(locale, '/download/#windows')}>Windows</a>
-        <span>·</span>
-        <a href={localizedPath(locale, '/download/#linux')}>Linux</a>
-        <span>·</span>
-        <a href="/app/">{isZh ? '网页版' : 'Browser'}</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 4. Minimal Explore & Support Strip (#support preserved for App Store & Help menu) -->
-  <section class="section compact-section subtle" id="support">
-    <div class="container narrow">
-      <div class="min-hub">
-        <a class="min-hub-link" href={localizedPath(locale, '/docs/')}>
-          <strong>{isZh ? '双语手册与速查表' : 'Docs & Cheat Sheet'}</strong>
-          <span>{isZh ? '快捷键、搜索语法与自建同步 →' : 'Shortcuts, search syntax & sync →'}</span>
-        </a>
-        <a class="min-hub-link" href={localizedPath(locale, '/discussions/')}>
-          <strong>{isZh ? '站内讨论区' : 'Discussions'}</strong>
-          <span>{isZh ? '交流用法、提问与功能投票 →' : 'Q&A, workflows & ideas →'}</span>
-        </a>
-        <a class="min-hub-link" href={localizedPath(locale, '/changelog/')}>
-          <strong>{isZh ? '更新日志与路线图' : 'Changelog & Roadmap'}</strong>
-          <span>{isZh ? '历次发版记录与 RSS 订阅 →' : 'Release history & RSS feed →'}</span>
-        </a>
-      </div>
-      <p class="min-support-note">
-        {isZh ? (
-          <>
-            遇到问题？可在应用内选择<b>「帮助 → 发送反馈…」</b>，前往<a href={localizedPath(locale, '/discussions/')}>讨论区</a>提问，或在 <a href={`${SITE.githubUrl}/issues`}>GitHub Issues</a> 提交反馈。
-          </>
-        ) : (
-          <>
-            Need help? Choose <b>Help → Send Feedback…</b> in the app, ask in <a href={localizedPath(locale, '/discussions/')}>Discussions</a>, or open an issue on <a href={`${SITE.githubUrl}/issues`}>GitHub</a>.
-          </>
-        )}
-      </p>
     </div>
   </section>
 
   <script is:inline>
     (function () {
-      // Stage tabs (Live Sandbox vs Devices)
-      var stageTabs = document.querySelectorAll('[data-stage-tab]');
-      var panelSandbox = document.getElementById('stage-panel-sandbox');
-      var panelDevices = document.getElementById('stage-panel-devices');
-      stageTabs.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var mode = btn.getAttribute('data-stage-tab');
-          stageTabs.forEach(function (b) {
-            b.setAttribute('aria-pressed', String(b === btn));
-          });
-          if (panelSandbox) panelSandbox.hidden = mode !== 'sandbox';
-          if (panelDevices) panelDevices.hidden = mode !== 'devices';
-        });
-      });
-
       // Terminal tabs
       var termBtns = document.querySelectorAll('[data-term-tab]');
       var termPanels = document.querySelectorAll('[data-term-panel]');
