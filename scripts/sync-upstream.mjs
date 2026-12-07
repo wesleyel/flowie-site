@@ -125,25 +125,31 @@ async function syncWebApp() {
     return;
   }
 
-  const tarballUrl =
-    process.env.FLOWIE_WEB_DIST_URL ||
-    `https://github.com/${REPO}/releases/download/web-preview/flowie-web-dist.tar.gz`;
-  try {
-    const res = await fetch(tarballUrl, { headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
-    if (res.ok) {
-      const buf = Buffer.from(await res.arrayBuffer());
-      const archive = resolve(UPSTREAM_OUT, 'flowie-web-dist.tar.gz');
-      writeFileSync(archive, buf);
-      rmSync(PUBLIC_APP, { recursive: true, force: true });
-      mkdirSync(PUBLIC_APP, { recursive: true });
-      execFileSync('tar', ['-xzf', archive, '-C', PUBLIC_APP]);
-      console.log(`[sync-upstream] unpacked browser app from ${tarballUrl}`);
-      return;
+  const tarballUrls = [
+    process.env.FLOWIE_WEB_DIST_URL,
+    `https://github.com/${REPO}/releases/download/web-preview/flowie-web-dist.tar.gz`,
+    'https://media.flowie.org/flowie-web-dist.tar.gz',
+  ].filter(Boolean);
+
+  for (const tarballUrl of tarballUrls) {
+    try {
+      const res = await fetch(tarballUrl, { headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+      if (res.ok) {
+        const buf = Buffer.from(await res.arrayBuffer());
+        const archive = resolve(UPSTREAM_OUT, 'flowie-web-dist.tar.gz');
+        writeFileSync(archive, buf);
+        rmSync(PUBLIC_APP, { recursive: true, force: true });
+        mkdirSync(PUBLIC_APP, { recursive: true });
+        execFileSync('tar', ['-xzf', archive, '-C', PUBLIC_APP]);
+        console.log(`[sync-upstream] unpacked browser app from ${tarballUrl}`);
+        return;
+      }
+    } catch (err) {
+      console.warn(`[sync-upstream] web-preview fetch failed for ${tarballUrl} (${err.message})`);
     }
-  } catch (err) {
-    console.warn(`[sync-upstream] web-preview tarball not yet published (${err.message}); writing fallback /app/ page`);
   }
 
+  console.warn('[sync-upstream] web-preview tarball unavailable; writing fallback /app/ page');
   mkdirSync(PUBLIC_APP, { recursive: true });
   writeFileSync(resolve(PUBLIC_APP, '.placeholder'), '');
   writeFileSync(
@@ -155,6 +161,7 @@ async function syncWebApp() {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Flowie Browser Preview</title>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0b0b0f; color: #f4f4f6; text-align: center; padding: 24px; }
     a { color: #8ea2ff; }
   </style>
