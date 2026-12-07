@@ -110,3 +110,26 @@ header.header {
 .flowie-giscus-head a:hover {
   text-decoration: underline;
 }
+
+
+/* Clean syntax-highlighted plain code boxes in Starlight Docs (no terminal chrome) */
+.expressive-code {
+  margin: 1.1rem 0;
+}
+.expressive-code .frame {
+  box-shadow: none !important;
+}
+:root[data-theme='light'] .expressive-code pre {
+  background: #f6f8fa !important;
+  border-color: rgba(11, 11, 15, 0.1) !important;
+}
+:root[data-theme='dark'] .expressive-code pre {
+  background: #13151c !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.sl-markdown-content :not(pre) > code {
+  border-radius: 6px;
+  padding: 0.15em 0.42em;
+  font-size: 0.875em;
+  border: 1px solid var(--sl-color-hairline-shade);
+}

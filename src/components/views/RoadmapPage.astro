@@ -1,0 +1,206 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Giscus from '../Giscus.astro';
+import { SITE, type LocaleKey } from '../../data/site';
+import { loadRoadmap } from '../../lib/roadmap';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const { active, planned, completed, scopes } = loadRoadmap(locale);
+const openTasks = [...active, ...planned];
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '公开路线图与想法讨论' : 'Public Roadmap & Feature Discussions'}
+  description={
+    isZh
+      ? '实时同步自主仓库 todo.txt 的 Flowie 开发路线图、近期已完成特性，以及基于 GitHub Discussions 的新功能投票与讨论区。'
+      : 'Flowie development roadmap synced from todo.txt, recently shipped milestones, and community feature discussions.'
+  }
+  routePath="/roadmap/"
+  mainClass="container page-main"
+>
+  <div class="cl-header">
+    <div>
+      <span class="eyebrow">{isZh ? '公开路线图 · 单源自动同步' : 'Public Roadmap · Synced from todo.txt'}</span>
+      <h1>{isZh ? '路线图与功能讨论' : 'Roadmap & Discussions'}</h1>
+      <p class="lead" style="margin-bottom: 0">
+        {isZh
+          ? '构建时自动从主仓库任务清单生成（原始任务以中文记录）。欢迎在页面底部直接留言提议新功能或为想法投票。'
+          : 'Compiled automatically from the maintainer’s task list at build time (source notes are written in Chinese). Propose or upvote ideas in the discussion thread below.'}
+      </p>
+    </div>
+    <div class="rm-stats">
+      <div class="rm-stat">
+        <span class="rm-stat-num">{openTasks.length}</span>
+        <span class="rm-stat-label">{isZh ? '规划与进行中' : 'Open & Planned'}</span>
+      </div>
+      <div class="rm-stat">
+        <span class="rm-stat-num">{completed.length}</span>
+        <span class="rm-stat-label">{isZh ? '已完成交付' : 'Shipped'}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rm-toolbar">
+    <div class="cl-filters" role="tablist" aria-label={isZh ? '路线图状态切换' : 'Roadmap status tabs'}>
+      <button type="button" role="tab" data-rm-tab="open" aria-pressed="true">
+        {isZh ? `进行中与长期计划 (${openTasks.length})` : `Active & Planned (${openTasks.length})`}
+      </button>
+      <button type="button" role="tab" data-rm-tab="done" aria-pressed="false">
+        {isZh ? `已完成 (${completed.length})` : `Completed (${completed.length})`}
+      </button>
+      <a class="rm-discuss-jump" href="#roadmap-discussions">
+        {isZh ? '💬 提议新功能 ↓' : '💬 Propose an Idea ↓'}
+      </a>
+    </div>
+
+    <div class="rm-scopes" role="group" aria-label={isZh ? '按模块筛选' : 'Filter by module'}>
+      <button type="button" class="rm-scope-chip" data-rm-scope="all" aria-pressed="true">
+        {isZh ? '全部模块' : 'All modules'}
+      </button>
+      {scopes.map((sc) => (
+        <button type="button" class="rm-scope-chip" data-rm-scope={sc.id} aria-pressed="false">
+          {sc.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div id="rm-panel-open" class="rm-grid" data-pagefind-body>
+    {openTasks.map((task) => {
+      const doneSubs = task.subtasks.filter((s) => s.done).length;
+      return (
+        <article class="rm-card" data-scope={task.scope}>
+          <header class="rm-card-head">
+            <div class="rm-badges">
+              <span class:list={['cl-badge', task.horizon === 'now' ? 'added' : 'changed']}>
+                {task.horizon === 'now'
+                  ? isZh
+                    ? '🔥 当前推进'
+                    : '🔥 In Progress'
+                  : isZh
+                    ? '⏳ 长期计划'
+                    : '⏳ Planned'}
+              </span>
+              <span class="chip">{task.scopeLabel}</span>
+              {task.tags.map((tg) => (
+                <span class="chip">#{tg}</span>
+              ))}
+            </div>
+            {task.added && <time class="rm-date" datetime={task.added}>{task.added}</time>}
+          </header>
+
+          <h2 class="rm-title">{task.title}</h2>
+          {task.summary && <p class="rm-summary">{task.summary}</p>}
+
+          {task.subtasks.length > 0 && (
+            <div class="rm-subtasks">
+              <div class="rm-progress-head">
+                <span>
+                  {isZh
+                    ? `子任务进度：${doneSubs} / ${task.subtasks.length}`
+                    : `Subtasks: ${doneSubs} / ${task.subtasks.length}`}
+                </span>
+                <div class="rm-bar">
+                  <div
+                    class="rm-bar-fill"
+                    style={`width: ${Math.round((doneSubs / task.subtasks.length) * 100)}%`}
+                  />
+                </div>
+              </div>
+              <ul>
+                {task.subtasks.map((sub) => (
+                  <li class={sub.done ? 'is-done' : undefined}>
+                    <span class="rm-check" aria-hidden="true">{sub.done ? '✓' : '○'}</span>
+                    <span>{sub.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </div>
+
+  <div id="rm-panel-done" class="rm-done-list" hidden>
+    {completed.map((task) => (
+      <article class="rm-done-row" data-scope={task.scope}>
+        <span class="rm-check done" aria-hidden="true">✓</span>
+        <div class="rm-done-main">
+          <div class="rm-done-top">
+            <h3>{task.title}</h3>
+            <div class="rm-badges">
+              <span class="chip">{task.scopeLabel}</span>
+              {task.tags.map((tg) => (
+                <span class="chip">#{tg}</span>
+              ))}
+              {(task.doneAt || task.added) && (
+                <time class="rm-date">{task.doneAt || task.added}</time>
+              )}
+            </div>
+          </div>
+          {task.summary && <p class="rm-summary">{task.summary}</p>}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div id="roadmap-discussions" class="rm-giscus-box">
+    <Giscus
+      term="roadmap"
+      category="Ideas"
+      categoryId="DIC_kwDOVysuMc4DLZdx"
+      lang={isZh ? 'zh-CN' : 'en'}
+      heading={
+        isZh
+          ? '💡 功能建议与路线图讨论 (GitHub Discussions · Ideas)'
+          : '💡 Feature Requests & Roadmap Discussion (GitHub Discussions · Ideas)'
+      }
+    />
+  </div>
+
+  <script is:inline>
+    (function () {
+      var tabBtns = document.querySelectorAll('[data-rm-tab]');
+      var scopeBtns = document.querySelectorAll('[data-rm-scope]');
+      var openPanel = document.getElementById('rm-panel-open');
+      var donePanel = document.getElementById('rm-panel-done');
+      var activeScope = 'all';
+
+      function applyFilters() {
+        document.querySelectorAll('[data-scope]').forEach(function (el) {
+          var match = activeScope === 'all' || el.getAttribute('data-scope') === activeScope;
+          el.hidden = !match;
+        });
+      }
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tab = btn.getAttribute('data-rm-tab');
+          tabBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (openPanel) openPanel.hidden = tab !== 'open';
+          if (donePanel) donePanel.hidden = tab !== 'done';
+        });
+      });
+
+      scopeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeScope = btn.getAttribute('data-rm-scope') || 'all';
+          scopeBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+</MarketingLayout>

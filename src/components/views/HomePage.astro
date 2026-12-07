@@ -1,6 +1,8 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
+import SandboxStage from '../SandboxStage.astro';
+import TerminalFrame from '../TerminalFrame.astro';
 import { FEATURES, I18N, PLATFORMS, SITE, SUPPORT, localizedPath, type LocaleKey } from '../../data/site';
 
 interface Props {
@@ -66,8 +68,8 @@ const jsonLd = {
         <h1 class="display-xl" set:html={t.headline} />
         <p class="lede">{t.tagline}</p>
         <div class="cta">
-          <a class="btn btn-primary" href="/app/">
-            {t.try_web}
+          <a class="btn btn-primary" href="#sandbox">
+            {locale === 'zh' ? '立即试玩沙盒' : 'Try live sandbox'}
             <Icon name="arrow" />
           </a>
           <a class="btn btn-secondary" href={localizedPath(locale, '/download/')}>{t.download_free}</a>
@@ -87,6 +89,8 @@ const jsonLd = {
       </figure>
     </div>
   </section>
+
+  <SandboxStage locale={locale} />
 
   <section class="section subtle" id="why">
     <div class="container">
@@ -216,10 +220,7 @@ const jsonLd = {
         <h3>{t.snippets_title}</h3>
         <div class="snippets-grid">
           {t.snippets.map((sn) => (
-            <div class="snippet-card">
-              <span class="snippet-label">{sn.label}</span>
-              <pre><code>{sn.code}</code></pre>
-            </div>
+            <TerminalFrame title={sn.label} code={sn.code} locale={locale} />
           ))}
         </div>
       </div>

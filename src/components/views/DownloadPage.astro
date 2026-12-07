@@ -1,6 +1,7 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
+import TerminalFrame from '../TerminalFrame.astro';
 import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
 import { loadStaticReleases } from '../../lib/changelog';
 
@@ -274,9 +275,11 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
           ? '要求 x86_64、glibc 2.35 及更新（Ubuntu 22.04+）。下载 AppImage 赋予执行权限后直接运行，或解压 tar.gz：'
           : 'x86_64 with glibc 2.35 or later (Ubuntu 22.04+). Make the AppImage executable and run it, or unpack the tar.gz:'}
       </p>
-      <pre><code>mkdir -p ~/.local
-tar -xzf Flowie-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
-~/.local/bin/flowie</code></pre>
+      <TerminalFrame
+        title="zsh — Linux x86_64"
+        locale={locale}
+        code={`mkdir -p ~/.local\ntar -xzf Flowie-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1\n~/.local/bin/flowie`}
+      />
       <p>
         {isZh ? (
           <>文件对话框依赖 XDG 桌面门户，中日韩文字需安装 Noto CJK 等字体。运行要求详见<a href={localizedPath(locale, '/dev/building/#linux')}>Linux 编译与运行文档</a>。</>
@@ -308,10 +311,11 @@ tar -xzf Flowie-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
           <>Multi-arch <code>flowie-server</code> images (<code>linux/amd64</code>, <code>linux/arm64</code>) are published on <a href={SITE.ghcrUrl}>GHCR</a>:</>
         )}
       </p>
-      <pre><code>docker run -d --name flowie-server --restart unless-stopped \
-  -p 127.0.0.1:8787:8787 -v flowie-data:/data \
-  ghcr.io/wesleyel/flowie-server:latest
-docker exec flowie-server flowie-server token add laptop</code></pre>
+      <TerminalFrame
+        title="docker — flowie-server"
+        locale={locale}
+        code={`docker run -d --name flowie-server --restart unless-stopped \\\n  -p 127.0.0.1:8787:8787 -v flowie-data:/data \\\n  ghcr.io/wesleyel/flowie-server:latest\ndocker exec flowie-server flowie-server token add laptop`}
+      />
       <p>
         {isZh ? (
           <>HTTPS 反向代理与详细参数请参阅<a href={localizedPath(locale, '/guide/sync/')}>多端同步与 Docker 自建指南</a>。</>

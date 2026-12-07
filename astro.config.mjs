@@ -46,6 +46,20 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/wesleyel/flowie-site/edit/main/',
       },
+      expressiveCode: {
+        themes: ['github-dark', 'github-light'],
+        defaultProps: {
+          frame: 'none',
+        },
+        styleOverrides: {
+          borderRadius: '12px',
+          borderWidth: '1px',
+          codePaddingBlock: '0.95rem',
+          codePaddingInline: '1.15rem',
+          codeFontSize: '0.875rem',
+          codeLineHeight: '1.6',
+        },
+      },
       customCss: ['./src/styles/starlight-custom.css'],
       components: {
         SiteTitle: './src/components/StarlightSiteTitle.astro',

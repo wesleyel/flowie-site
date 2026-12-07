@@ -33,6 +33,7 @@ Key facts:
 - [Home](${SITE.url}/) · [中文首页](${SITE.url}/zh-cn/)
 - [Downloads](${SITE.url}/download/) · [下载中心](${SITE.url}/zh-cn/download/)
 - [Changelog](${SITE.url}/changelog/) · [更新日志](${SITE.url}/zh-cn/changelog/)
+- [Public Roadmap](${SITE.url}/roadmap/) · [公开路线图](${SITE.url}/zh-cn/roadmap/)
 - [RSS Feed (EN)](${SITE.url}/rss.xml) · [RSS 订阅 (中文)](${SITE.url}/zh-cn/rss.xml)
 - [Alternatives](${SITE.url}/alternatives/)
 - [Privacy Policy](${SITE.url}/privacy/) · [Terms of Use](${SITE.url}/terms/)

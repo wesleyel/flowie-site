@@ -1,0 +1,136 @@
+---
+import type { LocaleKey } from '../data/site';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const sandboxSrc = `/app/?sandbox=1&lang=${isZh ? 'zh-CN' : 'en'}`;
+
+const tips = isZh
+  ? [
+      { keys: 'Enter / Tab', text: '新建条目与多级缩进' },
+      { keys: '点击圆点 / ⌘]', text: '进入任意条目成为独立页面' },
+      { keys: '点击 $e^{i\\pi}+1=0$', text: '原位展开编辑 LaTeX 公式' },
+      { keys: '/ 或 [[', text: '插入块、模板、动态查询或双链' },
+      { keys: '⌘K / ⌘⇧K', text: '快速跳转与全局命令面板' },
+    ]
+  : [
+      { keys: 'Enter / Tab', text: 'Add & indent nested bullets' },
+      { keys: 'Click dot / ⌘]', text: 'Zoom into any bullet as a page' },
+      { keys: 'Click $e^{i\\pi}+1=0$', text: 'Edit typeset LaTeX inline' },
+      { keys: '/ or [[', text: 'Insert blocks, templates, queries & links' },
+      { keys: '⌘K / ⌘⇧K', text: 'Quick jump & Command Palette' },
+    ];
+---
+
+<section class="section sandbox-section" id="sandbox">
+  <div class="container">
+    <div class="section-head" style="margin-bottom: var(--space-6)">
+      <span class="eyebrow">{isZh ? '交互式沙盒 · 零安装体验' : 'Interactive Sandbox · No Install'}</span>
+      <h2 class="display-l">
+        {isZh ? '现在就敲两下键盘试试。' : 'Take Flowie for a live spin.'}
+      </h2>
+      <p class="lede">
+        {isZh
+          ? '下方窗口运行的是编译为 WebAssembly 的真实 Rust + GPUI + RaTeX 引擎，预置了完整导览大纲，所有操作均在独立内存沙盒中进行。'
+          : 'This window runs the real Rust + GPUI + RaTeX engine compiled to WebAssembly, preloaded with a guided outline in an isolated memory sandbox.'}
+      </p>
+    </div>
+
+    <div class="sandbox-window" id="sandbox-window" data-sandbox-src={sandboxSrc}>
+      <div class="sandbox-titlebar">
+        <span class="mac-dots" aria-hidden="true">
+          <span class="dot close"></span>
+          <span class="dot min"></span>
+          <span class="dot max"></span>
+        </span>
+        <span class="sandbox-title">
+          {isZh ? 'Flowie — 交互式大纲沙盒 (GPUI · WebAssembly)' : 'Flowie — Interactive Sandbox (GPUI · WebAssembly)'}
+        </span>
+        <div class="sandbox-actions">
+          <button type="button" class="sandbox-btn" id="sandbox-reset">
+            {isZh ? '重置沙盒' : 'Reset'}
+          </button>
+          <a class="sandbox-btn primary" href="/app/" target="_blank" rel="noopener">
+            {isZh ? '独立全屏打开 ↗' : 'Open Full App ↗'}
+          </a>
+        </div>
+      </div>
+
+      <div class="sandbox-viewport" id="sandbox-viewport">
+        <div class="sandbox-loading" id="sandbox-loading">
+          <img src="/images/icon.png" width="44" height="44" alt="" />
+          <span>{isZh ? '正在加载 GPUI WebAssembly 引擎…' : 'Booting GPUI WebAssembly engine…'}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sandbox-tips" aria-label={isZh ? '沙盒操作提示' : 'Sandbox tips'}>
+      {tips.map((tip) => (
+        <div class="sandbox-tip">
+          <kbd>{tip.keys}</kbd>
+          <span>{tip.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var win = document.getElementById('sandbox-window');
+    var viewport = document.getElementById('sandbox-viewport');
+    var loading = document.getElementById('sandbox-loading');
+    var resetBtn = document.getElementById('sandbox-reset');
+    if (!win || !viewport) return;
+
+    var src = win.getAttribute('data-sandbox-src') || '/app/?sandbox=1';
+    var iframe = null;
+
+    function mountSandbox(forceReload) {
+      if (iframe && !forceReload) return;
+      if (iframe) iframe.remove();
+      if (loading) loading.hidden = false;
+
+      iframe = document.createElement('iframe');
+      iframe.className = 'sandbox-iframe';
+      iframe.src = src + (forceReload ? '&t=' + Date.now() : '');
+      iframe.title = 'Flowie Interactive Sandbox';
+      iframe.allow = 'clipboard-read; clipboard-write';
+      iframe.addEventListener('load', function () {
+        if (loading) loading.hidden = true;
+      });
+      viewport.appendChild(iframe);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) {
+            mountSandbox(false);
+            io.disconnect();
+          }
+        },
+        { rootMargin: '360px 0px' }
+      );
+      io.observe(win);
+    } else {
+      mountSandbox(false);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        mountSandbox(true);
+      });
+    }
+
+    document.querySelectorAll('a[href="#sandbox"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        mountSandbox(false);
+      });
+    });
+  })();
+</script>

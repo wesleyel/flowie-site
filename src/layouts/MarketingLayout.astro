@@ -24,6 +24,7 @@ const canonicalUrl = locale === 'zh' ? zhUrl : enUrl;
 const homePath = localizedPath(locale, '/');
 const docsPath = localizedPath(locale, '/docs/');
 const changelogPath = localizedPath(locale, '/changelog/');
+const roadmapPath = localizedPath(locale, '/roadmap/');
 const downloadPath = localizedPath(locale, '/download/');
 const alternativesPath = localizedPath(locale, '/alternatives/');
 const privacyPath = localizedPath(locale, '/privacy/');
@@ -72,12 +73,12 @@ const rssPath = localizedPath(locale, '/rss.xml');
           Flowie
         </a>
         <nav class="nav-links" aria-label="Site">
-          <a href={`${homePath}#features`}>{t.nav_features}</a>
+          <a href={`${homePath}#sandbox`}>{locale === 'zh' ? '交互沙盒' : 'Sandbox'}</a>
           <a href={docsPath}>{t.nav_docs}</a>
           <a href={changelogPath} aria-current={routePath === '/changelog/' ? 'page' : undefined}>{t.nav_changelog}</a>
+          <a href={roadmapPath} aria-current={routePath === '/roadmap/' ? 'page' : undefined}>{t.nav_roadmap}</a>
           <a href={downloadPath} aria-current={routePath === '/download/' ? 'page' : undefined}>{t.nav_download}</a>
           <a href="/app/">{t.nav_web}</a>
-          <a href={SITE.discussionsUrl}>{t.nav_community}</a>
         </nav>
         <div class="nav-actions">
           <a class="gh-star" href={SITE.githubUrl} aria-label={t.star_label}>
@@ -139,6 +140,7 @@ const rssPath = localizedPath(locale, '/rss.xml');
           <div>
             <h4>{t.footer_legal}</h4>
             <ul>
+              <li><a href={roadmapPath}>{t.nav_roadmap}</a></li>
               <li><a href={SITE.discussionsUrl}>{t.discussions}</a></li>
               <li><a href={`${homePath}#support`}>{t.support}</a></li>
               <li><a href={privacyPath}>{t.privacy}</a></li>

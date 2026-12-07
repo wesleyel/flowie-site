@@ -103,8 +103,8 @@ for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const relFile = file.slice(DIST.length + 1);
   const refs = new Set();
-  for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
-    refs.add(m[1]);
+  for (const m of html.matchAll(/(?<![-\w])(?:href|src)="([^"]*)"/g)) {
+    refs.add(m[1].replace(/&#38;|&amp;/g, '&'));
   }
   for (const ref of refs) {
     const res = resolveTarget(file, ref);

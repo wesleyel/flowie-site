@@ -1,0 +1,133 @@
+---
+interface Props {
+  title: string;
+  code: string;
+  locale?: 'en' | 'zh';
+}
+
+const { title, code, locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+
+// Strip inline comments for clipboard copy while keeping full command lines intact
+const copyText = code
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => line.replace(/\s+#.*$/, '').trimEnd())
+  .filter((line) => line.length > 0 && !line.trimStart().startsWith('#'))
+  .join('\n');
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightShellLine(rawLine: string, isContinuation: boolean): { prompt: string; html: string } {
+  const trimmed = rawLine.trimStart();
+  if (!trimmed) return { prompt: '', html: '&nbsp;' };
+  if (trimmed.startsWith('#')) {
+    return {
+      prompt: '',
+      html: `<span class="tf-comment">${escapeHtml(rawLine)}</span>`,
+    };
+  }
+
+  let cmdPart = rawLine;
+  let commentPart = '';
+  const commentMatch = rawLine.match(/^(.+?)(\s+#.*)$/);
+  if (commentMatch) {
+    cmdPart = commentMatch[1];
+    commentPart = `<span class="tf-comment">${escapeHtml(commentMatch[2])}</span>`;
+  }
+
+  const tokens = cmdPart.split(/(\s+|&&|\|\||\\$)/);
+  let expectBin = !isContinuation;
+  const colored = tokens
+    .map((tok) => {
+      if (!tok) return '';
+      if (/^\s+$/.test(tok)) return tok;
+      if (tok === '&&' || tok === '||') {
+        expectBin = true;
+        return `<span class="tf-op">${escapeHtml(tok)}</span>`;
+      }
+      if (tok === '\\') {
+        return `<span class="tf-op">\\</span>`;
+      }
+      if (expectBin) {
+        expectBin = false;
+        return `<span class="tf-bin">${escapeHtml(tok)}</span>`;
+      }
+      if (/^--?[A-Za-z0-9_-]+/.test(tok)) {
+        return `<span class="tf-flag">${escapeHtml(tok)}</span>`;
+      }
+      if (/^(https?:\/\/|ghcr\.io\/|[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/.test(tok)) {
+        return `<span class="tf-arg">${escapeHtml(tok)}</span>`;
+      }
+      return escapeHtml(tok);
+    })
+    .join('');
+
+  return {
+    prompt: isContinuation ? '  ' : '$ ',
+    html: colored + commentPart,
+  };
+}
+
+const rawLines = code.trim().split(/\r?\n/);
+const bodyHtml = rawLines
+  .map((line, i) => {
+    const prev = i > 0 ? rawLines[i - 1].trimEnd() : '';
+    const isCont = prev.endsWith('\\');
+    const l = highlightShellLine(line, isCont);
+    const promptSpan = l.prompt ? `<span class="tf-prompt" aria-hidden="true">${l.prompt}</span>` : '';
+    return `<span class="tf-line">${promptSpan}${l.html}</span>`;
+  })
+  .join('\n');
+---
+
+<figure class="mac-term">
+  <figcaption class="mac-term-bar">
+    <span class="mac-dots" aria-hidden="true">
+      <span class="dot close"></span>
+      <span class="dot min"></span>
+      <span class="dot max"></span>
+    </span>
+    <span class="mac-term-title">{title}</span>
+    <button
+      type="button"
+      class="mac-term-copy"
+      data-copy-code={copyText}
+      data-label-idle={isZh ? '复制' : 'Copy'}
+      data-label-done={isZh ? '已复制 ✓' : 'Copied ✓'}
+      aria-label={isZh ? `复制 ${title} 命令` : `Copy ${title} commands`}
+    >
+      {isZh ? '复制' : 'Copy'}
+    </button>
+  </figcaption>
+  <pre class="mac-term-body"><code set:html={bodyHtml} /></pre>
+</figure>
+
+<script is:inline>
+  if (!window.__flowieTermCopyBound) {
+    window.__flowieTermCopyBound = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-copy-code]') : null;
+      if (!btn) return;
+      var text = btn.getAttribute('data-copy-code') || '';
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () {
+        var done = btn.getAttribute('data-label-done') || 'Copied ✓';
+        var idle = btn.getAttribute('data-label-idle') || 'Copy';
+        btn.textContent = done;
+        btn.classList.add('is-copied');
+        clearTimeout(btn.__copyTimer);
+        btn.__copyTimer = setTimeout(function () {
+          btn.textContent = idle;
+          btn.classList.remove('is-copied');
+        }, 1800);
+      });
+    });
+  }
+</script>

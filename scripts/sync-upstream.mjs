@@ -42,7 +42,7 @@ async function fetchText(url) {
 }
 
 async function syncChangelogs() {
-  for (const file of ['CHANGELOG.md', 'CHANGELOG.zh-CN.md']) {
+  for (const file of ['CHANGELOG.md', 'CHANGELOG.zh-CN.md', 'todo.txt']) {
     const localPath = resolve(LOCAL_REPO, file);
     const targetPath = resolve(UPSTREAM_OUT, file);
     if (existsSync(localPath)) {
