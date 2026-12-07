@@ -3,7 +3,7 @@ title: Using Flowie
 description: Editing, navigation, cursor-aware inline markup, native LaTeX math, search filters, OPML/Markdown/.flowie import & export, Trash, and where local data lives.
 ---
 
-**Settings** (<kbd>⌘,</kbd> or <kbd>Ctrl+,</kbd>) holds appearance themes, fonts and sizes, editor width, language, sync, AI agent access, and customizable keyboard shortcuts. Click any shortcut to rebind it, or click `+` to add an alternate key or mouse side button.
+**Settings** (<kbd>⌘,</kbd> or <kbd>Ctrl+,</kbd>) holds twelve built-in light, dark, and eye-care themes (plus custom JSON themes in `settings.json`), accent colors, fonts and sizes, editor width, language, sync, AI agent access, and customizable keyboard shortcuts. Click any shortcut to rebind it, or click `+` to add an alternate key or mouse side button.
 
 In the [browser version](/guide/sync/#in-a-browser-preview), shortcuts reserved by the browser use conflict-free alternatives (for example <kbd>⌃⌘←</kbd> / <kbd>⌃⌘→</kbd> for history back and forward); the in-window menu bar and `/` slash menu always display your active bindings.
 

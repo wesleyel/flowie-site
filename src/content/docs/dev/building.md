@@ -96,7 +96,12 @@ cargo fmt --all -- --check
 RUSTFLAGS="-D warnings" cargo clippy --workspace --all-targets --locked
 RUSTFLAGS="-D warnings" cargo test --workspace --locked
 scripts/ci/check-formats.sh
+scripts/ci/check-crates.sh
 scripts/release/release-notes.sh --check
-cargo check --locked -p flowie-core -p flowie-sync --no-default-features --target wasm32-unknown-unknown
+cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
 scripts/ci/wasm-check.sh
 ```
+
+`scripts/ci/check-crates.sh` validates the four standalone crates (`midrank`, `mathglyph`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
+
+After a `gpui-kit` bump, `scripts/ci/check-gpui-patches.sh --check` diffs `third_party/gpui-pre-*` against upstream. Also useful: `cargo run -p mathglyph --features gpui --example math_demo` (math playground) and `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` (translation coverage).
