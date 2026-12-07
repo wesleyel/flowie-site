@@ -98,8 +98,8 @@ const baseHref = localizedPath(locale, '/discussions/');
         <div class="disc-giscus-note">
           <span>
             {isZh
-              ? '评论与表情反应由 Giscus 驱动，所有互动实时同步至 GitHub Discussions'
-              : 'Comments & reactions powered by Giscus — synced live with GitHub Discussions'}
+              ? '使用 GitHub 账号登录后即可评论或添加表情，内容与 GitHub Discussions 同步'
+              : 'Sign in with GitHub to comment or react — synced with GitHub Discussions'}
           </span>
         </div>
         <div id="disc-giscus-mount"></div>
@@ -325,8 +325,8 @@ const baseHref = localizedPath(locale, '/discussions/');
           .catch(function () {
             listState.hidden = false;
             listState.innerHTML = isZh
-              ? '暂无法连接讨论接口，请直接前往 <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a> 查看。'
-              : 'Could not reach the discussions Worker — browse directly on <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a>.';
+              ? '暂时无法加载讨论列表，请前往 <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a> 查看。'
+              : 'Could not load discussions right now — browse on <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a>.';
           });
       }
 

@@ -18,8 +18,8 @@ const openTasks = [...active, ...planned];
   title={isZh ? '公开路线图与想法讨论' : 'Public Roadmap & Feature Discussions'}
   description={
     isZh
-      ? '实时同步自主仓库 todo.txt 的 Flowie 开发路线图、近期已完成特性，以及基于 GitHub Discussions 的新功能投票与讨论区。'
-      : 'Flowie development roadmap synced from todo.txt, recently shipped milestones, and community feature discussions.'
+      ? 'Flowie 正在推进的工作、后续开发计划与近期上线的功能。'
+      : 'What is currently in progress, planned next, and recently shipped in Flowie.'
   }
   routePath="/roadmap/"
   mainClass="container page-main"
@@ -33,8 +33,8 @@ const openTasks = [...active, ...planned];
       <h1>{isZh ? '开发路线图' : 'Public Roadmap'}</h1>
       <p class="lead" style="margin-bottom: 0">
         {isZh
-          ? '构建时自动从主仓库任务清单生成（原始任务以中文记录）。欢迎在页面底部直接留言提议新功能或为想法投票。'
-          : 'Compiled automatically from the maintainer’s task list at build time (source notes are written in Chinese). Propose or upvote ideas in the discussion thread below.'}
+          ? '这里列出了正在推进的工作、后续计划与近期已完成的功能。功能建议或使用想法欢迎前往讨论区交流。'
+          : 'What we are working on now, what is planned next, and what shipped recently. Share feature requests or workflow ideas in Discussions.'}
       </p>
     </div>
     <div class="rm-stats">

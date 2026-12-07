@@ -3,10 +3,14 @@ title: 多端同步与 Docker 自建
 description: 使用 Docker 部署自建 flowie-server 同步桌面与网页端大纲，或在 App Store 版本中使用私有 iCloud 同步。
 ---
 
-Flowie 的大纲始终优先保存在本地设备。需要跨设备同步时，打开 **「设置 → 同步」** 选择同步后端：
+Flowie 的大纲始终优先保存在本地设备。需要跨设备同步时，提供两种免账号绑定的同步路径：
 
-- **我自己的服务器（`flowie-server`）**：适用于全部桌面端（macOS、Windows、Linux）与浏览器网页版。
-- **iCloud**：仅限 App Store 版本（iPhone 与 iPad 版现已支持，Mac App Store 版即将推出）。
+> **只在 Mac、iPhone 和 iPad 之间同步？** [App Store 版](https://apps.apple.com/app/id6835913837)（一次买断，无订阅，三端通用）内置了私有 **iCloud** 同步，无需自建服务器。若需要跨 Windows、Linux 或网页版同步，请参考下方步骤部署 `flowie-server`。
+
+打开 **「设置 → 同步」** 选择同步后端：
+
+- **iCloud**：适用于 [App Store 版](https://apps.apple.com/app/id6835913837)（Mac、iPhone 与 iPad 通用）。
+- **自己的服务器（`flowie-server`）**：适用于全部桌面端（macOS、Windows、Linux）与浏览器网页版。
 
 ## 使用自建服务器同步（`flowie-server`）
 
@@ -78,4 +82,4 @@ cargo build --release -p flowie-server
 
 ## iCloud 同步（App Store 版）
 
-[App Store](https://apps.apple.com/app/id6835913837) 上的 iPhone 与 iPad 版默认通过你的 Apple 账户私有 CloudKit 数据库加密同步；即将推出的 Mac App Store 版（macOS 14+）可在 **「设置 → 同步」** 中选择 **iCloud**。从 GitHub Releases、Homebrew 或源码安装的开源版本不包含 Apple 专有签名权限，请使用 `flowie-server` 自建同步。退出 iCloud 账号只会暂停同步，设备本地大纲完整保留。
+[App Store](https://apps.apple.com/app/id6835913837) 上的 Mac（macOS 14+）、iPhone 与 iPad 通用买断版通过你的 Apple 账户私有 CloudKit 数据库自动加密同步（在 Mac 版中打开 **「设置 → 同步」** 选择 **iCloud** 即可启用，iOS 端登录系统 iCloud 即自动生效）。从 GitHub Releases、Homebrew 或源码安装的开源版不包含 Apple 专有签名权限，请使用上方 `flowie-server` 自建同步。退出 iCloud 账号只会暂停同步，设备本地大纲完整保留。

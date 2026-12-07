@@ -3,10 +3,14 @@ title: Sync & Self-Hosting
 description: Sync Flowie across desktop and browser devices with a self-hosted flowie-server Docker container, or use iCloud on App Store builds.
 ---
 
-Your outline is always stored locally first. To keep multiple devices in step, open **Settings → Sync** and pick a backend:
+Your outline is always stored locally first. To keep multiple devices in step without accounts or vendor lock-in, Flowie offers two sync paths:
 
-- **My own server**: `flowie-server`, supported on every desktop build (macOS, Windows, Linux) and the browser version.
-- **iCloud**: Supported on App Store builds (iPhone & iPad available now; Mac App Store edition coming soon).
+> **Syncing only across Mac, iPhone, and iPad?** The [App Store edition](https://apps.apple.com/app/id6835913837) (a one-time Universal Purchase, no subscription) syncs automatically through **iCloud** with no server to run. To sync Windows, Linux, or browser builds, deploy `flowie-server` below.
+
+Open **Settings → Sync** and pick a backend:
+
+- **iCloud**: Included in the [App Store edition](https://apps.apple.com/app/id6835913837) across Mac, iPhone, and iPad.
+- **My own server (`flowie-server`)**: Supported on every desktop build (macOS, Windows, Linux) and the browser version.
 
 ## Sync with your own server (`flowie-server`)
 
@@ -78,4 +82,4 @@ You can also self-host the web app by building `web/dist` (`scripts/release/buil
 
 ## iCloud (App Store editions)
 
-The iPhone and iPad app on the [App Store](https://apps.apple.com/app/id6835913837) syncs automatically through your private iCloud database with encrypted fields; on the upcoming Mac App Store edition (macOS 14+), select **iCloud** in **Settings → Sync**. Open-source desktop builds (GitHub Releases, Homebrew, or source) do not have Apple CloudKit entitlements and use `flowie-server` instead. Signing out of iCloud pauses sync while keeping your local outline intact on the device.
+The Mac (macOS 14+), iPhone, and iPad Universal Purchase edition on the [App Store](https://apps.apple.com/app/id6835913837) syncs automatically through your private iCloud database with encrypted fields (on Mac, select **iCloud** in **Settings → Sync**; on iPhone and iPad, signing in to iCloud enables it automatically). Open-source desktop builds (GitHub Releases, Homebrew, or source) do not carry Apple CloudKit entitlements and use `flowie-server` instead. Signing out of iCloud pauses sync while keeping your local outline intact on the device.

@@ -23,61 +23,146 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
   title={isZh ? '下载' : 'Downloads'}
   description={
     isZh
-      ? '在 macOS、iPhone 与 iPad（App Store）、Windows、Linux、浏览器或自建 Docker（GHCR）安装 Flowie，并查阅静态归档的全部历史版本。'
-      : 'Install Flowie on macOS, iPhone and iPad (App Store), Windows, Linux, the browser, or self-hosted Docker (GHCR), with direct links to every release.'
+      ? '在 App Store 获取 Mac、iPhone 与 iPad 通用买断版（含私有 iCloud 同步），或免费安装 macOS、Windows、Linux、浏览器与 Docker 开源版。'
+      : 'Get Flowie on the App Store (one-time Universal Purchase for Mac, iPhone, and iPad with private iCloud sync), or install free open-source builds for macOS, Windows, Linux, the browser, and Docker.'
   }
   routePath="/download/"
   mainClass="container narrow page-main"
 >
   <div class="versions" id="versions">
-    <h1>{isZh ? '下载 Flowie' : 'Download Flowie'}</h1>
+    <h1>{isZh ? '获取 Flowie' : 'Downloads'}</h1>
     <p class="lead">
       {isZh
-        ? '全部已发布版本均在构建期静态同步归档，点击即可直接下载安装包。'
-        : 'Every published version is statically indexed at build time — each link downloads that package directly.'}
+        ? '在 App Store 一次买断获取 Mac、iPhone 与 iPad 通用版（含 iCloud 同步），或免费下载 GPL-3.0 开源版本。'
+        : 'Get the App Store edition for iCloud sync across Mac, iPhone, and iPad, or install free GPL-3.0 open-source builds.'}
     </p>
 
-    {latestStable && (
-      <div
-        class="smart-dl"
-        id="smart-dl"
-        data-ver={latestStable.version}
-        data-macos={latestStable.macosZip?.url || ''}
-        data-windows={latestStable.windowsZip?.url || ''}
-        data-linux={latestStable.linuxAppImage?.url || latestStable.linuxTarGz?.url || ''}
-        data-ios={SITE.appStoreUrl}
-      >
-        <div>
-          <h2 id="smart-dl-title">
-            {isZh ? `最新正式版 v${latestStable.version}` : `Latest Stable Release · v${latestStable.version}`}
-          </h2>
-          <p id="smart-dl-sub">
-            {isZh
-              ? `发布于 ${latestStable.date} · 开源免费（GPL-3.0）`
-              : `Released ${latestStable.date} · Free & open source (GPL-3.0)`}
-          </p>
+    <div
+      class="dl-tracks"
+      id="smart-dl"
+      data-ver={latestStable?.version || ''}
+      data-macos={latestStable?.macosZip?.url || ''}
+      data-windows={latestStable?.windowsZip?.url || ''}
+      data-linux={latestStable?.linuxAppImage?.url || latestStable?.linuxTarGz?.url || ''}
+    >
+      <article class="dl-track dl-track-store">
+        <div class="dl-track-top">
+          <span class="chip brand">
+            {isZh ? '通用购买' : 'Universal Purchase'}
+          </span>
+          <span class="dl-price">{isZh ? '一次买断 · 无订阅' : 'One-time · No subscription'}</span>
         </div>
-        <div class="smart-dl-actions">
-          {latestStable.macosZip && (
+        <h2>App Store</h2>
+        <p class="dl-track-sub">
+          {isZh
+            ? '同一 Apple 账户下，Mac、iPhone 与 iPad 通用'
+            : 'Mac, iPhone, and iPad under one Apple Account'}
+        </p>
+        <ul class="dl-perks">
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh
+                ? '通过私有 iCloud 在 Mac、iPhone 与 iPad 间同步，无需自建服务器'
+                : 'Sync across Mac, iPhone, and iPad through iCloud without running a server'}
+            </span>
+          </li>
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh
+                ? '应用沙盒保护，通过 App Store 自动更新'
+                : 'Sandboxed and updated automatically through the App Store'}
+            </span>
+          </li>
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh
+                ? '支持 Flowie 的独立开发与长期维护'
+                : 'Supports ongoing independent development of Flowie'}
+            </span>
+          </li>
+        </ul>
+        <div class="dl-track-actions">
+          <a
+            class="btn btn-primary btn-sm"
+            href={SITE.appStoreUrl}
+            data-umami-event="appstore-download"
+            data-umami-event-source="download-page"
+          >
+            <Icon name="apple" />
+            <span>{isZh ? '在 App Store 查看 ↗' : 'View on the App Store ↗'}</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="dl-track">
+        <div class="dl-track-top">
+          <span class="chip">{isZh ? 'GPL-3.0 · 免费开源' : 'GPL-3.0 · Open Source'}</span>
+          {latestStable && <span class="dl-price">v{latestStable.version} · {latestStable.date}</span>}
+        </div>
+        <h2 id="smart-dl-title">
+          {isZh ? '开源版' : 'Open Source'}
+        </h2>
+        <p class="dl-track-sub" id="smart-dl-sub">
+          {isZh
+            ? 'macOS、Windows、Linux 与浏览器均可免费使用'
+            : 'Free builds for macOS, Windows, Linux, and the browser'}
+        </p>
+        <ul class="dl-perks">
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh ? (
+                <>macOS 可用 Homebrew 安装：<code>brew install --cask wesleyel/tap/flowie</code></>
+              ) : (
+                <>Install on macOS via Homebrew: <code>brew install --cask wesleyel/tap/flowie</code></>
+              )}
+            </span>
+          </li>
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh ? (
+                <>通过 Docker 自建 <code>flowie-server</code>，在桌面与浏览器间同步</>
+              ) : (
+                <>Sync desktop and browser devices with your own <code>flowie-server</code> container</>
+              )}
+            </span>
+          </li>
+          <li>
+            <Icon name="check" />
+            <span>
+              {isZh
+                ? '数据保存在本地 SQLite，内置 MCP 服务，源码完整开放'
+                : 'Local SQLite database, built-in MCP server, and full Rust source'}
+            </span>
+          </li>
+        </ul>
+        <div class="dl-track-actions">
+          {latestStable?.macosZip && (
             <a
               id="smart-dl-btn"
-              class="btn btn-primary btn-sm"
+              class="btn btn-secondary btn-sm"
               href={latestStable.macosZip.url}
               data-umami-event="download"
               data-umami-event-version={latestStable.version}
             >
               <Icon name="download" />
               <span id="smart-dl-label">
-                {isZh ? `下载 macOS 版 (${latestStable.version})` : `Download for macOS (${latestStable.version})`}
+                {isZh ? `下载 macOS 开源包 (${latestStable.version})` : `Download macOS zip (${latestStable.version})`}
               </span>
             </a>
           )}
-          <a class="btn btn-secondary btn-sm" href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>
-            {isZh ? '查看本版更新日志' : 'Release notes'}
-          </a>
+          {latestStable && (
+            <a class="btn btn-secondary btn-sm" href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>
+              {isZh ? '更新日志' : 'Release notes'}
+            </a>
+          )}
         </div>
-      </div>
-    )}
+      </article>
+    </div>
 
     <div id="versions-table" class:list={[extraCount > 0 && 'is-collapsed']}>
       {releases.length > 0 ? (
@@ -222,15 +307,16 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
       <summary>macOS</summary>
       {isZh ? (
         <p>
-          macOS 13 或更高版本，通用二进制支持 Apple 芯片与 Intel。可通过 Homebrew 安装：
+          支持 macOS 13 或更高版本（Apple 芯片与 Intel 通用二进制）。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
+          <a href={SITE.appStoreUrl}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装：
           <code>brew install --cask wesleyel/tap/flowie</code>（升级运行{' '}
-          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方版本表下载 zip 解压移入「应用程序」。安装包已完成签名与 Apple 公证。支持 iCloud 同步的 Mac App Store 版即将上线。
+          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方表格下载已签名公证的 zip（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
         </p>
       ) : (
         <p>
-          macOS 13 or later, Universal binary for Apple silicon and Intel. Install with Homebrew:{' '}
-          <code>brew install --cask wesleyel/tap/flowie</code> (upgrade with{' '}
-          <code>brew upgrade --cask wesleyel/tap/flowie</code>), or download the zip above and drag Flowie to Applications. Signed and notarized by Apple. A Mac App Store edition with iCloud sync is coming soon.
+          macOS 13 or later, Universal binary for Apple silicon and Intel. For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
+          <a href={SITE.appStoreUrl}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (
+          <code>brew install --cask wesleyel/tap/flowie</code>) or the zip archive above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
         </p>
       )}
     </details>
@@ -239,12 +325,12 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
       <summary>{isZh ? 'iPhone 与 iPad' : 'iPhone & iPad'}</summary>
       <p>
         {isZh
-          ? '支持 iOS 与 iPadOS 26 或更高版本，通过你的私有 iCloud 数据库在设备间自动加密同步。'
-          : 'iOS and iPadOS 26 or later, syncing automatically across your devices via your private iCloud database.'}
+          ? '支持 iOS 与 iPadOS 26 或更高版本，通过你的私有 iCloud 数据库与 Mac、iPhone、iPad 自动加密同步（一次通用买断同时包含 Mac 版）。'
+          : 'iOS and iPadOS 26 or later, syncing automatically via your private iCloud database — included with Mac in a single one-time Universal Purchase.'}
       </p>
       <p>
         <a class="btn btn-secondary store-btn" href={SITE.appStoreUrl} aria-label={t.store_label}>
-          <Icon name="smartphone" />
+          <Icon name="apple" />
           <span class="store-btn-text">
             <small>{t.store_pre}</small>
             <span>App Store</span>
@@ -379,10 +465,9 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
         var isZh = document.documentElement.lang === 'zh-CN';
         var ver = card.dataset.ver || '';
         var map = {
-          macos: { url: card.dataset.macos, en: 'Download for macOS (' + ver + ')', zh: '下载 macOS 版 (' + ver + ')' },
-          windows: { url: card.dataset.windows, en: 'Download for Windows (' + ver + ')', zh: '下载 Windows 版 (' + ver + ')' },
-          linux: { url: card.dataset.linux, en: 'Download for Linux (' + ver + ')', zh: '下载 Linux 版 (' + ver + ')' },
-          ios: { url: card.dataset.ios, en: 'Get on the App Store (iOS)', zh: '前往 App Store 获取 (iOS)' },
+          macos: { url: card.dataset.macos, en: 'Download macOS zip (' + ver + ')', zh: '下载 macOS 开源包 (' + ver + ')' },
+          windows: { url: card.dataset.windows, en: 'Download Windows zip (' + ver + ')', zh: '下载 Windows 版 (' + ver + ')' },
+          linux: { url: card.dataset.linux, en: 'Download Linux package (' + ver + ')', zh: '下载 Linux 版 (' + ver + ')' },
         };
         var item = map[os];
         if (item && item.url) {
