@@ -37,6 +37,14 @@ function localDiscussionsApiPlugin() {
 export default defineConfig({
   site: 'https://flowie.org',
   trailingSlash: 'always',
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
+    },
+  },
   vite: {
     plugins: [localDiscussionsApiPlugin()],
   },
@@ -117,6 +125,24 @@ export default defineConfig({
             type: 'application/rss+xml',
             title: 'Flowie 更新日志 (中文)',
             href: 'https://flowie.org/zh-cn/rss.xml',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'application/rss+xml',
+            title: 'Flowie Engineering Blog (EN)',
+            href: 'https://flowie.org/blog/rss.xml',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'application/rss+xml',
+            title: 'Flowie 技术博客 (中文)',
+            href: 'https://flowie.org/zh-cn/blog/rss.xml',
           },
         },
         {

@@ -3,6 +3,7 @@ const locale = Astro.currentLocale === 'zh-cn' ? 'zh-cn' : 'en';
 const isZh = locale === 'zh-cn';
 const homeHref = isZh ? '/zh-cn/' : '/';
 const docsHref = isZh ? '/zh-cn/docs/' : '/docs/';
+const blogHref = isZh ? '/zh-cn/blog/' : '/blog/';
 const changelogHref = isZh ? '/zh-cn/changelog/' : '/changelog/';
 const discussionsHref = isZh ? '/zh-cn/discussions/' : '/discussions/';
 const downloadHref = isZh ? '/zh-cn/download/' : '/download/';
@@ -15,6 +16,7 @@ const downloadHref = isZh ? '/zh-cn/download/' : '/download/';
   </a>
   <nav class="flowie-doc-topnav" aria-label={isZh ? '站点导航' : 'Site'}>
     <a href={docsHref} aria-current="page">{isZh ? '文档' : 'Docs'}</a>
+    <a href={blogHref}>{isZh ? '博客' : 'Blog'}</a>
     <a href={changelogHref}>{isZh ? '更新日志' : 'Changelog'}</a>
     <a href={discussionsHref}>{isZh ? '讨论区' : 'Discussions'}</a>
     <a href={downloadHref}>{isZh ? '下载' : 'Download'}</a>

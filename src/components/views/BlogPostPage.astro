@@ -1,0 +1,180 @@
+---
+import { render } from 'astro:content';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Icon from '../Icon.astro';
+import { SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { formatPostDate, type ResolvedBlogPost } from '../../lib/blog';
+
+interface Props {
+  locale: LocaleKey;
+  post: ResolvedBlogPost;
+}
+
+const { locale, post } = Astro.props;
+const isZh = locale === 'zh';
+const { Content } = await render(post.entry);
+const { title, description, pubDate, updatedDate, tags, lang } = post.entry.data;
+const routePath = `/blog/${post.slugId}/`;
+const canonicalUrl = new URL(localizedPath(locale, routePath), SITE.url).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+  inLanguage: lang === 'zh' ? 'zh-CN' : 'en',
+  url: canonicalUrl,
+  author: {
+    '@type': 'Person',
+    name: 'Wesley Yang',
+    url: 'https://github.com/wesleyel',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Flowie',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE.url}/images/icon.png`,
+    },
+  },
+};
+---
+
+<MarketingLayout
+  locale={locale}
+  title={title}
+  description={description}
+  routePath={routePath}
+  mainClass="blog-shell page-main"
+  jsonLd={jsonLd}
+>
+  <nav class="blog-back" aria-label={isZh ? '返回博客列表' : 'Back to blog'}>
+    <a href={localizedPath(locale, '/blog/')}>
+      {isZh ? '← 返回技术博客' : '← Engineering Blog'}
+    </a>
+    <a href={localizedPath(locale, '/blog/rss.xml')} class="blog-rss-inline">
+      <Icon name="rss" />
+      <span>RSS</span>
+    </a>
+  </nav>
+
+  {post.isFallback && (
+    <div class="blog-lang-note">
+      {isZh
+        ? '本文目前仅提供英文原版。'
+        : 'This essay is currently available in Simplified Chinese only.'}
+    </div>
+  )}
+
+  <article class="blog-article" data-pagefind-body>
+    <header class="blog-post-head">
+      <div class="blog-card-meta">
+        <time datetime={pubDate.toISOString()}>{formatPostDate(pubDate, locale)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{isZh ? `约 ${post.readingMinutes} 分钟阅读` : `${post.readingMinutes} min read`}</span>
+        <span aria-hidden="true">·</span>
+        <span>Wesley Yang</span>
+      </div>
+      <h1>{title}</h1>
+      <p class="blog-post-lede">{description}</p>
+      {tags.length > 0 && (
+        <div class="blog-tags">
+          {tags.map((tag) => (
+            <span class="blog-tag">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="blog-prose" lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+      <Content />
+    </div>
+  </article>
+
+  <aside class="blog-colophon" aria-label={isZh ? '关于 Flowie' : 'About Flowie'}>
+    <div class="blog-colophon-brand">
+      <img src="/images/icon.png" width="40" height="40" alt="" />
+      <div>
+        <strong>{isZh ? '关于 Flowie' : 'About Flowie'}</strong>
+        <p>
+          {isZh
+            ? 'Flowie 是一款基于 Rust 与 GPUI 的本地大纲笔记，以 GPL-3.0 协议开源。你可以在浏览器中直接体验、通过 Homebrew 免费安装，或在 App Store 购买通用版（支持 Mac、iPhone 与 iPad 的 iCloud 同步），支持后续开发。'
+            : 'Flowie is a local-first outliner written in Rust on GPUI and open source under the GPL-3.0. Try it in your browser, install free via Homebrew, or get it on the App Store for Mac, iPhone, and iPad with iCloud sync.'}
+        </p>
+      </div>
+    </div>
+    <div class="blog-colophon-actions">
+      <a
+        class="btn btn-primary btn-sm"
+        href={SITE.appStoreUrl}
+        data-umami-event="appstore-download"
+        data-umami-event-source={`blog-${post.slugId}`}
+      >
+        <Icon name="apple" />
+        <span>{isZh ? '在 App Store 查看 ↗' : 'View on the App Store ↗'}</span>
+      </a>
+      <a class="btn btn-secondary btn-sm" href={`${localizedPath(locale, '/')}#sandbox`}>
+        <span>{isZh ? '网页体验沙盒' : 'Try in Browser'}</span>
+      </a>
+      <a class="btn btn-secondary btn-sm" href={localizedPath(locale, '/download/')}>
+        <span>{isZh ? '下载开源版' : 'Downloads'}</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Comments -->
+  <section class="disc-giscus-card blog-comments" data-giscus-term={`blog:${post.slugId}`} data-giscus-lang={isZh ? 'zh-CN' : 'en'}>
+    <div class="disc-giscus-note">
+      <span>
+        {isZh
+          ? '使用 GitHub 账号登录后可在下方留言交流'
+          : 'Sign in with GitHub to leave a comment below'}
+      </span>
+    </div>
+    <div id="blog-giscus-mount"></div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var box = document.querySelector('.blog-comments');
+      var mount = document.getElementById('blog-giscus-mount');
+      if (!box || !mount) return;
+      var term = box.getAttribute('data-giscus-term') || 'blog';
+      var lang = box.getAttribute('data-giscus-lang') || 'en';
+
+      function resolveTheme() {
+        var explicit = document.documentElement.getAttribute('data-theme');
+        if (explicit === 'dark') return 'dark_dimmed';
+        if (explicit === 'light') return 'light';
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark_dimmed' : 'light';
+      }
+
+      var s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-repo', 'wesleyel/flowie');
+      s.setAttribute('data-repo-id', 'R_kgDOVysuMQ');
+      s.setAttribute('data-category', 'General');
+      s.setAttribute('data-category-id', 'DIC_kwDOVysuMc4DLZdv');
+      s.setAttribute('data-mapping', 'specific');
+      s.setAttribute('data-strict', '0');
+      s.setAttribute('data-term', term);
+      s.setAttribute('data-reactions-enabled', '1');
+      s.setAttribute('data-emit-metadata', '0');
+      s.setAttribute('data-input-position', 'bottom');
+      s.setAttribute('data-theme', resolveTheme());
+      s.setAttribute('data-lang', lang);
+      mount.appendChild(s);
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        var iframe = mount.querySelector('iframe.giscus-frame');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: resolveTheme() } } }, 'https://giscus.app');
+        }
+      });
+    })();
+  </script>
+</MarketingLayout>

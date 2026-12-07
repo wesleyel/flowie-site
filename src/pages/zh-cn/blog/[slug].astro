@@ -1,0 +1,20 @@
+---
+import BlogPostPage from '../../../components/views/BlogPostPage.astro';
+import { getAllBlogSlugs, resolveBlogPost } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const slugs = await getAllBlogSlugs();
+  const paths = [];
+  for (const slug of slugs) {
+    const post = await resolveBlogPost(slug, 'zh');
+    if (post) {
+      paths.push({ params: { slug }, props: { post } });
+    }
+  }
+  return paths;
+}
+
+const { post } = Astro.props;
+---
+
+<BlogPostPage locale="zh" post={post} />

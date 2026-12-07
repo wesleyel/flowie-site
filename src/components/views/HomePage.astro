@@ -3,6 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
 import TerminalFrame from '../TerminalFrame.astro';
 import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { listPostsForLocale } from '../../lib/blog';
 
 interface Props {
   locale: LocaleKey;
@@ -11,6 +12,8 @@ interface Props {
 const { locale } = Astro.props;
 const isZh = locale === 'zh';
 const sandboxSrc = `/app/?sandbox=1&lang=${isZh ? 'zh-CN' : 'en'}`;
+const latestPosts = await listPostsForLocale(locale);
+const latestPost = latestPosts[0] ?? null;
 
 const capabilities: { icon: string; token: string; title: string; text: string }[] = isZh
   ? [
@@ -141,6 +144,11 @@ const termTabs = isZh
 const exploreLinks = isZh
   ? [
       {
+        title: '技术博客',
+        desc: '74 万行 GPUI 虚拟列表、原位公式与可移动树 CRDT 架构手记',
+        href: localizedPath(locale, '/blog/'),
+      },
+      {
         title: '使用手册',
         desc: '五分钟上手、搜索语法与自建同步指南',
         href: localizedPath(locale, '/docs/'),
@@ -155,13 +163,13 @@ const exploreLinks = isZh
         desc: '历次版本记录、开发计划与 RSS 订阅',
         href: localizedPath(locale, '/changelog/'),
       },
-      {
-        title: '大纲工具横向对比',
-        desc: '与 Tana、Logseq、幕布、Dynalist 的设计取舍',
-        href: localizedPath(locale, '/alternatives/'),
-      },
     ]
   : [
+      {
+        title: 'Engineering Blog',
+        desc: 'Deep dives on 740k-row GPUI rendering, native LaTeX & tree CRDTs',
+        href: localizedPath(locale, '/blog/'),
+      },
       {
         title: 'Documentation',
         desc: 'Quick start, search syntax & self-hosted sync guides',
@@ -176,11 +184,6 @@ const exploreLinks = isZh
         title: 'Changelog & Roadmap',
         desc: 'Release history, active roadmap & RSS feed',
         href: localizedPath(locale, '/changelog/'),
-      },
-      {
-        title: 'Compare Outliners',
-        desc: 'How Flowie differs from Tana, Logseq & Dynalist',
-        href: localizedPath(locale, '/alternatives/'),
       },
     ];
 
@@ -208,10 +211,18 @@ const jsonLd = {
   <section class="home-hero">
     <div class="home-shell">
       <div class="home-hero-head">
-        <span class="hero-kicker">
-          <span class="hero-kicker-dot" aria-hidden="true"></span>
-          {isZh ? '开源免费 · 本地优先 · Rust & GPUI' : 'Open Source · Local-First · Rust & GPUI'}
-        </span>
+        {latestPost ? (
+          <a class="hero-kicker hero-kicker-link" href={localizedPath(locale, `/blog/${latestPost.slugId}/`)}>
+            <span class="hero-kicker-dot" aria-hidden="true"></span>
+            <span>{isZh ? '技术博客' : 'Engineering'} · {latestPost.entry.data.title}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <span class="hero-kicker">
+            <span class="hero-kicker-dot" aria-hidden="true"></span>
+            {isZh ? '开源免费 · 本地优先 · Rust & GPUI' : 'Open Source · Local-First · Rust & GPUI'}
+          </span>
+        )}
         <h1 class="home-display">
           {isZh ? '用大纲思考，由你掌控。' : 'Think in outlines. Stay in control.'}
         </h1>
@@ -224,6 +235,15 @@ const jsonLd = {
           <a class="btn btn-primary" href={localizedPath(locale, '/download/')}>
             {isZh ? '下载客户端' : 'Download'}
             <Icon name="arrow" />
+          </a>
+          <a
+            class="btn btn-secondary"
+            href={SITE.appStoreUrl}
+            data-umami-event="appstore-download"
+            data-umami-event-source="home-hero"
+          >
+            <Icon name="apple" />
+            {isZh ? 'App Store（Mac · iOS）' : 'App Store (Mac · iOS)'}
           </a>
           <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>
             {isZh ? '阅读文档' : 'Documentation'}
@@ -333,13 +353,13 @@ const jsonLd = {
         ))}
 
         <div class="platform-pills" aria-label={isZh ? '支持平台' : 'Supported platforms'}>
+          <a class="plat-pill" href={SITE.appStoreUrl} data-umami-event="appstore-download" data-umami-event-source="home-pills">
+            <Icon name="apple" />
+            <span>{isZh ? 'App Store（Mac · iPhone · iPad）' : 'App Store (Mac · iPhone · iPad)'}</span>
+          </a>
           <a class="plat-pill" href={localizedPath(locale, '/download/#macos')}>
             <Icon name="laptop" />
             <span>macOS</span>
-          </a>
-          <a class="plat-pill" href={SITE.appStoreUrl}>
-            <Icon name="smartphone" />
-            <span>iPhone & iPad</span>
           </a>
           <a class="plat-pill" href={localizedPath(locale, '/download/#windows')}>
             <Icon name="monitor" />

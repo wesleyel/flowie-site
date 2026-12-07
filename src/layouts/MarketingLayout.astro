@@ -23,6 +23,7 @@ const canonicalUrl = locale === 'zh' ? zhUrl : enUrl;
 
 const homePath = localizedPath(locale, '/');
 const docsPath = localizedPath(locale, '/docs/');
+const blogPath = localizedPath(locale, '/blog/');
 const changelogPath = localizedPath(locale, '/changelog/');
 const roadmapPath = localizedPath(locale, '/roadmap/');
 const discussionsPath = localizedPath(locale, '/discussions/');
@@ -31,6 +32,8 @@ const alternativesPath = localizedPath(locale, '/alternatives/');
 const privacyPath = localizedPath(locale, '/privacy/');
 const termsPath = localizedPath(locale, '/terms/');
 const rssPath = localizedPath(locale, '/rss.xml');
+const blogRssPath = localizedPath(locale, '/blog/rss.xml');
+const isBlogRoute = routePath === '/blog/' || routePath.startsWith('/blog/');
 ---
 
 <!doctype html>
@@ -58,6 +61,8 @@ const rssPath = localizedPath(locale, '/rss.xml');
     <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="alternate" type="application/rss+xml" title="Flowie Changelog (EN)" href={`${SITE.url}/rss.xml`} />
     <link rel="alternate" type="application/rss+xml" title="Flowie 更新日志 (中文)" href={`${SITE.url}/zh-cn/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Flowie Engineering Blog (EN)" href={`${SITE.url}/blog/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Flowie 技术博客 (中文)" href={`${SITE.url}/zh-cn/blog/rss.xml`} />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="Flowie for LLMs" />
     <link rel="icon" href="/images/icon.png" />
     <link rel="apple-touch-icon" href="/images/icon.png" />
@@ -83,6 +88,7 @@ const rssPath = localizedPath(locale, '/rss.xml');
         </a>
         <nav class="nav-links" aria-label="Site">
           <a href={docsPath}>{t.nav_docs}</a>
+          <a href={blogPath} aria-current={isBlogRoute ? 'page' : undefined}>{t.nav_blog}</a>
           <a
             href={changelogPath}
             aria-current={routePath === '/changelog/' || routePath === '/roadmap/' ? 'page' : undefined}
@@ -123,7 +129,7 @@ const rssPath = localizedPath(locale, '/rss.xml');
             <h4>{t.footer_product}</h4>
             <ul>
               <li><a href={`${homePath}#features`}>{t.nav_features}</a></li>
-              <li><a href={`${homePath}#install`}>{t.nav_platforms}</a></li>
+              <li><a href={blogPath}>{t.blog}</a></li>
               <li><a href={alternativesPath}>{t.alternatives}</a></li>
               <li><a href={SITE.githubUrl}>GitHub</a></li>
             </ul>
@@ -156,7 +162,8 @@ const rssPath = localizedPath(locale, '/rss.xml');
               <li><a href={`${homePath}#support`}>{t.support}</a></li>
               <li><a href={privacyPath}>{t.privacy}</a></li>
               <li><a href={termsPath}>{t.terms}</a></li>
-              <li><a href={rssPath}>RSS</a></li>
+              <li><a href={blogRssPath}>{locale === 'zh' ? '博客 RSS' : 'Blog RSS'}</a></li>
+              <li><a href={rssPath}>{locale === 'zh' ? '更新 RSS' : 'Releases RSS'}</a></li>
             </ul>
           </div>
         </div>

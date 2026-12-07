@@ -1,0 +1,73 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Icon from '../Icon.astro';
+import { localizedPath, type LocaleKey } from '../../data/site';
+import { formatPostDate, listPostsForLocale } from '../../lib/blog';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const posts = await listPostsForLocale(locale);
+const rssHref = localizedPath(locale, '/blog/rss.xml');
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '技术博客' : 'Engineering Blog'}
+  description={
+    isZh
+      ? 'Flowie 开发过程中的工程与设计记录：Rust、GPUI 视口渲染、虚拟列表、原位 LaTeX 公式与离线树同步。'
+      : 'Engineering notes from building Flowie: Rust, GPUI viewport rendering, Fenwick virtual lists, native LaTeX math, and movable-tree CRDTs.'
+  }
+  routePath="/blog/"
+  mainClass="container narrow page-main"
+>
+  <header class="blog-index-head">
+    <div>
+      <span class="eyebrow">{isZh ? '工程与设计' : 'Engineering & Design'}</span>
+      <h1>{isZh ? '技术博客' : 'Engineering Blog'}</h1>
+      <p class="lead" style="margin-bottom: 0">
+        {isZh
+          ? '记录 Flowie 开发过程中的数据结构、GPU 排版与本地优先同步设计。'
+          : 'Notes on the data structures, GPU text rendering, and local-first sync behind Flowie.'}
+      </p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href={rssHref}>
+      <Icon name="rss" />
+      <span>{isZh ? '订阅 RSS' : 'RSS Feed'}</span>
+    </a>
+  </header>
+
+  <div class="blog-list">
+    {posts.map((post) => {
+      const href = localizedPath(locale, `/blog/${post.slugId}/`);
+      const { title, description, pubDate, tags, lang } = post.entry.data;
+      return (
+        <article class="blog-card">
+          <a class="blog-card-link" href={href}>
+            <div class="blog-card-meta">
+              <time datetime={pubDate.toISOString()}>{formatPostDate(pubDate, locale)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{isZh ? `约 ${post.readingMinutes} 分钟阅读` : `${post.readingMinutes} min read`}</span>
+              {post.isFallback && (
+                <span class="chip">{lang === 'zh' ? '中文原文' : 'English only'}</span>
+              )}
+            </div>
+            <h2>{title}</h2>
+            <p>{description}</p>
+            {tags.length > 0 && (
+              <div class="blog-tags">
+                {tags.map((tag) => (
+                  <span class="blog-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</MarketingLayout>

@@ -8,7 +8,7 @@ export const GET: APIRoute = () => {
 
 Key facts:
 
-- Open-source builds run on macOS 13 or later (Apple silicon or Intel), with previews for Windows 10 or 11 x64, Linux x86_64 (glibc 2.35 or later), and [in the browser](${SITE.url}/app/). Flowie for iPhone and iPad, with iCloud sync, is [on the App Store](${SITE.appStoreUrl}); a Mac App Store edition is coming soon. Or [build from source](${SITE.url}/dev/building/).
+- Flowie is available as a one-time Universal Purchase on the [App Store](${SITE.appStoreUrl}) across Mac, iPhone, and iPad (with private iCloud sync and automatic updates, supporting solo development), and as free open-source builds on macOS 13+ (Apple silicon or Intel), Windows 10/11 x64, Linux x86_64 (glibc 2.35+), and [in the browser](${SITE.url}/app/). Or [build from source](${SITE.url}/dev/building/).
 - Self-hosted sync uses \`flowie-server\`, published as multi-arch Docker images (\`linux/amd64\`, \`linux/arm64\`) at \`ghcr.io/wesleyel/flowie-server\` ([sync guide](${SITE.url}/guide/sync/)).
 - See the [downloads page](${SITE.url}/download/) for packages, checksums, Docker setup, and version history. On macOS, use \`brew install --cask wesleyel/tap/flowie\` (tracks the latest published version, including RCs).
 - Import and export OPML, Markdown, plain text, and \`.flowie\` packages. Flowie's OPML keeps internal links and mirrors.
@@ -32,11 +32,13 @@ Key facts:
 ## Website & Feeds
 
 - [Home](${SITE.url}/) · [中文首页](${SITE.url}/zh-cn/)
+- [Engineering Blog](${SITE.url}/blog/) · [技术博客](${SITE.url}/zh-cn/blog/)
 - [Downloads](${SITE.url}/download/) · [下载中心](${SITE.url}/zh-cn/download/)
 - [Changelog](${SITE.url}/changelog/) · [更新日志](${SITE.url}/zh-cn/changelog/)
 - [Public Roadmap](${SITE.url}/roadmap/) · [公开路线图](${SITE.url}/zh-cn/roadmap/)
 - [Community Discussions](${SITE.url}/discussions/) · [社区讨论区](${SITE.url}/zh-cn/discussions/)
-- [RSS Feed (EN)](${SITE.url}/rss.xml) · [RSS 订阅 (中文)](${SITE.url}/zh-cn/rss.xml)
+- [Blog RSS (EN)](${SITE.url}/blog/rss.xml) · [博客 RSS (中文)](${SITE.url}/zh-cn/blog/rss.xml)
+- [Changelog RSS (EN)](${SITE.url}/rss.xml) · [更新日志 RSS (中文)](${SITE.url}/zh-cn/rss.xml)
 - [Alternatives](${SITE.url}/alternatives/)
 - [Privacy Policy](${SITE.url}/privacy/) · [Terms of Use](${SITE.url}/terms/)
 
