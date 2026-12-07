@@ -9,6 +9,7 @@ In the [browser version](/guide/sync/#in-a-browser-preview), shortcuts reserved 
 
 ## Editing & navigation behavior
 
+- **Quick Jump (<kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd>) & Command Palette (<kbd>⌘⇧K</kbd> / <kbd>Ctrl+Shift+K</kbd>)**: Press <kbd>⌘K</kbd> to fuzzy-jump to any bullet, starred page, or saved search (or type a new title to create a page on Home). Press <kbd>⌘⇧K</kbd> — or type `>` inside <kbd>⌘K</kbd> — to search and run any built-in or custom command with live toggle states and shortcut badges.
 - **Outline sidebar (<kbd>⌘\</kbd> / <kbd>Ctrl+\</kbd>)**: Toggles a resizable sidebar showing **Starred** pages at the top and the **Outline** page tree below, keeping its own expand/collapse state without altering outline folding.
 - **History & scroll memory**: **Back** and **Forward** (<kbd>⌘⌥←</kbd> / <kbd>⌘⌥→</kbd>, or mouse side buttons) restore the exact viewport you were reading. If you scrolled away from the caret, typing brings the caret smoothly back into view. Zooming out one level (<kbd>⌘[</kbd>) keeps the bullet you just left visible in its parent.
 - **Focus modes**:
@@ -16,6 +17,7 @@ In the [browser version](/guide/sync/#in-a-browser-preview), shortcuts reserved 
   - **Reading mode (<kbd>⌘⌥R</kbd> / <kbd>Alt+Shift+R</kbd>)**: Locks text editing and structural changes so you can browse, fold, follow links, search, and check off to-dos without accidental edits.
 - **Code blocks & multi-bullet selection**: Pasting a multi-line plain-text snippet into a code bullet keeps its indentation and blank lines inside that single code bullet (<kbd>Shift+Enter</kbd> adds a line; <kbd>Enter</kbd> splits). Press <kbd>Esc</kbd> to select whole bullets (<kbd>Shift+↑/↓</kbd> or drag across rows to extend) and indent, move, complete, copy, or delete them in one undo step.
 - **Copy as plain text (<kbd>⌘⇧C</kbd> / <kbd>Ctrl+Shift+C</kbd>)**: Copies selected text or bullet subtrees with Markdown syntax and list `- ` prefixes stripped while preserving notes and nested indentation.
+- **Reusable `/` templates**: Right-click any bullet or subtree (or open the **Outline** menu) and choose **Save as Template**, then type `/` anywhere to insert a fresh copy with automatic `{{date}}` (or `{{today}}`), `{{tomorrow}}`, `{{time}}`, `{{datetime}}`, and `{{weekday}}` expansion across bullets and notes.
 
 ## Inline markup & native math
 
