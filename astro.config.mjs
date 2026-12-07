@@ -8,7 +8,12 @@ function localDiscussionsApiPlugin() {
   return {
     name: 'flowie-local-discussions-api',
     configureServer(server) {
-      for (const p of [resolve('.env'), resolve('../flowie/.env')]) {
+      const envCandidates = [
+        resolve('.env'),
+        process.env.FLOWIE_ENV_FILE ? resolve(process.env.FLOWIE_ENV_FILE) : null,
+        process.env.FLOWIE_REPO ? resolve(process.env.FLOWIE_REPO, '.env') : null,
+      ].filter(Boolean);
+      for (const p of envCandidates) {
         if (existsSync(p)) {
           try {
             process.loadEnvFile(p);

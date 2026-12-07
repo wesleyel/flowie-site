@@ -13,7 +13,12 @@ import { handleDiscussionsRequest } from '../functions/api/discussions.js';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST = resolve(ROOT, 'dist');
 
-for (const envCandidate of [resolve(ROOT, '.env'), resolve(ROOT, '../flowie/.env')]) {
+const envCandidates = [
+  resolve(ROOT, '.env'),
+  process.env.FLOWIE_ENV_FILE ? resolve(process.env.FLOWIE_ENV_FILE) : null,
+  process.env.FLOWIE_REPO ? resolve(process.env.FLOWIE_REPO, '.env') : null,
+].filter(Boolean);
+for (const envCandidate of envCandidates) {
   if (existsSync(envCandidate)) {
     try {
       process.loadEnvFile(envCandidate);

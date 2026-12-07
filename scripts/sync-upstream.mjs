@@ -14,9 +14,8 @@ const UPSTREAM_OUT = resolve(ROOT, '.upstream');
 const GENERATED_DIR = resolve(ROOT, 'src/generated');
 const PUBLIC_APP = resolve(ROOT, 'public/app');
 const REPO = process.env.FLOWIE_GITHUB_REPO || 'wesleyel/flowie';
-const LOCAL_REPO = process.env.FLOWIE_UPSTREAM_DIR
-  ? resolve(process.env.FLOWIE_UPSTREAM_DIR)
-  : resolve(ROOT, '../flowie');
+const LOCAL_REPO_ENV = process.env.FLOWIE_REPO || process.env.FLOWIE_UPSTREAM_DIR;
+const LOCAL_REPO = LOCAL_REPO_ENV ? resolve(LOCAL_REPO_ENV) : null;
 
 mkdirSync(UPSTREAM_OUT, { recursive: true });
 mkdirSync(GENERATED_DIR, { recursive: true });
@@ -43,9 +42,9 @@ async function fetchText(url) {
 
 async function syncChangelogs() {
   for (const file of ['CHANGELOG.md', 'CHANGELOG.zh-CN.md', 'todo.txt']) {
-    const localPath = resolve(LOCAL_REPO, file);
+    const localPath = LOCAL_REPO ? resolve(LOCAL_REPO, file) : null;
     const targetPath = resolve(UPSTREAM_OUT, file);
-    if (existsSync(localPath)) {
+    if (localPath && existsSync(localPath)) {
       writeFileSync(targetPath, readFileSync(localPath, 'utf8'));
       console.log(`[sync-upstream] copied ${file} from ${localPath}`);
     } else {
@@ -112,8 +111,8 @@ async function syncReleasesStatic() {
 }
 
 async function syncWebApp() {
-  const localWebDist = resolve(LOCAL_REPO, 'web/dist');
-  if (existsSync(resolve(localWebDist, 'index.html'))) {
+  const localWebDist = LOCAL_REPO ? resolve(LOCAL_REPO, 'web/dist') : null;
+  if (localWebDist && existsSync(resolve(localWebDist, 'index.html'))) {
     rmSync(PUBLIC_APP, { recursive: true, force: true });
     mkdirSync(PUBLIC_APP, { recursive: true });
     cpSync(localWebDist, PUBLIC_APP, { recursive: true });
