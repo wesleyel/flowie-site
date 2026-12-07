@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="396" viewBox="0 0 880 396" role="img">
+<defs><marker id="arr-brand" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#1e6b8c"/></marker><marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#15623c"/></marker><marker id="arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9a5b00"/></marker><marker id="arr-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#b42318"/></marker><marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9e9789"/></marker><marker id="arr-ink2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#5c626b"/></marker></defs>
+<rect x="0.5" y="0.5" width="879" height="395" rx="14" fill="#fbf9f5" stroke="#cfc9bc" stroke-width="1"/>
+<text x="440" y="32" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15.0" font-weight="700" fill="#1f2328" text-anchor="middle">Cycle-Breaking Without an Op-Log: How undo_cycles Restores Acyclic Outlines in Four Steps</text>
+<rect x="20" y="54" width="196" height="294" rx="11" fill="#ffffff" stroke="#b42318" stroke-width="1.35"/>
+<path d="M 21 84 L 21 65 Q 21 55 31 55 L 205 55 Q 215 55 215 65 L 215 84 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="20" y1="84" x2="216" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="34" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="44" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="54" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="68" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">1. Merged Snapshot</text>
+<polygon points="41.2,95.8 48.8,95.8 45,100.8" fill="#8b929c"/>
+<circle cx="55" cy="98" r="3.2" fill="#5c626b"/>
+<text x="65" y="102.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Home</text>
+<text x="118" y="128" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="400" fill="#8b929c" text-anchor="middle">(empty)</text>
+<line x1="30" y1="146" x2="206" y2="146" stroke="#b42318" stroke-width="1.1" stroke-dasharray="4,3"/>
+<rect x="34" y="166" width="168" height="44" rx="7" fill="#fef0ef" stroke="#b42318" stroke-width="1.2"/>
+<text x="118" y="184" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.2" font-weight="700" fill="#b42318" text-anchor="middle">▾ Archive  @ t12</text>
+<text x="118" y="201" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#5c626b" text-anchor="middle">parent=X, from=Home</text>
+<rect x="34" y="242" width="168" height="44" rx="7" fill="#ffffff" stroke="#b42318" stroke-width="1.2"/>
+<text x="118" y="260" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.2" font-weight="700" fill="#1f2328" text-anchor="middle">▾ Proj X  @ t10</text>
+<text x="118" y="277" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#5c626b" text-anchor="middle">parent=Arch, from=Home</text>
+<path d="M 82 210 C 66 226, 66 228, 82 242" fill="none" stroke="#b42318" stroke-width="1.6" marker-end="url(#arr-err)"/>
+<path d="M 154 242 C 170 228, 170 226, 154 210" fill="none" stroke="#b42318" stroke-width="1.6" marker-end="url(#arr-err)"/>
+<text x="118" y="324" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="400" fill="#5c626b" text-anchor="middle">Each record carries `from`</text>
+<line x1="218" y1="200" x2="234" y2="200" stroke="#5c626b" stroke-width="1.6" marker-end="url(#arr-ink2)"/>
+<rect x="236" y="54" width="196" height="294" rx="11" fill="#ffffff" stroke="#9a5b00" stroke-width="1.35"/>
+<path d="M 237 84 L 237 65 Q 237 55 247 55 L 421 55 Q 431 55 431 65 L 431 84 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="236" y1="84" x2="432" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="250" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="260" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="270" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="284" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">2. Snip Latest Move</text>
+<rect x="252" y="92" width="164" height="24" rx="12.0" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.0"/>
+<text x="334.0" y="107.675" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10.5" font-weight="600" fill="#9a5b00" text-anchor="middle">max(t12, t10)  →  t12</text>
+<rect x="250" y="140" width="168" height="44" rx="7" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.4"/>
+<text x="334" y="158" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="700" fill="#9a5b00" text-anchor="middle">▾ Archive @ t12 (max)</text>
+<text x="334" y="175" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10.2" font-weight="400" fill="#15623c" text-anchor="middle">from = Home</text>
+<rect x="250" y="242" width="168" height="44" rx="7" fill="#ffffff" stroke="#15623c" stroke-width="1.2"/>
+<text x="334" y="260" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.2" font-weight="700" fill="#15623c" text-anchor="middle">▾ Proj X  @ t10</text>
+<text x="334" y="277" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#15623c" text-anchor="middle">keeps parent = Archive ✓</text>
+<line x1="304" y1="184" x2="304" y2="242" stroke="#b42318" stroke-width="1.5" stroke-dasharray="3,3"/>
+<circle cx="299" cy="209" r="3.2" fill="#fbf9f5" stroke="#b42318" stroke-width="1.5"/>
+<circle cx="299" cy="217" r="3.2" fill="#fbf9f5" stroke="#b42318" stroke-width="1.5"/>
+<line x1="301.8" y1="210.5" x2="311" y2="217.5" stroke="#b42318" stroke-width="1.6"/>
+<line x1="301.8" y1="215.5" x2="311" y2="208.5" stroke="#b42318" stroke-width="1.6"/>
+<line x1="366" y1="242" x2="366" y2="186" stroke="#15623c" stroke-width="1.8" marker-end="url(#arr-ok)"/>
+<text x="334" y="324" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="600" fill="#9a5b00" text-anchor="middle">Every replica picks t12</text>
+<line x1="434" y1="200" x2="450" y2="200" stroke="#1e6b8c" stroke-width="1.6" marker-end="url(#arr-brand)"/>
+<rect x="452" y="54" width="196" height="294" rx="11" fill="#ffffff" stroke="#1e6b8c" stroke-width="1.35"/>
+<path d="M 453 84 L 453 65 Q 453 55 463 55 L 637 55 Q 647 55 647 65 L 647 84 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="452" y1="84" x2="648" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="466" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="476" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="486" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="500" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">3. Re-attach via `from`</text>
+<rect x="464" y="89.5" width="172" height="25" rx="6" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<polygon points="475.2,99.8 482.8,99.8 479,104.8" fill="#8b929c"/>
+<circle cx="489" cy="102" r="3.2" fill="#1e6b8c"/>
+<text x="499" y="106.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Home</text>
+<rect x="474" y="162" width="152" height="42" rx="7" fill="#e4f3ec" stroke="#15623c" stroke-width="1.3"/>
+<text x="550" y="181" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#15623c" text-anchor="middle">▾ Archive</text>
+<text x="550" y="197" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="400" fill="#15623c" text-anchor="middle">view parent → Home</text>
+<path d="M 550 162 C 550 138, 515 132, 500 116" fill="none" stroke="#15623c" stroke-width="2.0" marker-end="url(#arr-ok)"/>
+<rect x="528" y="128" width="104" height="18" rx="9.0" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="580.0" y="140.43" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="9.8" font-weight="600" fill="#15623c" text-anchor="middle">restore `from`</text>
+<rect x="488" y="236" width="144" height="38" rx="7" fill="#ffffff" stroke="#9e9789" stroke-width="1.1"/>
+<text x="560" y="260" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="600" fill="#1f2328" text-anchor="middle">↳ ▾ Proj X (t10)</text>
+<line x1="550" y1="204" x2="550" y2="236" stroke="#15623c" stroke-width="1.6" marker-end="url(#arr-ok)"/>
+<text x="550" y="324" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="400" fill="#5c626b" text-anchor="middle">Falls back to Home if needed</text>
+<line x1="650" y1="200" x2="666" y2="200" stroke="#15623c" stroke-width="1.8" marker-end="url(#arr-ok)"/>
+<rect x="668" y="54" width="192" height="294" rx="11" fill="#ffffff" stroke="#15623c" stroke-width="1.35"/>
+<path d="M 669 84 L 669 65 Q 669 55 679 55 L 849 55 Q 859 55 859 65 L 859 84 Z" fill="#e4f3ec" stroke="none" stroke-width="0"/>
+<line x1="668" y1="84" x2="860" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="682" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="692" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="702" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="716" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">4. Converged Outline</text>
+<polygon points="689.2,101.8 696.8,101.8 693,106.8" fill="#8b929c"/>
+<circle cx="703" cy="104" r="3.2" fill="#5c626b"/>
+<text x="713" y="108.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Home</text>
+<rect x="678" y="125.5" width="172" height="25" rx="6" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<line x1="696" y1="126.5" x2="696" y2="149.5" stroke="#ded9ce" stroke-width="1.2"/>
+<polygon points="707.2,135.8 714.8,135.8 711,140.8" fill="#8b929c"/>
+<circle cx="721" cy="138" r="3.2" fill="#15623c"/>
+<text x="731" y="142.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#15623c" text-anchor="start">Archive</text>
+<rect x="678" y="159.5" width="172" height="25" rx="6" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<line x1="696" y1="160.5" x2="696" y2="183.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="714" y1="160.5" x2="714" y2="183.5" stroke="#ded9ce" stroke-width="1.2"/>
+<polygon points="725.2,169.8 732.8,169.8 729,174.8" fill="#8b929c"/>
+<circle cx="739" cy="172" r="3.2" fill="#1e6b8c"/>
+<text x="749" y="176.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Project X</text>
+<line x1="696" y1="192.5" x2="696" y2="215.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="714" y1="192.5" x2="714" y2="215.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="732" y1="192.5" x2="732" y2="215.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="751" cy="204" r="3.2" fill="#5c626b"/>
+<text x="761" y="208.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">API design</text>
+<line x1="696" y1="222.5" x2="696" y2="245.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="714" y1="222.5" x2="714" y2="245.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="732" y1="222.5" x2="732" y2="245.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="751" cy="234" r="3.2" fill="#5c626b"/>
+<text x="761" y="238.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">Checklist</text>
+<rect x="684" y="298" width="160" height="24" rx="12.0" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="764.0" y="313.85" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="600" fill="#15623c" text-anchor="middle">✓ Acyclic · Zero Loss</text>
+<text x="440" y="376" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.3" font-weight="400" fill="#5c626b" text-anchor="middle">Packing `from` inside the atomic 169-byte Position { parent, rank, from } register lets every device settle cycles from state alone.</text>
+</svg>

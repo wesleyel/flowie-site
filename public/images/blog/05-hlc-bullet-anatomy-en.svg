@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="392" viewBox="0 0 880 392" role="img">
+<defs><marker id="arr-brand" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#1e6b8c"/></marker><marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#15623c"/></marker><marker id="arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9a5b00"/></marker><marker id="arr-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#b42318"/></marker><marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9e9789"/></marker><marker id="arr-ink2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#5c626b"/></marker></defs>
+<rect x="0.5" y="0.5" width="879" height="391" rx="14" fill="#fbf9f5" stroke="#cfc9bc" stroke-width="1"/>
+<text x="440" y="32" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15.0" font-weight="700" fill="#1f2328" text-anchor="middle">Exploded Anatomy of One Outline Bullet: Per-Field HLC Clocks Merge Concurrent Edits Cleanly</text>
+<rect x="24" y="54" width="246" height="132" rx="11" fill="#ffffff" stroke="#15623c" stroke-width="1.35"/>
+<path d="M 25 84 L 25 65 Q 25 55 35 55 L 259 55 Q 269 55 269 65 L 269 84 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="24" y1="84" x2="270" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="38" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="48" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="58" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="72" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">iPhone (Offline Check)</text>
+<rect x="214" y="60.5" width="46" height="18" rx="9.0" fill="#e4f3ec" stroke="none"/>
+<text x="237.0" y="73.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#15623c" text-anchor="middle">t11</text>
+<rect x="38" y="101.5" width="218" height="42" rx="6" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<rect x="52" y="108.5" width="11" height="11" rx="2.5" fill="#15623c" stroke="#15623c" stroke-width="1.2"/>
+<path d="M 54.2 114 L 56.6 116.6 L 60.8 111.4" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+<text x="69" y="118.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#15623c" text-anchor="start">Ship Flowie 1.2</text>
+<text x="69" y="134.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="400" fill="#5c626b" text-anchor="start">Draft release notes</text>
+<text x="147" y="168" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="600" fill="#15623c" text-anchor="middle">Advances only completed → t11</text>
+<rect x="610" y="54" width="246" height="132" rx="11" fill="#ffffff" stroke="#1e6b8c" stroke-width="1.35"/>
+<path d="M 611 84 L 611 65 Q 611 55 621 55 L 845 55 Q 855 55 855 65 L 855 84 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="610" y1="84" x2="856" y2="84" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="624" cy="69.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="634" cy="69.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="644" cy="69.5" r="3.0" fill="#b8d4c1"/>
+<text x="658" y="74" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">Mac (Offline Note Edit)</text>
+<rect x="800" y="60.5" width="46" height="18" rx="9.0" fill="#e2eff4" stroke="none"/>
+<text x="823.0" y="73.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#16526c" text-anchor="middle">t12</text>
+<rect x="624" y="101.5" width="218" height="42" rx="6" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<rect x="638" y="108.5" width="11" height="11" rx="2.5" fill="#ffffff" stroke="#9e9789" stroke-width="1.2"/>
+<text x="655" y="118.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Ship Flowie 1.2</text>
+<text x="655" y="134.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="400" fill="#5c626b" text-anchor="start">Also bump Homebrew Tap</text>
+<text x="733" y="168" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="600" fill="#16526c" text-anchor="middle">Advances only note → t12</text>
+<path d="M 272 120 Q 320 120 336 146" fill="none" stroke="#15623c" stroke-width="1.9" marker-end="url(#arr-ok)"/>
+<path d="M 608 120 Q 560 120 544 146" fill="none" stroke="#1e6b8c" stroke-width="1.9" marker-end="url(#arr-brand)"/>
+<rect x="236" y="150" width="408" height="120" rx="12" fill="#ffffff" stroke="#9e9789" stroke-width="1.5"/>
+<text x="440" y="174" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12" font-weight="700" fill="#1f2328" text-anchor="middle">Merged Outline Bullet (Each Part Keeps Its Latest HLC)</text>
+<rect x="260" y="188" width="360" height="64" rx="9" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.1"/>
+<line x1="278" y1="194" x2="278" y2="246" stroke="#9a5b00" stroke-width="2.4"/>
+<rect x="292" y="200" width="16" height="16" rx="3.5" fill="#15623c" stroke="#15623c" stroke-width="1.2"/>
+<path d="M 295.5 208 L 299 211.8 L 305 204.2" fill="none" stroke="#ffffff" stroke-width="2.0"/>
+<text x="318" y="213" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="14" font-weight="700" fill="#1f2328" text-anchor="start">Ship Flowie 1.2</text>
+<rect x="314" y="223" width="292" height="22" rx="5" fill="#e2eff4" stroke="#1e6b8c" stroke-width="0.9"/>
+<text x="322" y="238" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="600" fill="#16526c" text-anchor="start">Also bump Homebrew Tap</text>
+<rect x="34" y="212" width="182" height="24" rx="12.0" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.0"/>
+<text x="125.0" y="227.675" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="600" fill="#9a5b00" text-anchor="middle">Indent &amp; rank position @ t09</text>
+<line x1="216" y1="224" x2="276" y2="224" stroke="#9a5b00" stroke-width="1.4" marker-end="url(#arr-warn)"/>
+<rect x="34" y="246" width="182" height="24" rx="12.0" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="125.0" y="261.675" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="600" fill="#15623c" text-anchor="middle">Checkbox completed @ t11 ✓</text>
+<path d="M 216 258 Q 298 258 300 218" fill="none" stroke="#15623c" stroke-width="1.4" marker-end="url(#arr-ok)"/>
+<rect x="664" y="212" width="182" height="24" rx="12.0" fill="#f2efe8" stroke="#9e9789" stroke-width="1.0"/>
+<text x="755.0" y="227.675" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="600" fill="#1f2328" text-anchor="middle">Bullet title text @ t10</text>
+<line x1="664" y1="224" x2="455" y2="209" stroke="#9e9789" stroke-width="1.4" marker-end="url(#arr-muted)"/>
+<rect x="664" y="246" width="182" height="24" rx="12.0" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<text x="755.0" y="261.675" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.5" font-weight="600" fill="#16526c" text-anchor="middle">Sub-note note @ t12 ✓</text>
+<line x1="664" y1="258" x2="608" y2="236" stroke="#1e6b8c" stroke-width="1.4" marker-end="url(#arr-brand)"/>
+<rect x="24" y="292" width="832" height="82" rx="11" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.1"/>
+<text x="44" y="315" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#1f2328" text-anchor="start">16-Byte Big-Endian HLC Stamp (Byte-Sortable; Increments counter Whenever Wall Clock Lags or Ties):</text>
+<rect x="44" y="328" width="340" height="32" rx="6" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.1"/>
+<text x="214" y="348" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#16526c" text-anchor="middle">48-bit wall: Unix ms max(local, remote, now)</text>
+<rect x="394" y="328" width="176" height="32" rx="6" fill="#e4f3ec" stroke="#15623c" stroke-width="1.1"/>
+<text x="482" y="348" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#15623c" text-anchor="middle">16-bit counter: +1 on tie</text>
+<rect x="580" y="328" width="256" height="32" rx="6" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.1"/>
+<text x="708" y="348" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#9a5b00" text-anchor="middle">64-bit actor: replica ID tie-break</text>
+</svg>

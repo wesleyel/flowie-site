@@ -1639,6 +1639,14 @@ html[lang="zh-CN"] .blog-post-head h1 {
 }
 .blog-prose > *:first-child { margin-top: 0; }
 .blog-prose p { margin: 0 0 1.25em; }
+.blog-prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5em auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
 .blog-prose h2, .page-main .blog-prose h2 {
   margin: 2em 0 0.65em;
   font: 700 23px/1.3 var(--font-display);

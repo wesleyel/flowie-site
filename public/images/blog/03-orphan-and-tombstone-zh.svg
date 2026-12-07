@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="386" viewBox="0 0 880 386" role="img">
+<defs><marker id="arr-brand" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#1e6b8c"/></marker><marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#15623c"/></marker><marker id="arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9a5b00"/></marker><marker id="arr-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#b42318"/></marker><marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9e9789"/></marker><marker id="arr-ink2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#5c626b"/></marker></defs>
+<rect x="0.5" y="0.5" width="879" height="385" rx="14" fill="#fbf9f5" stroke="#cfc9bc" stroke-width="1"/>
+<text x="440" y="32" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15.5" font-weight="700" fill="#1f2328" text-anchor="middle">另外两类静默丢数据现场：分批乱序到达 vs. 已删文件夹吞没离线新笔记</text>
+<rect x="24" y="52" width="404" height="310" rx="11" fill="#ffffff" stroke="#1e6b8c" stroke-width="1.35"/>
+<path d="M 25 82 L 25 63 Q 25 53 35 53 L 417 53 Q 427 53 427 63 L 427 82 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="24" y1="82" x2="428" y2="82" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="38" cy="67.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="48" cy="67.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="58" cy="67.5" r="3.0" fill="#b8d4c1"/>
+<text x="72" y="72" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">陷阱 A：同步分批到达，子节点先落地</text>
+<rect x="363.2" y="58.5" width="54.8" height="18" rx="9.0" fill="#e2eff4" stroke="none"/>
+<text x="390.59999999999997" y="71.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#16526c" text-anchor="middle">网络分页拉取</text>
+<polygon points="51.2,95.8 58.8,95.8 55,100.8" fill="#8b929c"/>
+<circle cx="65" cy="98" r="3.2" fill="#5c626b"/>
+<text x="75" y="102.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">首页</text>
+<rect x="40" y="119.5" width="372" height="25" rx="6" fill="#f2efe8" stroke="#9e9789" stroke-width="1.0" stroke-dasharray="4,3"/>
+<line x1="58" y1="120.5" x2="58" y2="143.5" stroke="#ded9ce" stroke-width="1.2"/>
+<polygon points="69.2,129.8 76.8,129.8 73,134.8" fill="#8b929c"/>
+<circle cx="83" cy="132" r="3.2" fill="#ffffff" stroke="#8b929c" stroke-width="1.2" stroke-dasharray="2,1.5"/>
+<text x="93" y="136.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#8b929c" text-anchor="start">论文阅读（还在同步包 #2 在途…）</text>
+<rect x="40" y="153.5" width="372" height="25" rx="6" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<line x1="58" y1="154.5" x2="58" y2="177.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="76" y1="154.5" x2="76" y2="177.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="95" cy="166" r="3.2" fill="#1e6b8c"/>
+<text x="105" y="170.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Kleppmann 2021 摘录（包 #1 已到）</text>
+<rect x="338.6" y="157.5" width="66.4" height="17" rx="8.5" fill="#e2eff4" stroke="#1e6b8c" stroke-width="1.0"/>
+<text x="371.8" y="169.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#16526c" text-anchor="middle">parent=?</text>
+<rect x="40" y="200" width="178" height="72" rx="8" fill="#fef0ef" stroke="#b42318" stroke-width="1.1"/>
+<text x="129" y="222" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#b42318" text-anchor="middle">✕ 朴素做法</text>
+<text x="129" y="242" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">查无父节点 → 当孤儿丢弃</text>
+<text x="129" y="259" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">或强挂首页破坏原有缩进</text>
+<rect x="234" y="200" width="178" height="72" rx="8" fill="#e4f3ec" stroke="#15623c" stroke-width="1.2"/>
+<text x="323" y="222" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#15623c" text-anchor="middle">✓ Flowie (view_parent)</text>
+<text x="323" y="242" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">在途未到 → 暂隐原地等候</text>
+<text x="323" y="259" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">若父已永久清理 → 上浮首页</text>
+<rect x="40" y="286" width="372" height="58" rx="8" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<text x="226" y="307" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="600" fill="#5c626b" text-anchor="middle">包 #2 抵达瞬间自动拼合：</text>
+<text x="226" y="329" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="600" fill="#15623c" text-anchor="middle">▾ 首页  →  ▾ 论文阅读  →  • Kleppmann 2021 摘录</text>
+<rect x="452" y="52" width="404" height="310" rx="11" fill="#ffffff" stroke="#9a5b00" stroke-width="1.35"/>
+<path d="M 453 82 L 453 63 Q 453 53 463 53 L 845 53 Q 855 53 855 63 L 855 82 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="452" y1="82" x2="856" y2="82" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="466" cy="67.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="476" cy="67.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="486" cy="67.5" r="3.0" fill="#b8d4c1"/>
+<text x="500" y="72" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">陷阱 B：Mac 删目录，离线手机记了新笔记</text>
+<rect x="784.4" y="58.5" width="61.6" height="18" rx="9.0" fill="#f8eedb" stroke="none"/>
+<text x="815.1999999999999" y="71.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#9a5b00" text-anchor="middle">t8 &gt; t5</text>
+<polygon points="479.2,95.8 486.8,95.8 483,100.8" fill="#8b929c"/>
+<circle cx="493" cy="98" r="3.2" fill="#5c626b"/>
+<text x="503" y="102.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">首页</text>
+<rect x="468" y="119.5" width="372" height="25" rx="6" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<line x1="486" y1="120.5" x2="486" y2="143.5" stroke="#ded9ce" stroke-width="1.2"/>
+<polygon points="497.2,129.8 504.8,129.8 501,134.8" fill="#8b929c"/>
+<circle cx="511" cy="132" r="3.2" fill="#8b929c"/>
+<text x="521" y="136.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#8b929c" text-anchor="start" text-decoration="line-through">临时草稿箱（Mac 在 t5 移入废纸篓）</text>
+<rect x="773.4" y="123.5" width="59.6" height="17" rx="8.5" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<text x="803.1999999999999" y="135.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">del: t5</text>
+<rect x="468" y="153.5" width="372" height="25" rx="6" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<line x1="486" y1="154.5" x2="486" y2="177.5" stroke="#ded9ce" stroke-width="1.2"/>
+<line x1="504" y1="154.5" x2="504" y2="177.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="523" cy="166" r="3.2" fill="#15623c"/>
+<text x="533" y="170.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#15623c" text-anchor="start">★ 客户电话纪要（iPhone 在 t8 离线新建）</text>
+<rect x="773.4" y="157.5" width="59.6" height="17" rx="8.5" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="803.1999999999999" y="169.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#15623c" text-anchor="middle">new: t8</text>
+<path d="M 480 166 C 460 155, 460 140, 480 132" fill="none" stroke="#15623c" stroke-width="2.0" marker-end="url(#arr-ok)"/>
+<rect x="468" y="200" width="178" height="72" rx="8" fill="#fef0ef" stroke="#b42318" stroke-width="1.1"/>
+<text x="557" y="222" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#b42318" text-anchor="middle">✕ 只查祖先删除标记</text>
+<text x="557" y="242" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">草稿箱在废纸篓 → 整棵隐藏</text>
+<text x="557" y="259" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">t8 新写的纪要无声消失</text>
+<rect x="662" y="200" width="178" height="72" rx="8" fill="#e4f3ec" stroke="#15623c" stroke-width="1.2"/>
+<text x="751" y="222" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="700" fill="#15623c" text-anchor="middle">✓ Flowie (revivals)</text>
+<text x="751" y="242" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">自底向上发现 t8 &gt; del(t5)</text>
+<text x="751" y="259" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.6" font-weight="400" fill="#1f2328" text-anchor="middle">自动复活草稿箱，保住新笔记</text>
+<rect x="468" y="286" width="372" height="58" rx="8" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="654" y="307" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="700" fill="#15623c" text-anchor="middle">复活后的大纲视图（零丢字）：</text>
+<text x="654" y="329" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11" font-weight="600" fill="#1f2328" text-anchor="middle">▾ 首页  →  ▾ 临时草稿箱 (已复活)  →  • ★ 客户电话纪要</text>
+</svg>

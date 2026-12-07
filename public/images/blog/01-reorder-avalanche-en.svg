@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="404" viewBox="0 0 880 404" role="img">
+<defs><marker id="arr-brand" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#1e6b8c"/></marker><marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#15623c"/></marker><marker id="arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9a5b00"/></marker><marker id="arr-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#b42318"/></marker><marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#9e9789"/></marker><marker id="arr-ink2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse"><path d="M 1.5 1.5 L 9 5 L 1.5 8.5 z" fill="#5c626b"/></marker></defs>
+<rect x="0.5" y="0.5" width="879" height="403" rx="14" fill="#fbf9f5" stroke="#cfc9bc" stroke-width="1"/>
+<text x="440" y="32" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15.5" font-weight="700" fill="#1f2328" text-anchor="middle">Prepending One Bullet Above 10,000 Siblings: Integer Renumbering vs. midrank</text>
+<rect x="24" y="52" width="402" height="302" rx="11" fill="#ffffff" stroke="#b42318" stroke-width="1.35"/>
+<path d="M 25 82 L 25 63 Q 25 53 35 53 L 415 53 Q 425 53 425 63 L 425 82 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="24" y1="82" x2="426" y2="82" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="38" cy="67.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="48" cy="67.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="58" cy="67.5" r="3.0" fill="#b8d4c1"/>
+<text x="72" y="72" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">Integer Column: order = 0, 1, 2…</text>
+<rect x="286.4" y="58.5" width="129.6" height="18" rx="9.0" fill="#fef0ef" stroke="none"/>
+<text x="351.2" y="71.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">10,001 rows dirty</text>
+<polygon points="51.2,99.8 58.8,99.8 55,104.8" fill="#8b929c"/>
+<circle cx="65" cy="102" r="3.2" fill="#5c626b"/>
+<text x="75" y="106.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Reading Inbox (10,000 notes)</text>
+<circle cx="65" cy="120" r="3.2" fill="#b42318"/>
+<line x1="68" y1="120" x2="382" y2="120" stroke="#b42318" stroke-width="2.0"/>
+<rect x="40" y="123.5" width="350" height="25" rx="6" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.0"/>
+<line x1="58" y1="124.5" x2="58" y2="147.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="77" cy="136" r="3.2" fill="#9a5b00"/>
+<text x="87" y="140.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">New captured idea</text>
+<rect x="350.6" y="127.5" width="32.4" height="17" rx="8.5" fill="#f8eedb" stroke="#9a5b00" stroke-width="1.0"/>
+<text x="366.8" y="139.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#9a5b00" text-anchor="middle">0 ✦</text>
+<rect x="40" y="157.5" width="350" height="25" rx="6" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<line x1="58" y1="158.5" x2="58" y2="181.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="77" cy="170" r="3.2" fill="#b42318"/>
+<text x="87" y="174.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#b42318" text-anchor="start">Ch.1 Distributed Clocks</text>
+<rect x="350.6" y="161.5" width="32.4" height="17" rx="8.5" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<text x="366.8" y="173.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">1 ✎</text>
+<text x="326.6" y="173.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#8b929c" text-anchor="middle" text-decoration="line-through">0</text>
+<text x="344.6" y="173.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="400" fill="#b42318" text-anchor="middle">→</text>
+<rect x="40" y="189.5" width="350" height="25" rx="6" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<line x1="58" y1="190.5" x2="58" y2="213.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="77" cy="202" r="3.2" fill="#b42318"/>
+<text x="87" y="206.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#b42318" text-anchor="start">Ch.2 Causal Consistency</text>
+<rect x="350.6" y="193.5" width="32.4" height="17" rx="8.5" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<text x="366.8" y="205.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">2 ✎</text>
+<text x="326.6" y="205.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#8b929c" text-anchor="middle" text-decoration="line-through">1</text>
+<text x="344.6" y="205.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="400" fill="#b42318" text-anchor="middle">→</text>
+<rect x="40" y="221.5" width="350" height="25" rx="6" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<line x1="58" y1="222.5" x2="58" y2="245.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="77" cy="234" r="3.2" fill="#b42318"/>
+<text x="87" y="238.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#b42318" text-anchor="start">Ch.3 State Machines</text>
+<rect x="350.6" y="225.5" width="32.4" height="17" rx="8.5" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<text x="366.8" y="237.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">3 ✎</text>
+<text x="326.6" y="237.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#8b929c" text-anchor="middle" text-decoration="line-through">2</text>
+<text x="344.6" y="237.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="400" fill="#b42318" text-anchor="middle">→</text>
+<text x="105" y="263" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15" font-weight="700" fill="#b42318" text-anchor="middle">⋮</text>
+<text x="235" y="262" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="400" fill="#b42318" text-anchor="middle">(9,996 rows in between all shifted +1)</text>
+<rect x="40" y="277.5" width="350" height="25" rx="6" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<line x1="58" y1="278.5" x2="58" y2="301.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="77" cy="290" r="3.2" fill="#b42318"/>
+<text x="87" y="294.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#b42318" text-anchor="start">Note #10,000</text>
+<rect x="323.4" y="281.5" width="59.6" height="17" rx="8.5" fill="#fef0ef" stroke="#b42318" stroke-width="1.0"/>
+<text x="353.2" y="293.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#b42318" text-anchor="middle">10000 ✎</text>
+<text x="294.4" y="293.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="400" fill="#8b929c" text-anchor="middle" text-decoration="line-through">9999</text>
+<text x="317.4" y="293.5" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="400" fill="#b42318" text-anchor="middle">→</text>
+<line x1="404" y1="152" x2="404" y2="304" stroke="#b42318" stroke-width="2.2" marker-end="url(#arr-err)"/>
+<text x="225" y="336" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.2" font-weight="600" fill="#b42318" text-anchor="middle">Triggers 10,001 SQLite row updates + 10,001 outbound sync envelopes</text>
+<rect x="454" y="52" width="402" height="302" rx="11" fill="#ffffff" stroke="#15623c" stroke-width="1.35"/>
+<path d="M 455 82 L 455 63 Q 455 53 465 53 L 845 53 Q 855 53 855 63 L 855 82 Z" fill="#f5f2eb" stroke="none" stroke-width="0"/>
+<line x1="454" y1="82" x2="856" y2="82" stroke="#cfc9bc" stroke-width="1.0"/>
+<circle cx="468" cy="67.5" r="3.0" fill="#e0b8b3"/>
+<circle cx="478" cy="67.5" r="3.0" fill="#e2cfa6"/>
+<circle cx="488" cy="67.5" r="3.0" fill="#b8d4c1"/>
+<text x="502" y="72" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.8" font-weight="700" fill="#1f2328" text-anchor="start">Flowie: midrank Base-62 Keys</text>
+<rect x="764.0" y="58.5" width="82.0" height="18" rx="9.0" fill="#e4f3ec" stroke="none"/>
+<text x="805.0" y="71.0" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10" font-weight="600" fill="#15623c" text-anchor="middle">1 row O(1)</text>
+<polygon points="481.2,99.8 488.8,99.8 485,104.8" fill="#8b929c"/>
+<circle cx="495" cy="102" r="3.2" fill="#5c626b"/>
+<text x="505" y="106.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#1f2328" text-anchor="start">Reading Inbox (10,000 notes)</text>
+<circle cx="495" cy="120" r="3.2" fill="#15623c"/>
+<line x1="498" y1="120" x2="830" y2="120" stroke="#15623c" stroke-width="2.0"/>
+<rect x="470" y="123.5" width="368" height="25" rx="6" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<line x1="488" y1="124.5" x2="488" y2="147.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="507" cy="136" r="3.2" fill="#15623c"/>
+<text x="517" y="140.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="600" fill="#15623c" text-anchor="start">New captured idea</text>
+<rect x="764.6" y="127.5" width="66.4" height="17" rx="8.5" fill="#e4f3ec" stroke="#15623c" stroke-width="1.0"/>
+<text x="797.8000000000001" y="139.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#15623c" text-anchor="middle">Zz3k9m ✦</text>
+<line x1="488" y1="158.5" x2="488" y2="181.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="507" cy="170" r="3.2" fill="#5c626b"/>
+<text x="517" y="174.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="400" fill="#1f2328" text-anchor="start">Ch.1 Distributed Clocks</text>
+<rect x="799" y="161.5" width="32" height="17" rx="8.5" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<text x="815.0" y="173.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#5c626b" text-anchor="middle">a0</text>
+<line x1="488" y1="190.5" x2="488" y2="213.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="507" cy="202" r="3.2" fill="#5c626b"/>
+<text x="517" y="206.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="400" fill="#1f2328" text-anchor="start">Ch.2 Causal Consistency</text>
+<rect x="799" y="193.5" width="32" height="17" rx="8.5" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<text x="815.0" y="205.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#5c626b" text-anchor="middle">a1</text>
+<line x1="488" y1="222.5" x2="488" y2="245.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="507" cy="234" r="3.2" fill="#5c626b"/>
+<text x="517" y="238.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="400" fill="#1f2328" text-anchor="start">Ch.3 State Machines</text>
+<rect x="799" y="225.5" width="32" height="17" rx="8.5" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<text x="815.0" y="237.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#5c626b" text-anchor="middle">a2</text>
+<text x="535" y="263" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="15" font-weight="700" fill="#8b929c" text-anchor="middle">⋮</text>
+<text x="668" y="262" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="10.8" font-weight="400" fill="#15623c" text-anchor="middle">(All 10,000 existing rows stay untouched)</text>
+<line x1="488" y1="278.5" x2="488" y2="301.5" stroke="#ded9ce" stroke-width="1.2"/>
+<circle cx="507" cy="290" r="3.2" fill="#5c626b"/>
+<text x="517" y="294.2" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="12.0" font-weight="400" fill="#1f2328" text-anchor="start">Note #10,000</text>
+<rect x="798.6" y="281.5" width="32.4" height="17" rx="8.5" fill="#f2efe8" stroke="#cfc9bc" stroke-width="1.0"/>
+<text x="814.8000000000001" y="293.5" font-family='ui-monospace, "SF Mono", Menlo, Consolas, monospace' font-size="10" font-weight="600" fill="#5c626b" text-anchor="middle">b2f</text>
+<text x="655" y="336" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.2" font-weight="600" fill="#15623c" text-anchor="middle">"Zz3k9m" &lt; "a0" in ASCII byte order: 1 SQLite row, 1 sync envelope</text>
+<text x="440" y="382" font-family='-apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif' font-size="11.5" font-weight="400" fill="#5c626b" text-anchor="middle">Measured across 1,000 random inserts in 10k siblings: integer re-indexing mutates 5,168 rows/op avg; midrank mutates 1 row (4.55 µs/op).</text>
+</svg>
