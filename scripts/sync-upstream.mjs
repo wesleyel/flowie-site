@@ -81,7 +81,7 @@ async function syncReleasesStatic() {
     }
 
     const normalized = all
-      .filter((r) => r && !r.draft && r.tag_name !== 'web-preview')
+      .filter((r) => r && !r.draft && /^v\d+\.\d+\.\d+/.test(String(r.tag_name || '')))
       .map((r) => {
         const version = String(r.tag_name || '').replace(/^v/, '');
         const isCandidate = Boolean(r.prerelease || /-rc\.\d+$/i.test(r.tag_name || ''));
