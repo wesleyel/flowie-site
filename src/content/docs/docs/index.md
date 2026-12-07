@@ -19,7 +19,8 @@ Welcome to the Flowie documentation. Press <kbd>⌘K</kbd> (or <kbd>Ctrl+K</kbd>
 
 | Guide | What you'll learn |
 |---|---|
-| [Building from Source](/dev/building/) | Platform toolchains (macOS, Windows, Linux, iOS, WebAssembly), packaging scripts, Wikipedia benchmarks, and local CI checks |
+| [Building from Source](/dev/building/) | Platform toolchains (macOS, Windows, Linux, iOS, WebAssembly), packaging scripts, and local CI checks |
+| [Performance & Benchmarks](/dev/performance/) | GPUI virtual list & arena architecture, measured core/desktop/100 MiB Wikipedia benchmarks, and local reproduction commands |
 | [Translating Flowie](/dev/translations/) | Adding or updating desktop JSON locales and iOS string catalogs |
 | [Contributing](/dev/contributing/) | Pull request checklist, code conventions, and GPL-3.0 + App Store contributor licensing |
 

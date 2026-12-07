@@ -19,7 +19,8 @@ description: Flowie 完整中文使用手册、快捷键与搜索语法速查表
 
 | 指南 | 内容概览 |
 |---|---|
-| [从源码编译与基准测试](/zh-cn/dev/building/) | macOS、Windows、Linux、iOS 与 WebAssembly 编译环境、打包脚本、维基百科基准测试及本地 CI 检查 |
+| [从源码编译](/zh-cn/dev/building/) | macOS、Windows、Linux、iOS 与 WebAssembly 编译环境、打包脚本及本地 CI 检查 |
+| [性能架构与基准测试](/zh-cn/dev/performance/) | GPUI 虚拟列表与 Arena 架构解析、核心引擎 / 桌面交互 / 百兆维基百科实测数据及本地复现命令 |
 | [界面本地化与翻译](/zh-cn/dev/translations/) | 桌面端 JSON 语言包与 iOS 字符串目录的维护与校验方法 |
 | [贡献指南与许可协议](/zh-cn/dev/contributing/) | Pull Request 检查清单、提交流程及 GPL-3.0 与 App Store 贡献者授权说明 |
 

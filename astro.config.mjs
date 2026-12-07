@@ -180,8 +180,13 @@ export default defineConfig({
           items: [
             {
               label: 'Building from Source',
-              translations: { 'zh-CN': '从源码编译与基准测试' },
+              translations: { 'zh-CN': '从源码编译' },
               slug: 'dev/building',
+            },
+            {
+              label: 'Performance & Benchmarks',
+              translations: { 'zh-CN': '性能架构与基准测试' },
+              slug: 'dev/performance',
             },
             {
               label: 'Translating Flowie',

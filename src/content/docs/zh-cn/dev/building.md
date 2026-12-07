@@ -1,6 +1,6 @@
 ---
-title: 从源码编译与基准测试
-description: 配置工具链，在 macOS、Windows、Linux、iOS 与 WebAssembly 上编译运行 Flowie，执行维基百科性能基准与本地 CI 检查。
+title: 从源码编译
+description: 配置工具链，在 macOS、Windows、Linux、iOS 与 WebAssembly 上编译运行 Flowie，并执行本地 CI 检查。
 ---
 
 Flowie 基于 Rust 与 [GPUI](https://gpui.rs)（通过 [gpui-kit](https://crates.io/crates/gpui-kit)）构建，数学公式采用 [RaTeX](https://github.com/erweixin/RaTeX) 原生排版。[`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) 固定了 Rust 工具链版本（`1.98.1`），请先通过 [rustup](https://rustup.rs) 安装。
@@ -74,18 +74,9 @@ scripts/release/build-web.sh      # 编译 WASM 并输出静态站点至 web/dis
 
 将 `web/dist` 部署在任意 HTTPS 站点或 `localhost`（或运行 `flowie-server serve --web web/dist`）。前端联调可运行 `cd web && npm run dev`（自动将 `/v1/` 代理至本地 `flowie-server`）。
 
-## 可复现的维基百科大型大纲基准测试
+## 性能基准测试
 
-安装 Python 3 与 [hyperfine](https://github.com/sharkdp/hyperfine) 后，可使用 100 MiB 级中英文维基百科真实语料（25 万～74 万节点，背景详见 [Discussion #34](https://github.com/wesleyel/flowie/discussions/34)）复测冷启动首帧、整页折叠与整页展开耗时：
-
-```bash
-just bench-wiki
-# 或手动拉取固定的 2023 年 11 月 Wikimedia 公共语料并运行：
-python3 scripts/bench/fetch.py wikipedia
-python3 scripts/bench/wikipedia.py target/bench-data/public-wiki/wiki-zh.md target/bench-data/public-wiki/wiki-en.md
-```
-
-测量样本、输入哈希与各阶段中位数 / P95 指标会保存在 `target/bench-data/results/` 下。
+关于超大规模大纲的性能架构、核心引擎 / 桌面交互 / 百兆维基百科实测数据及本地复现命令（`just bench-core`、`just bench-app`、`just bench-wiki`），请查看[性能架构与基准测试](/zh-cn/dev/performance/)。
 
 ## 本地 CI 检查清单
 

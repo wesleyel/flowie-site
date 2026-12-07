@@ -1,6 +1,6 @@
 ---
 title: Building from Source
-description: Set up platform toolchains, compile Flowie on macOS, Windows, Linux, iOS, and WebAssembly, run the Wikipedia benchmark, and pass local CI checks.
+description: Set up platform toolchains, compile Flowie on macOS, Windows, Linux, iOS, and WebAssembly, and pass local CI checks.
 ---
 
 Flowie is written in Rust on [GPUI](https://gpui.rs) (via [gpui-kit](https://crates.io/crates/gpui-kit)), with [RaTeX](https://github.com/erweixin/RaTeX) for native math typesetting. [`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) pins the Rust toolchain (`1.98.1`); install it with [rustup](https://rustup.rs).
@@ -74,18 +74,9 @@ scripts/release/build-web.sh      # builds WASM pkg + static site in web/dist
 
 Serve `web/dist` over HTTPS or `localhost` (or `flowie-server serve --web web/dist`). For live frontend development, `cd web && npm run dev` proxies `/v1/` to a local `flowie-server`.
 
-## Reproducible Wikipedia benchmark
+## Benchmarks
 
-With Python 3 and [hyperfine](https://github.com/sharkdp/hyperfine) installed, you can benchmark cold open, full collapse, and full expand across 100 MiB+ Chinese and English Wikipedia outlines (250k–740k bullets; background in [Discussion #34](https://github.com/wesleyel/flowie/discussions/34)):
-
-```bash
-just bench-wiki
-# or manually fetch the pinned Nov 2023 Wikimedia corpus and run:
-python3 scripts/bench/fetch.py wikipedia
-python3 scripts/bench/wikipedia.py target/bench-data/public-wiki/wiki-zh.md target/bench-data/public-wiki/wiki-en.md
-```
-
-Each run outputs SHA-256 hashes, node counts, `wall-clock.json`, and per-phase median / P95 latencies under `target/bench-data/results/`.
+For architecture details, measured core/UI/100 MiB Wikipedia benchmark numbers, and local benchmark commands (`just bench-core`, `just bench-app`, `just bench-wiki`), see [Performance & Benchmarks](/dev/performance/).
 
 ## Local CI checks
 
