@@ -1,0 +1,85 @@
+---
+interface Props {
+  term?: string;
+  lang?: 'en' | 'zh-CN';
+}
+
+const { term: explicitTerm, lang: explicitLang } = Astro.props;
+const isZh = explicitLang
+  ? explicitLang === 'zh-CN'
+  : Astro.currentLocale === 'zh-cn' || Astro.url.pathname.startsWith('/zh-cn/');
+const giscusLang = isZh ? 'zh-CN' : 'en';
+
+// Normalize EN & ZH routes to the same discussion thread so Q&A stays unified.
+const normalizedPath = Astro.url.pathname
+  .replace(/^\/zh-cn(?=\/|$)/, '')
+  .replace(/^\/+|\/+$/g, '') || 'home';
+const discussionTerm = explicitTerm ?? `docs:${normalizedPath}`;
+---
+
+<section class="flowie-giscus-wrap" aria-labelledby="flowie-giscus-heading">
+  <div class="flowie-giscus-head">
+    <h2 id="flowie-giscus-heading">
+      {isZh ? '问答与讨论' : 'Questions & Discussion'}
+    </h2>
+    <a href="https://github.com/wesleyel/flowie/discussions" target="_blank" rel="noopener">
+      {isZh ? '前往 GitHub Discussions 查看全部讨论 →' : 'Browse all topics on GitHub Discussions →'}
+    </a>
+  </div>
+  <div
+    class="giscus-host"
+    data-repo="wesleyel/flowie"
+    data-repo-id="R_kgDOVysuMQ"
+    data-category="Q&A"
+    data-category-id="DIC_kwDOVysuMc4DLZdw"
+    data-term={discussionTerm}
+    data-lang={giscusLang}
+  ></div>
+</section>
+
+<script is:inline>
+  (function () {
+    const host = document.querySelector('.giscus-host');
+    if (!host || host.querySelector('script')) return;
+
+    function resolveTheme() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'dark' || attr === 'light') return attr;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', host.dataset.repo);
+    s.setAttribute('data-repo-id', host.dataset.repoId);
+    s.setAttribute('data-category', host.dataset.category);
+    s.setAttribute('data-category-id', host.dataset.categoryId);
+    s.setAttribute('data-mapping', 'specific');
+    s.setAttribute('data-term', host.dataset.term);
+    s.setAttribute('data-strict', '0');
+    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', resolveTheme());
+    s.setAttribute('data-lang', host.dataset.lang || 'en');
+    s.setAttribute('data-loading', 'lazy');
+    host.appendChild(s);
+
+    function syncGiscusTheme() {
+      const iframe = document.querySelector('iframe.giscus-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: resolveTheme() } } },
+        'https://giscus.app'
+      );
+    }
+
+    new MutationObserver(syncGiscusTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncGiscusTheme);
+  })();
+</script>

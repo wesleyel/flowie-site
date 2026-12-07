@@ -1,0 +1,20 @@
+{
+  "name": "flowie-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync:upstream": "node scripts/sync-upstream.mjs",
+    "dev": "node scripts/sync-upstream.mjs && astro dev",
+    "build": "node scripts/sync-upstream.mjs && astro build && node scripts/check-links.mjs",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/starlight": "^0.34.2",
+    "astro": "^5.7.13",
+    "marked": "^15.0.11",
+    "sharp": "^0.34.1"
+  }
+}

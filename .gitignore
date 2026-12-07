@@ -1,0 +1,7 @@
+dist/
+.astro/
+node_modules/
+.upstream/
+public/app/
+.wrangler/
+.DS_Store

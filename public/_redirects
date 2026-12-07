@@ -1,0 +1,8 @@
+# Legacy Jekyll .html routes & feed aliases -> clean Astro URLs (Cloudflare Pages native 301)
+/download.html /download/ 301
+/privacy.html /privacy/ 301
+/terms.html /terms/ 301
+/alternatives.html /alternatives/ 301
+/changelog.html /changelog/ 301
+/feed.xml /rss.xml 301
+/zh-cn/feed.xml /zh-cn/rss.xml 301

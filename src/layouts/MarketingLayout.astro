@@ -1,0 +1,182 @@
+---
+import '../styles/marketing.css';
+import Icon from '../components/Icon.astro';
+import { I18N, SITE, localizedPath, type LocaleKey } from '../data/site';
+
+interface Props {
+  locale: LocaleKey;
+  title?: string;
+  description?: string;
+  routePath: string; // canonical route without locale prefix, e.g. '/', '/download/', '/changelog/'
+  mainClass?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { locale, title, description, routePath, mainClass = 'container', jsonLd } = Astro.props;
+const t = I18N[locale];
+const pageTitle = title ? `Flowie — ${title}` : t.siteTitle;
+const pageDesc = description || t.tagline;
+
+const enUrl = new URL(localizedPath('en', routePath), SITE.url).toString();
+const zhUrl = new URL(localizedPath('zh', routePath), SITE.url).toString();
+const canonicalUrl = locale === 'zh' ? zhUrl : enUrl;
+
+const homePath = localizedPath(locale, '/');
+const docsPath = localizedPath(locale, '/docs/');
+const changelogPath = localizedPath(locale, '/changelog/');
+const downloadPath = localizedPath(locale, '/download/');
+const alternativesPath = localizedPath(locale, '/alternatives/');
+const privacyPath = localizedPath(locale, '/privacy/');
+const termsPath = localizedPath(locale, '/terms/');
+const rssPath = localizedPath(locale, '/rss.xml');
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:image" content={`${SITE.url}/images/01-outline-${t.shot}.jpg`} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Flowie" />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={locale === 'zh' ? 'en_US' : 'zh_CN'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="alternate" type="application/rss+xml" title="Flowie Changelog (EN)" href={`${SITE.url}/rss.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Flowie 更新日志 (中文)" href={`${SITE.url}/zh-cn/rss.xml`} />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Flowie for LLMs" />
+    <link rel="icon" href="/images/icon.png" />
+    <link rel="apple-touch-icon" href="/images/icon.png" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="6cdcffa5-2c64-4a44-b744-982aace8c701"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{locale === 'zh' ? '跳到正文' : 'Skip to content'}</a>
+
+    <header class="nav">
+      <div class="container nav-inner">
+        <a class="brand" href={homePath}>
+          <img src="/images/icon.png" width="30" height="30" alt="" />
+          Flowie
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a href={`${homePath}#features`}>{t.nav_features}</a>
+          <a href={docsPath}>{t.nav_docs}</a>
+          <a href={changelogPath} aria-current={routePath === '/changelog/' ? 'page' : undefined}>{t.nav_changelog}</a>
+          <a href={downloadPath} aria-current={routePath === '/download/' ? 'page' : undefined}>{t.nav_download}</a>
+          <a href="/app/">{t.nav_web}</a>
+          <a href={SITE.discussionsUrl}>{t.nav_community}</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="gh-star" href={SITE.githubUrl} aria-label={t.star_label}>
+            <span><Icon name="github" />{t.star}</span>
+            <span class="count" data-gh-stars hidden><Icon name="star" class="star" /><span></span></span>
+          </a>
+          <div class="segmented" role="group" aria-label="Language / 语言">
+            <a href={localizedPath('en', routePath)} aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
+            <a href={localizedPath('zh', routePath)} aria-current={locale === 'zh' ? 'true' : undefined}>中文</a>
+          </div>
+          <a class="btn btn-primary btn-sm" href={downloadPath}>{t.nav_download}</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content" class={mainClass}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-about">
+            <a class="brand" href={homePath}>
+              <img src="/images/icon.png" width="30" height="30" alt="" />
+              Flowie
+            </a>
+            <p>{t.footer_blurb}</p>
+          </div>
+          <div>
+            <h4>{t.footer_product}</h4>
+            <ul>
+              <li><a href={`${homePath}#why`}>{t.why_eyebrow}</a></li>
+              <li><a href={`${homePath}#platforms`}>{t.nav_platforms}</a></li>
+              <li><a href={`${homePath}#features`}>{t.nav_features}</a></li>
+              <li><a href={alternativesPath}>{t.alternatives}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>{t.footer_get}</h4>
+            <ul>
+              <li><a href={downloadPath}>{t.download}</a></li>
+              <li><a href="/app/">{t.web_app}</a></li>
+              <li><a href={SITE.ghcrUrl}>{t.docker_ghcr}</a></li>
+              <li><a href={`${SITE.githubUrl}/releases`}>{t.github_releases}</a></li>
+              <li><a href={SITE.appStoreUrl}>{t.app_store}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>{t.footer_resources}</h4>
+            <ul>
+              <li><a href={docsPath}>{t.docs_hub}</a></li>
+              <li><a href={localizedPath(locale, '/guide/cheatsheet/')}>{t.cheatsheet}</a></li>
+              <li><a href={localizedPath(locale, '/guide/sync/')}>{t.sync_guide}</a></li>
+              <li><a href={localizedPath(locale, '/guide/mcp/')}>{t.mcp_guide}</a></li>
+              <li><a href={changelogPath}>{t.changelog}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>{t.footer_legal}</h4>
+            <ul>
+              <li><a href={SITE.discussionsUrl}>{t.discussions}</a></li>
+              <li><a href={`${homePath}#support`}>{t.support}</a></li>
+              <li><a href={privacyPath}>{t.privacy}</a></li>
+              <li><a href={termsPath}>{t.terms}</a></li>
+              <li><a href={rssPath}>RSS</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>{SITE.copyright}</span>
+          <span>{t.trademark}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var REPO = 'wesleyel/flowie', KEY = 'flowie-stars', HOUR = 3600 * 1000;
+        function show(n) {
+          if (typeof n !== 'number') return;
+          var text = n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n);
+          document.querySelectorAll('[data-gh-stars]').forEach(function (el) {
+            el.lastElementChild.textContent = text;
+            el.hidden = false;
+          });
+        }
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+        if (cached && Date.now() - cached.at < HOUR) return show(cached.n);
+        fetch('https://api.github.com/repos/' + REPO, { headers: { Accept: 'application/vnd.github+json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (repo) {
+            if (!repo) return show(cached && cached.n);
+            try { localStorage.setItem(KEY, JSON.stringify({ n: repo.stargazers_count, at: Date.now() })); } catch (e) {}
+            show(repo.stargazers_count);
+          })
+          .catch(function () { show(cached && cached.n); });
+      })();
+    </script>
+  </body>
+</html>

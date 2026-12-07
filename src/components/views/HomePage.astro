@@ -1,0 +1,264 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Icon from '../Icon.astro';
+import { FEATURES, I18N, PLATFORMS, SITE, SUPPORT, localizedPath, type LocaleKey } from '../../data/site';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const t = I18N[locale];
+const s = SUPPORT[locale];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${SITE.url}/#app`,
+      name: 'Flowie',
+      alternateName: 'Flowie 大纲笔记',
+      description: I18N.en.tagline,
+      url: `${SITE.url}/`,
+      image: `${SITE.url}/images/icon.png`,
+      screenshot: [
+        `${SITE.url}/images/01-outline-en-US.jpg`,
+        `${SITE.url}/images/02-quick-open-en-US.jpg`,
+        `${SITE.url}/images/iphone-01-home-en-US.jpg`,
+      ],
+      applicationCategory: 'ProductivityApplication',
+      applicationSubCategory: 'Outliner',
+      operatingSystem:
+        'macOS 13+, iOS & iPadOS 26+, Windows 10/11 (x64 preview), Linux x86_64 (preview, glibc 2.35+), Web (OPFS), Docker (linux/amd64 & arm64)',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      inLanguage: ['en', 'zh-CN'],
+      license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+      downloadUrl: [`${SITE.url}/download/`, `${SITE.githubUrl}/releases/latest`],
+      installUrl: `${SITE.url}/download/`,
+      author: { '@type': 'Person', name: 'Wesley Yang', url: 'https://github.com/wesleyel' },
+      sameAs: [SITE.githubUrl, SITE.ghcrUrl],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: s.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a.replace(/<[^>]+>/g, ''),
+        },
+      })),
+    },
+  ],
+};
+---
+
+<MarketingLayout locale={locale} routePath="/" mainClass="home" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-copy">
+        <img class="app-icon" src="/images/icon.png" width="96" height="96" alt="" />
+        <a class="pill" href={SITE.githubUrl}>
+          <span>{t.hero_badge}</span>
+          <Icon name="arrow" />
+        </a>
+        <h1 class="display-xl" set:html={t.headline} />
+        <p class="lede">{t.tagline}</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/app/">
+            {t.try_web}
+            <Icon name="arrow" />
+          </a>
+          <a class="btn btn-secondary" href={localizedPath(locale, '/download/')}>{t.download_free}</a>
+          <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>{t.read_docs}</a>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <figure class="device-mac">
+        <img src={`/images/01-outline-${t.shot}.jpg`} width="1600" height="1000" alt={t.shot_alt} />
+      </figure>
+      <figure class="device-pad">
+        <img src={`/images/ipad-01-home-${t.shot}.jpg`} width="1200" height="900" alt={t.pad_alt} />
+      </figure>
+      <figure class="device-phone">
+        <img src={`/images/iphone-01-home-${t.shot}.jpg`} width="600" height="1304" alt={t.phone_alt} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section subtle" id="why">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t.why_eyebrow}</span>
+        <h2 class="display-l">{t.why_title}</h2>
+        <p class="lede">{t.why_lede}</p>
+      </div>
+      <div class="why-grid">
+        {t.why_items.map((item) => (
+          <article class="why-card">
+            <span class="icon-chip"><Icon name={item.icon} /></span>
+            <h3>{item.title}</h3>
+            <p set:html={item.text} />
+          </article>
+        ))}
+      </div>
+      <div class="bench-box">
+        <p class="caption bench-caption">{t.bench_caption}</p>
+        <div class="bench-grid">
+          {t.bench_items.map((b) => (
+            <div class="bench-stat">
+              <span class="bench-val">{b.value}</span>
+              <span class="bench-label">{b.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="platforms">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t.platforms_eyebrow}</span>
+        <h2 class="display-l">{t.platforms_title}</h2>
+        <p class="lede">{t.platforms_lede}</p>
+      </div>
+      <div class="platforms">
+        {PLATFORMS.map((p) => {
+          const c = p[locale];
+          const href = p.url.includes('://') ? p.url : localizedPath(locale, p.url);
+          return (
+            <article class="platform">
+              <Icon name={p.icon} class="glyph" />
+              <div>
+                <h3>{c.name}</h3>
+                <p>{c.req}</p>
+              </div>
+              <div class="how">
+                <span><a href={href}>{c.how}</a></span>
+                <span class:list={['chip', (p.kind === 'stable' || p.kind === 'store') && 'brand']}>
+                  {t[p.kind]}
+                </span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p class="caption center" style="margin-top: var(--space-5)">
+        {t.brew_note} <code>brew install --cask wesleyel/tap/flowie</code>
+      </p>
+      <div class="store-note">
+        <div class="store-note-head">
+          <span class="chip">{t.store_note_badge}</span>
+          <strong>{t.store_note_title}</strong>
+        </div>
+        <p>{t.store_note_text}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section subtle" id="features">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t.features_eyebrow}</span>
+        <h2 class="display-l">{t.features_title}</h2>
+      </div>
+      <div class="bento">
+        {FEATURES.map((f) => {
+          const c = f[locale];
+          return (
+            <article class:list={['tile', f.size]}>
+              <span class="icon-chip"><Icon name={f.icon} /></span>
+              <div>
+                <h3>{c.title}</h3>
+                <p set:html={c.text} />
+              </div>
+              {f.shot && (
+                <figure class="shot">
+                  <img
+                    src={`/images/${f.shot}-${t.shot}.jpg`}
+                    width="1600"
+                    height="1000"
+                    loading="lazy"
+                    alt={c.title}
+                  />
+                </figure>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="docs">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t.docs_eyebrow}</span>
+        <h2 class="display-l">{t.docs_title}</h2>
+        <p class="lede">{t.docs_lede}</p>
+      </div>
+      <div class="docs-grid">
+        {t.docs_cards.map((d) => (
+          <article class="doc-card">
+            <h3>{d.title}</h3>
+            <p set:html={d.text} />
+            <a class="doc-link" href={localizedPath(locale, d.url)}>
+              {d.link_text}
+              <Icon name="arrow" />
+            </a>
+          </article>
+        ))}
+      </div>
+      <div class="snippets-wrap">
+        <h3>{t.snippets_title}</h3>
+        <div class="snippets-grid">
+          {t.snippets.map((sn) => (
+            <div class="snippet-card">
+              <span class="snippet-label">{sn.label}</span>
+              <pre><code>{sn.code}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section subtle" id="support">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{t.faq_eyebrow}</span>
+        <h2 class="display-l">{s.heading}</h2>
+      </div>
+      <p class="contact" set:html={s.intro} />
+      <div class="faq">
+        {s.faq.map((item, idx) => (
+          <details open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p set:html={item.a} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container">
+      <h2 class="display-l">{t.cta_title}</h2>
+      <p class="lede">{t.cta_lede}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="/app/">
+          {t.try_web}
+          <Icon name="arrow" />
+        </a>
+        <a class="btn btn-secondary" href={localizedPath(locale, '/download/')}>{t.download_free}</a>
+        <a class="gh-star" href={SITE.githubUrl} aria-label={t.star_label}>
+          <span><Icon name="github" />{t.star}</span>
+          <span class="count" data-gh-stars hidden><Icon name="star" class="star" /><span></span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

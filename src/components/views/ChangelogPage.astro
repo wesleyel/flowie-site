@@ -1,0 +1,124 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Icon from '../Icon.astro';
+import { localizedPath, type LocaleKey } from '../../data/site';
+import { loadChangelog } from '../../lib/changelog';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const releases = loadChangelog(locale);
+const rssHref = localizedPath(locale, '/rss.xml');
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '更新日志' : 'Changelog'}
+  description={
+    isZh
+      ? 'Flowie 历次版本的新增特性、交互改进与问题修复记录，支持分类筛选与 RSS 订阅。'
+      : 'Every notable feature, improvement, and bug fix across Flowie releases — filterable and available via RSS.'
+  }
+  routePath="/changelog/"
+  mainClass="container page-main"
+>
+  <div class="cl-header">
+    <div>
+      <span class="eyebrow">{isZh ? '版本历史' : 'Release Notes'}</span>
+      <h1>{isZh ? '更新日志' : 'Changelog'}</h1>
+      <p class="lead" style="margin-bottom: 0">
+        {isZh
+          ? '构建时自动同步自主仓库 CHANGELOG，每个版本均可独立引用或通过 RSS 订阅。'
+          : 'Synced automatically from the main repository — link directly to any version or subscribe via RSS.'}
+      </p>
+    </div>
+    <div class="cl-controls">
+      <div class="cl-filters" role="group" aria-label={isZh ? '按变更类型筛选' : 'Filter by change kind'}>
+        <button type="button" data-cl-filter="all" aria-pressed="true">{isZh ? '全部' : 'All'}</button>
+        <button type="button" data-cl-filter="added" aria-pressed="false">{isZh ? '新增' : 'Added'}</button>
+        <button type="button" data-cl-filter="changed" aria-pressed="false">{isZh ? '变更' : 'Changed'}</button>
+        <button type="button" data-cl-filter="fixed" aria-pressed="false">{isZh ? '修复' : 'Fixed'}</button>
+      </div>
+      <a class="btn btn-secondary btn-sm" href={rssHref}>
+        <Icon name="rss" />
+        <span>{isZh ? '订阅 RSS' : 'RSS Feed'}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="cl-layout">
+    <aside class="cl-rail" aria-label={isZh ? '版本快速跳转' : 'Jump to version'}>
+      <h2>{isZh ? '全部版本' : 'Versions'}</h2>
+      <ul>
+        {releases.map((r) => (
+          <li>
+            <a href={`#${r.anchor}`}>
+              <span>v{r.version}</span>
+              {r.isPrerelease ? (
+                <span class="rc-dot">RC</span>
+              ) : (
+                <span class="rc-dot">{r.date.slice(5)}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <div class="cl-stream" id="cl-stream" data-pagefind-body>
+      {releases.map((r) => (
+        <article class="cl-card" id={r.anchor} data-cl-card>
+          <header class="cl-card-head">
+            <div class="cl-ver">
+              <h2>
+                <a href={`#${r.anchor}`}>v{r.version}</a>
+              </h2>
+              {r.isPrerelease && <span class="chip">{isZh ? '候选版' : 'Candidate'}</span>}
+            </div>
+            <div class="cl-meta">
+              {r.date && <time datetime={r.date}>{r.date}</time>}
+              <a href={r.releaseUrl} target="_blank" rel="noopener">
+                GitHub Release →
+              </a>
+            </div>
+          </header>
+          {r.introHtml && <div class="cl-intro" set:html={r.introHtml} />}
+          {r.groups.map((g) => (
+            <section class="cl-group" data-cl-kind={g.kind}>
+              <span class:list={['cl-badge', g.kind]}>{g.label}</span>
+              <div class="cl-body" set:html={g.html} />
+            </section>
+          ))}
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll('[data-cl-filter]');
+      var cards = document.querySelectorAll('[data-cl-card]');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var kind = btn.getAttribute('data-cl-filter');
+          buttons.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          cards.forEach(function (card) {
+            var groups = card.querySelectorAll('[data-cl-kind]');
+            var visible = 0;
+            groups.forEach(function (g) {
+              var match = kind === 'all' || g.getAttribute('data-cl-kind') === kind;
+              g.hidden = !match;
+              if (match) visible++;
+            });
+            card.hidden = kind !== 'all' && visible === 0;
+          });
+        });
+      });
+    })();
+  </script>
+</MarketingLayout>

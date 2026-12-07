@@ -1,0 +1,402 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Icon from '../Icon.astro';
+import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { loadStaticReleases } from '../../lib/changelog';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const t = I18N[locale];
+const releases = loadStaticReleases();
+const VISIBLE_LIMIT = 6;
+const latestStable = releases.find((r) => !r.isCandidate) ?? releases[0] ?? null;
+const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '下载' : 'Downloads'}
+  description={
+    isZh
+      ? '在 macOS、iPhone 与 iPad（App Store）、Windows、Linux、浏览器或自建 Docker（GHCR）安装 Flowie，并查阅静态归档的全部历史版本。'
+      : 'Install Flowie on macOS, iPhone and iPad (App Store), Windows, Linux, the browser, or self-hosted Docker (GHCR), with direct links to every release.'
+  }
+  routePath="/download/"
+  mainClass="container narrow page-main"
+>
+  <div class="versions" id="versions">
+    <h1>{isZh ? '下载 Flowie' : 'Download Flowie'}</h1>
+    <p class="lead">
+      {isZh
+        ? '全部已发布版本均在构建期静态同步归档，点击即可直接下载安装包。'
+        : 'Every published version is statically indexed at build time — each link downloads that package directly.'}
+    </p>
+
+    {latestStable && (
+      <div
+        class="smart-dl"
+        id="smart-dl"
+        data-ver={latestStable.version}
+        data-macos={latestStable.macosZip?.url || ''}
+        data-windows={latestStable.windowsZip?.url || ''}
+        data-linux={latestStable.linuxAppImage?.url || latestStable.linuxTarGz?.url || ''}
+        data-ios={SITE.appStoreUrl}
+      >
+        <div>
+          <h2 id="smart-dl-title">
+            {isZh ? `最新正式版 v${latestStable.version}` : `Latest Stable Release · v${latestStable.version}`}
+          </h2>
+          <p id="smart-dl-sub">
+            {isZh
+              ? `发布于 ${latestStable.date} · 开源免费（GPL-3.0）`
+              : `Released ${latestStable.date} · Free & open source (GPL-3.0)`}
+          </p>
+        </div>
+        <div class="smart-dl-actions">
+          {latestStable.macosZip && (
+            <a
+              id="smart-dl-btn"
+              class="btn btn-primary btn-sm"
+              href={latestStable.macosZip.url}
+              data-umami-event="download"
+              data-umami-event-version={latestStable.version}
+            >
+              <Icon name="download" />
+              <span id="smart-dl-label">
+                {isZh ? `下载 macOS 版 (${latestStable.version})` : `Download for macOS (${latestStable.version})`}
+              </span>
+            </a>
+          )}
+          <a class="btn btn-secondary btn-sm" href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>
+            {isZh ? '查看本版更新日志' : 'Release notes'}
+          </a>
+        </div>
+      </div>
+    )}
+
+    <div id="versions-table" class:list={[extraCount > 0 && 'is-collapsed']}>
+      {releases.length > 0 ? (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>{isZh ? '版本' : 'Version'}</th>
+                <th>{isZh ? '发布日期' : 'Released'}</th>
+                <th>macOS</th>
+                <th>Windows</th>
+                <th>Linux</th>
+              </tr>
+            </thead>
+            <tbody>
+              {releases.map((r, idx) => (
+                <tr class={idx >= VISIBLE_LIMIT ? 'is-extra' : undefined}>
+                  <td>
+                    <a href={r.url}>{r.version}</a>
+                    {latestStable && r.tag === latestStable.tag && (
+                      <span class="tag">{isZh ? '最新' : 'Latest'}</span>
+                    )}
+                    {r.isCandidate && <span class="tag muted">{isZh ? '候选版' : 'Candidate'}</span>}
+                  </td>
+                  <td>{r.date || '—'}</td>
+                  <td>
+                    {r.macosZip ? (
+                      <a
+                        href={r.macosZip.url}
+                        data-umami-event="download"
+                        data-umami-event-version={r.version}
+                        data-umami-event-asset={r.macosZip.name}
+                      >
+                        zip
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td>
+                    {r.windowsZip ? (
+                      <a
+                        href={r.windowsZip.url}
+                        data-umami-event="download"
+                        data-umami-event-version={r.version}
+                        data-umami-event-asset={r.windowsZip.name}
+                      >
+                        zip
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  <td>
+                    {r.linuxAppImage || r.linuxTarGz ? (
+                      <>
+                        {r.linuxAppImage && (
+                          <a
+                            href={r.linuxAppImage.url}
+                            data-umami-event="download"
+                            data-umami-event-version={r.version}
+                            data-umami-event-asset={r.linuxAppImage.name}
+                          >
+                            AppImage
+                          </a>
+                        )}
+                        {r.linuxAppImage && r.linuxTarGz && ' · '}
+                        {r.linuxTarGz && (
+                          <a
+                            href={r.linuxTarGz.url}
+                            data-umami-event="download"
+                            data-umami-event-version={r.version}
+                            data-umami-event-asset={r.linuxTarGz.name}
+                          >
+                            tar.gz
+                          </a>
+                        )}
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {extraCount > 0 && (
+            <div class="versions-more">
+              <button type="button" class="versions-toggle" id="versions-toggle" aria-expanded="false">
+                <span data-more>
+                  {isZh ? `展开其余 ${extraCount} 个历史版本` : `Show ${extraCount} older versions`}
+                </span>
+                <span data-less hidden>
+                  {isZh ? '收起历史版本' : 'Show fewer versions'}
+                </span>
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <p>
+          <a href={`${SITE.githubUrl}/releases`}>
+            {isZh ? '前往 GitHub Releases 查看全部安装包' : 'Browse all packages on GitHub Releases'}
+          </a>
+        </p>
+      )}
+    </div>
+  </div>
+
+  <h2>{isZh ? '各版本渠道与同步方式对照' : 'Editions & Sync Overview'}</h2>
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>{isZh ? '渠道' : 'Edition'}</th>
+          <th>{isZh ? '本地存储' : 'Local Storage'}</th>
+          <th>{isZh ? '跨设备同步' : 'Multi-device Sync'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>{isZh ? '桌面开源版 (macOS / Win / Linux)' : 'Open-source Desktop (macOS / Win / Linux)'}</strong></td>
+          <td>SQLite + <code>images/</code></td>
+          <td><code>flowie-server</code> (Docker)</td>
+        </tr>
+        <tr>
+          <td><strong>{isZh ? 'iPhone & iPad / Mac App Store 版' : 'iPhone & iPad / Mac App Store'}</strong></td>
+          <td>{isZh ? '应用容器内 SQLite' : 'Sandboxed SQLite'}</td>
+          <td>iCloud (CloudKit)</td>
+        </tr>
+        <tr>
+          <td><strong>{isZh ? '浏览器版 (/app/)' : 'Browser App (/app/)'}</strong></td>
+          <td>{isZh ? '浏览器私有存储 (OPFS)' : 'Browser OPFS + PWA'}</td>
+          <td><code>flowie-server</code> (Docker)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="faq clients">
+    <details data-platform="macos" id="macos">
+      <summary>macOS</summary>
+      {isZh ? (
+        <p>
+          macOS 13 或更高版本，通用二进制支持 Apple 芯片与 Intel。可通过 Homebrew 安装：
+          <code>brew install --cask wesleyel/tap/flowie</code>（升级运行{' '}
+          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方版本表下载 zip 解压移入「应用程序」。安装包已完成签名与 Apple 公证。支持 iCloud 同步的 Mac App Store 版即将上线。
+        </p>
+      ) : (
+        <p>
+          macOS 13 or later, Universal binary for Apple silicon and Intel. Install with Homebrew:{' '}
+          <code>brew install --cask wesleyel/tap/flowie</code> (upgrade with{' '}
+          <code>brew upgrade --cask wesleyel/tap/flowie</code>), or download the zip above and drag Flowie to Applications. Signed and notarized by Apple. A Mac App Store edition with iCloud sync is coming soon.
+        </p>
+      )}
+    </details>
+
+    <details data-platform="ios" id="ios">
+      <summary>{isZh ? 'iPhone 与 iPad' : 'iPhone & iPad'}</summary>
+      <p>
+        {isZh
+          ? '支持 iOS 与 iPadOS 26 或更高版本，通过你的私有 iCloud 数据库在设备间自动加密同步。'
+          : 'iOS and iPadOS 26 or later, syncing automatically across your devices via your private iCloud database.'}
+      </p>
+      <p>
+        <a class="btn btn-secondary store-btn" href={SITE.appStoreUrl} aria-label={t.store_label}>
+          <Icon name="smartphone" />
+          <span class="store-btn-text">
+            <small>{t.store_pre}</small>
+            <span>App Store</span>
+          </span>
+        </a>
+      </p>
+    </details>
+
+    <details data-platform="windows" id="windows">
+      <summary>
+        Windows <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
+      </summary>
+      <p>
+        {isZh ? (
+          <>Windows 10 或 11（x64）。下载上方表格中的 zip，解压后直接运行 <code>Flowie.exe</code>（便携免安装，暂未做代码签名，暂无 ARM64 构建）。</>
+        ) : (
+          <>Windows 10 or 11 (x64). Download the zip above, extract it, and run <code>Flowie.exe</code>. Portable and unsigned; no ARM64 build yet.</>
+        )}
+      </p>
+    </details>
+
+    <details data-platform="linux" id="linux">
+      <summary>
+        Linux <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
+      </summary>
+      <p>
+        {isZh
+          ? '要求 x86_64、glibc 2.35 及更新（Ubuntu 22.04+）。下载 AppImage 赋予执行权限后直接运行，或解压 tar.gz：'
+          : 'x86_64 with glibc 2.35 or later (Ubuntu 22.04+). Make the AppImage executable and run it, or unpack the tar.gz:'}
+      </p>
+      <pre><code>mkdir -p ~/.local
+tar -xzf Flowie-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+~/.local/bin/flowie</code></pre>
+      <p>
+        {isZh ? (
+          <>文件对话框依赖 XDG 桌面门户，中日韩文字需安装 Noto CJK 等字体。运行要求详见<a href={localizedPath(locale, '/dev/building/#linux')}>Linux 编译与运行文档</a>。</>
+        ) : (
+          <>File dialogs require an XDG desktop portal, and CJK text requires a font such as Noto CJK. See the <a href={localizedPath(locale, '/dev/building/#linux')}>Linux requirements</a> if it fails to start.</>
+        )}
+      </p>
+    </details>
+
+    <details data-platform="web" id="web">
+      <summary>
+        {isZh ? '浏览器网页版' : 'Browser'} <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
+      </summary>
+      <p>
+        {isZh ? (
+          <>无需安装，<a href="/app/">直接在浏览器中打开 Flowie</a>。大纲保存在浏览器本地存储（OPFS），可安装为离线 PWA，也能接入<a href={localizedPath(locale, '/guide/sync/')}>自建 Flowie 同步服务器</a>。</>
+        ) : (
+          <>Nothing to install — <a href="/app/">open Flowie in your browser</a>. Outlines stay in local OPFS storage, work offline as a PWA, and can sync with a <a href={localizedPath(locale, '/guide/sync/')}>self-hosted Flowie server</a>.</>
+        )}
+      </p>
+    </details>
+
+    <details data-platform="docker" id="docker">
+      <summary>{isZh ? '同步服务端 (Docker)' : 'Sync server (Docker)'}</summary>
+      <p>
+        {isZh ? (
+          <><code>flowie-server</code> 多架构镜像（<code>linux/amd64</code>、<code>linux/arm64</code>）发布于 <a href={SITE.ghcrUrl}>GHCR</a>：</>
+        ) : (
+          <>Multi-arch <code>flowie-server</code> images (<code>linux/amd64</code>, <code>linux/arm64</code>) are published on <a href={SITE.ghcrUrl}>GHCR</a>:</>
+        )}
+      </p>
+      <pre><code>docker run -d --name flowie-server --restart unless-stopped \
+  -p 127.0.0.1:8787:8787 -v flowie-data:/data \
+  ghcr.io/wesleyel/flowie-server:latest
+docker exec flowie-server flowie-server token add laptop</code></pre>
+      <p>
+        {isZh ? (
+          <>HTTPS 反向代理与详细参数请参阅<a href={localizedPath(locale, '/guide/sync/')}>多端同步与 Docker 自建指南</a>。</>
+        ) : (
+          <>TLS reverse-proxy configuration and CLI flags are covered in the <a href={localizedPath(locale, '/guide/sync/')}>Sync & Self-Hosting guide</a>.</>
+        )}
+      </p>
+    </details>
+
+    <details>
+      <summary>{isZh ? '校验下载完整性 (SHA-256)' : 'Verify a download (SHA-256)'}</summary>
+      <p>
+        {isZh ? (
+          <>每个安装包在 GitHub Release 中均附带同名 <code>.sha256</code> 校验文件。在下载目录中，macOS 运行 <code>shasum -a 256 -c &lt;文件&gt;.sha256</code>，Linux 运行 <code>sha256sum -c &lt;文件&gt;.sha256</code>，Windows 运行 <code>Get-FileHash &lt;文件&gt; -Algorithm SHA256</code> 比对哈希值。</>
+        ) : (
+          <>Every GitHub Release package ships with a companion <code>.sha256</code> file. Run <code>shasum -a 256 -c &lt;file&gt;.sha256</code> on macOS, <code>sha256sum -c &lt;file&gt;.sha256</code> on Linux, or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> on Windows.</>
+        )}
+      </p>
+    </details>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var box = document.getElementById('versions-table');
+      var toggle = document.getElementById('versions-toggle');
+      if (box && toggle) {
+        var more = toggle.querySelector('[data-more]');
+        var less = toggle.querySelector('[data-less]');
+        toggle.addEventListener('click', function () {
+          var expanded = box.classList.toggle('is-collapsed') === false;
+          toggle.setAttribute('aria-expanded', String(expanded));
+          if (more) more.hidden = expanded;
+          if (less) less.hidden = !expanded;
+        });
+      }
+
+      function detectPlatform() {
+        var ua = navigator.userAgent || '';
+        var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+        if (/iPhone|iPad|iPod/.test(ua) || (/mac/i.test(p) && navigator.maxTouchPoints > 1)) return 'ios';
+        if (/mac/i.test(p)) return 'macos';
+        if (/win/i.test(p)) return 'windows';
+        if (/Android/.test(ua)) return '';
+        if (/linux/i.test(p)) return 'linux';
+        return '';
+      }
+
+      function openClient(name, scroll) {
+        var target = document.querySelector('.clients details[data-platform="' + name + '"]');
+        if (!target) return false;
+        target.open = true;
+        if (scroll) target.scrollIntoView({ block: 'start' });
+        return true;
+      }
+
+      function applySmartCta(os) {
+        var card = document.getElementById('smart-dl');
+        var btn = document.getElementById('smart-dl-btn');
+        var label = document.getElementById('smart-dl-label');
+        if (!card || !btn || !label) return;
+        var isZh = document.documentElement.lang === 'zh-CN';
+        var ver = card.dataset.ver || '';
+        var map = {
+          macos: { url: card.dataset.macos, en: 'Download for macOS (' + ver + ')', zh: '下载 macOS 版 (' + ver + ')' },
+          windows: { url: card.dataset.windows, en: 'Download for Windows (' + ver + ')', zh: '下载 Windows 版 (' + ver + ')' },
+          linux: { url: card.dataset.linux, en: 'Download for Linux (' + ver + ')', zh: '下载 Linux 版 (' + ver + ')' },
+          ios: { url: card.dataset.ios, en: 'Get on the App Store (iOS)', zh: '前往 App Store 获取 (iOS)' },
+        };
+        var item = map[os];
+        if (item && item.url) {
+          btn.href = item.url;
+          label.textContent = isZh ? item.zh : item.en;
+        }
+      }
+
+      var hashName = (location.hash || '').slice(1);
+      var own = detectPlatform();
+      if (own) applySmartCta(own);
+      if (!hashName || !openClient(hashName, true)) {
+        if (own) openClient(own, false);
+      }
+      window.addEventListener('hashchange', function () {
+        var h = (location.hash || '').slice(1);
+        if (h) openClient(h, true);
+      });
+    })();
+  </script>
+</MarketingLayout>

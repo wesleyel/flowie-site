@@ -1,0 +1,161 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { localizedPath, type LocaleKey } from '../../data/site';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Is Flowie a Tana alternative?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Flowie is a plain, local-first outliner that opens instantly and works offline, with your data in a local file. Tana is a cloud workspace with supertags, fields, views and AI.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is Flowie a Logseq alternative?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Both are open source and local-first. Flowie is a native, GPU-rendered app with mirrors, a command palette and native LaTeX; Logseq keeps notes as Markdown files with a graph view and plugins.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is Flowie an alternative to 幕布 (Mubu)?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Flowie stores notes locally and is open source and keyboard-first; 幕布 (Mubu) turns outlines into mind maps and syncs through its cloud service.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is Flowie a Dynalist alternative?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Flowie keeps everything local and open source, with mirrors, a daily journal and native math; Dynalist is a hosted outliner with rich formatting that opens from any browser.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do I move my notes to Flowie?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Export from your current outliner as OPML or Markdown, then choose File → Import… in Flowie. Nesting is kept.',
+      },
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '与其他大纲工具对比' : 'Outliner alternatives: Flowie vs Tana, Logseq, 幕布 (Mubu) and Dynalist'}
+  description={
+    isZh
+      ? '对比 Flowie 与 Tana、Logseq、幕布、Dynalist 的设计取舍，以及如何通过 OPML 或 Markdown 迁移笔记。'
+      : 'How Flowie compares with Tana, Logseq, 幕布 (Mubu), and Dynalist, and how to move your notes cleanly.'
+  }
+  routePath="/alternatives/"
+  mainClass="container narrow page-main"
+  jsonLd={jsonLd}
+>
+  {isZh ? (
+    <article class="paper">
+      <h1>Flowie 与其他大纲工具</h1>
+      <p class="lead">
+        Flowie 是一款快速、键盘优先的大纲笔记：用 Rust 编写的原生应用，数据保存在本地数据库中，开源免费。不同大纲工具各有取舍，下面是客观对比，方便你选出最适合自己的工具。
+      </p>
+
+      <h2>Flowie 与 Tana</h2>
+      <p>
+        <a href="https://tana.inc">Tana</a> 把笔记变成结构化数据：用「超级标签（Supertags）」给节点定义字段，再由动态搜索和 AI 生成视图。它是需要注册账号的云端服务。
+      </p>
+      <p>
+        想要秒开、完全离线可用、数据保存在自己本地文件中的纯粹大纲，选 <strong>Flowie</strong>；想要带自定义字段、多视图和深度云端工作流的类数据库空间，选 <strong>Tana</strong>。
+      </p>
+
+      <h2>Flowie 与 Logseq</h2>
+      <p>
+        <a href="https://logseq.com">Logseq</a> 是优秀的开源本地大纲工具，以纯 Markdown 文件目录存储，具备每日日记、块引用和知识图谱。
+      </p>
+      <p>
+        两者都开源且本地优先。<strong>Flowie</strong> 采用原生 GPU 渲染（GPUI），数十万节点依然丝滑，并内置实时镜像、命令面板与原生 LaTeX 排版；如果你更看重纯文本文件目录、全局关系图谱和插件生态，<strong>Logseq</strong> 更合适。
+      </p>
+
+      <h2>Flowie 与幕布</h2>
+      <p>
+        <a href="https://mubu.com">幕布</a>是国内广泛使用的大纲工具，支持一键将大纲切换为思维导图，并通过官方云服务在多端同步。
+      </p>
+      <p>
+        看重本地存储自主权、开源透明、原生公式与全键盘流操作，选 <strong>Flowie</strong>；经常需要一键生成思维导图演示或偏好开箱即用的托管云同步，选<strong>幕布</strong>。
+      </p>
+
+      <h2>Flowie 与 Dynalist</h2>
+      <p>
+        <a href="https://dynalist.io">Dynalist</a> 是经典的在线大纲服务，格式丰富，支持标签、日期和完善的快捷键配置。
+      </p>
+      <p>
+        <strong>Flowie</strong> 将所有内容保存在本地且完全开源，提供镜像条目、每日日记与原生数学公式；如果你更习惯登录账号即可在任何电脑浏览器打开的托管 Web 服务，<strong>Dynalist</strong> 依然可靠。
+      </p>
+
+      <h2>把笔记迁移到 Flowie</h2>
+      <p>
+        在原工具中导出为 OPML 或 Markdown（绝大多数大纲软件均支持其一），然后在 Flowie 中选择<strong>「文件 → 导入…」</strong>即可完整保留层级缩进。<a href={localizedPath(locale, '/download/')}>下载 Flowie</a>，或<a href="/app/">直接在浏览器中试用</a>。
+      </p>
+    </article>
+  ) : (
+    <article class="paper">
+      <h1>Flowie and other outliners</h1>
+      <p class="lead">
+        Flowie is a fast, keyboard-first outliner: a native app written in Rust, with your notes in a local database, free and open source. Other outliners make different trade-offs — here is how they compare so you can pick the one that fits.
+      </p>
+
+      <h2>Flowie vs Tana</h2>
+      <p>
+        <a href="https://tana.inc">Tana</a> turns notes into structured data: <em>supertags</em> give nodes typed fields, and live searches and AI build views from them. It runs in the cloud with an account.
+      </p>
+      <p>
+        Choose <strong>Flowie</strong> if you want a clean outline that opens instantly and works offline, with your data in a local file you own. Choose <strong>Tana</strong> if you want a database-like cloud workspace with fields, views, and built-in AI workflows.
+      </p>
+
+      <h2>Flowie vs Logseq</h2>
+      <p>
+        <a href="https://logseq.com">Logseq</a> is an open-source outliner that keeps notes as Markdown files, with a daily journal, block references, and a knowledge graph.
+      </p>
+      <p>
+        Both are open source and local-first. <strong>Flowie</strong> is a native Rust app with GPU rendering so massive outlines stay responsive, adding live mirrors, a command palette, and native LaTeX. <strong>Logseq</strong> is the better fit if you want plain Markdown files on disk, a graph view, and community plugins.
+      </p>
+
+      <h2>Flowie vs 幕布 (Mubu)</h2>
+      <p>
+        <a href="https://mubu.com">幕布 (Mubu)</a> is a popular outliner in China whose outlines turn into mind maps in one click, backed by hosted cloud sync.
+      </p>
+      <p>
+        Choose <strong>Flowie</strong> for local ownership, open-source code, native math, and keyboard-first speed. Choose <strong>幕布</strong> if one-click mind-map views and hosted cloud sync matter more to you.
+      </p>
+
+      <h2>Flowie vs Dynalist</h2>
+      <p>
+        <a href="https://dynalist.io">Dynalist</a> is a hosted outliner with rich formatting, tags, dates, and customizable keyboard shortcuts.
+      </p>
+      <p>
+        <strong>Flowie</strong> keeps everything local and open source while adding mirrors, a daily journal, and native math. <strong>Dynalist</strong> suits you if you prefer an account-based web service accessible from any browser.
+      </p>
+
+      <h2>Moving your notes to Flowie</h2>
+      <p>
+        Export from your current outliner as OPML or Markdown (most offer at least one), then choose <strong>File → Import…</strong> in Flowie — full nesting is preserved. <a href={localizedPath(locale, '/download/')}>Download Flowie</a> or <a href="/app/">try it in your browser</a>.
+      </p>
+    </article>
+  )}
+</MarketingLayout>

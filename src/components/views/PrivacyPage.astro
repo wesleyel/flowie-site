@@ -1,0 +1,109 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { SITE, type LocaleKey } from '../../data/site';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '隐私政策' : 'Privacy Policy'}
+  description={
+    isZh
+      ? 'Flowie 隐私政策：不收集任何个人数据，你的笔记始终保存在你自己的设备上。'
+      : "Flowie's privacy policy. Flowie collects no data; your notes stay on your devices."
+  }
+  routePath="/privacy/"
+  mainClass="container narrow page-main"
+>
+  {isZh ? (
+    <article class="paper">
+      <h1 id="privacy-zh">隐私政策</h1>
+      <p class="updated">更新及生效日期：2026-11-28</p>
+      <p class="lead">Flowie 不收集、不在任何服务器上存储、不分享也不出售任何个人信息。</p>
+      <ul class="terms">
+        <li>
+          <strong>收集的数据：无。</strong> Flowie 在 App Store 上的隐私标签为「未收集数据」，应用的隐私清单也声明不收集任何数据、不进行追踪。
+        </li>
+        <li>
+          <strong>笔记保存在你自己的设备上。</strong> 你写的一切都保存在 Mac、Windows、Linux、iPhone、iPad 或浏览器本地存储中的数据库里。Flowie 没有账号、自己的云服务、统计分析、广告或崩溃上报。
+        </li>
+        <li>
+          <strong>iCloud 同步（可选）。</strong> 在 App Store 版中，如果你在 Mac 的「设置 → 同步」中选择 iCloud，或在登录 iCloud 的 iPhone、iPad 上使用 Flowie，大纲和其中的图片会通过你自己的私有 iCloud 数据库同步。这些数据由 Apple 保存在你的 Apple 账户下，开发者无法读取。退出 iCloud 会停止同步，大纲仍保留在设备上。
+        </li>
+        <li>
+          <strong>通过自己的服务器同步（可选）。</strong> 如果你在「设置 → 同步」中选择服务器，Flowie 会把大纲发送到你填写的地址（你自己运行的 Flowie 服务器），且只发送到那里。同步关闭时，Flowie 自身不发起任何网络请求。
+        </li>
+        <li>
+          <strong>没有第三方。</strong> Flowie 应用不包含任何第三方统计、广告或追踪代码，也不与任何第三方共享数据。
+        </li>
+        <li>
+          <strong>你选择的文件。</strong> 导入或导出时，Flowie 只读取或写入你在打开 / 保存对话框中选择的文件。
+        </li>
+        <li>
+          <strong>链接。</strong> 点击网页链接会在默认浏览器中打开，之后的行为受该网站的政策约束。
+        </li>
+        <li>
+          <strong>AI 助手（可选）。</strong> 如果你通过 Flowie 的 MCP 服务器连接 AI 助手（例如 Claude），该助手可以读取你的大纲；在「设置 → Agent」中允许后还可以修改。这种访问只通过你电脑上的本地连接进行。助手如何处理所读取的内容，受其提供方的政策约束。你可以随时关闭助手访问。
+        </li>
+        <li>
+          <strong>删除你的数据。</strong> 删除的条目会进入 Flowie 的废纸篓（<strong>「文件 → 废纸篓」</strong>），30 天后从中移除。要删除 Mac App Store 版保存的全部数据，请退出 Flowie 后删除文件夹 <code>~/Library/Containers/flowie.spokey.cn</code>。在 iPhone 和 iPad 上，删除的条目在 <strong>「设置 → 最近删除」</strong> 中，卸载应用会移除本机存储的全部数据。要删除 iCloud 中的副本，请在 iPhone 或 iPad 打开 <strong>「设置 → 你的姓名 → iCloud → 管理账户储存空间」</strong>（Mac 上为 <strong>「系统设置 → 你的姓名 → iCloud → 管理」</strong>），选择 Flowie 并删除其数据；自建同步服务器上的数据请在该服务器上删除。
+        </li>
+        <li>
+          <strong>儿童。</strong> Flowie 不从任何人（包括儿童）收集数据。
+        </li>
+      </ul>
+      <p>本政策如有变更，新版本会发布在本页面并更新日期。</p>
+      <p class="contact-line">
+        联系方式：<strong><a href={`mailto:${SITE.email}`}>{SITE.email}</a></strong>
+      </p>
+    </article>
+  ) : (
+    <article class="paper">
+      <h1 id="privacy-en">Privacy Policy</h1>
+      <p class="updated">Last updated and effective: 2026-11-28</p>
+      <p class="lead">Flowie does not collect, store on any server, share or sell any personal information.</p>
+      <ul class="terms">
+        <li>
+          <strong>Data collected: none.</strong> Flowie's App Store privacy label is "Data Not Collected", and the app's privacy manifest declares no collected data and no tracking.
+        </li>
+        <li>
+          <strong>Your notes stay on your devices.</strong> Everything you write is saved in a local database on your Mac, Windows PC, Linux machine, iPhone, iPad, or browser storage. Flowie has no accounts, no cloud service of its own, no analytics, no advertising, and no crash reporting.
+        </li>
+        <li>
+          <strong>iCloud sync (optional).</strong> In the App Store version, if you choose iCloud in Settings → Sync on the Mac, or use the iPhone or iPad app while signed in to iCloud, your outline and its images sync through your own private iCloud database. Apple stores them under your Apple Account, and the developer can't read them. Signing out of iCloud stops sync and keeps the outline on the device.
+        </li>
+        <li>
+          <strong>Sync with your own server (optional).</strong> If you choose a server in Settings → Sync, Flowie sends your outline to the address you enter — a Flowie server you run yourself — and only there. With sync off, Flowie makes no network requests of its own.
+        </li>
+        <li>
+          <strong>No third parties.</strong> Flowie contains no third-party analytics, advertising, or tracking code, and it shares nothing with third parties.
+        </li>
+        <li>
+          <strong>Files you choose.</strong> When you import or export, Flowie reads or writes only the file you pick in the Open or Save dialog.
+        </li>
+        <li>
+          <strong>Links.</strong> Clicking a web link opens it in your default browser; what happens there is governed by that website's policy.
+        </li>
+        <li>
+          <strong>AI agents (optional).</strong> If you connect an AI assistant (for example Claude) through Flowie's MCP server, the assistant can read — and, if you allow it in Settings → Agent, change — your outline. That access goes through a local connection on your computer only. What the assistant does with the content it reads is governed by that assistant's provider. You can turn agent access off at any time.
+        </li>
+        <li>
+          <strong>Deleting your data.</strong> Bullets you delete go to Flowie's Trash (<strong>File → Trash</strong>) and are removed after 30 days. To delete everything the Mac App Store edition has stored, quit Flowie and delete <code>~/Library/Containers/flowie.spokey.cn</code>. On iPhone and iPad, deleted bullets are in <strong>Settings → Recently Deleted</strong>, and deleting the Flowie app removes everything stored on that device. To delete the copy in iCloud, open <strong>Settings → your name → iCloud → Manage Account Storage</strong> on iPhone or iPad (<strong>System Settings → your name → iCloud → Manage</strong> on a Mac), choose Flowie, and delete its data; data on your own sync server is deleted on that server.
+        </li>
+        <li>
+          <strong>Children.</strong> Flowie collects no data from anyone, including children.
+        </li>
+      </ul>
+      <p>If this policy changes, the new version will be posted at this address with a new date.</p>
+      <p class="contact-line">
+        Contact: <strong><a href={`mailto:${SITE.email}`}>{SITE.email}</a></strong>
+      </p>
+    </article>
+  )}
+</MarketingLayout>
