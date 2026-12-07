@@ -21,10 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sparse-checkout upstream changelogs from wesleyel/flowie
+      - name: Sparse-checkout upstream changelogs from Flowie repository
         uses: actions/checkout@v4
         with:
-          repository: wesleyel/flowie
+          repository: ${{ vars.FLOWIE_GITHUB_REPO || 'wesleyel/flowie' }}
           path: .upstream-repo
           sparse-checkout: |
             CHANGELOG.md
@@ -41,7 +41,8 @@ jobs:
       - name: Sync upstream data, build Astro + Starlight + Pagefind, and check links
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FLOWIE_UPSTREAM_DIR: ${{ github.workspace }}/.upstream-repo
+          FLOWIE_GITHUB_REPO: ${{ vars.FLOWIE_GITHUB_REPO || 'wesleyel/flowie' }}
+          FLOWIE_REPO: ${{ github.workspace }}/.upstream-repo
         run: npm run build
 
       - name: Deploy to Cloudflare Pages (optional if using Direct Upload instead of Git integration)
