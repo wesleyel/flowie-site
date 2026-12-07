@@ -1,9 +1,40 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { handleDiscussionsRequest } from './functions/api/discussions.js';
+
+function localDiscussionsApiPlugin() {
+  return {
+    name: 'flowie-local-discussions-api',
+    configureServer(server) {
+      for (const p of [resolve('.env'), resolve('../flowie/.env')]) {
+        if (existsSync(p)) {
+          try {
+            process.loadEnvFile(p);
+            break;
+          } catch {}
+        }
+      }
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url || !req.url.startsWith('/api/discussions')) return next();
+        const fullUrl = new URL(req.url, 'http://localhost:4321');
+        const webReq = new Request(fullUrl.toString(), { method: req.method || 'GET' });
+        const webRes = await handleDiscussionsRequest(webReq, process.env);
+        res.statusCode = webRes.status;
+        webRes.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(Buffer.from(await webRes.arrayBuffer()));
+      });
+    },
+  };
+}
 
 export default defineConfig({
   site: 'https://flowie.org',
   trailingSlash: 'always',
+  vite: {
+    plugins: [localDiscussionsApiPlugin()],
+  },
   integrations: [
     starlight({
       title: {
@@ -35,7 +66,7 @@ export default defineConfig({
         {
           icon: 'comment',
           label: 'Discussions',
-          href: 'https://github.com/wesleyel/flowie/discussions',
+          href: 'https://flowie.org/discussions/',
         },
         {
           icon: 'rss',
@@ -63,7 +94,6 @@ export default defineConfig({
       customCss: ['./src/styles/starlight-custom.css'],
       components: {
         SiteTitle: './src/components/StarlightSiteTitle.astro',
-        Footer: './src/components/StarlightFooter.astro',
       },
       head: [
         {

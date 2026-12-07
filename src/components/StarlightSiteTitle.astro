@@ -5,6 +5,7 @@ const homeHref = isZh ? '/zh-cn/' : '/';
 const docsHref = isZh ? '/zh-cn/docs/' : '/docs/';
 const changelogHref = isZh ? '/zh-cn/changelog/' : '/changelog/';
 const roadmapHref = isZh ? '/zh-cn/roadmap/' : '/roadmap/';
+const discussionsHref = isZh ? '/zh-cn/discussions/' : '/discussions/';
 const downloadHref = isZh ? '/zh-cn/download/' : '/download/';
 ---
 
@@ -16,7 +17,8 @@ const downloadHref = isZh ? '/zh-cn/download/' : '/download/';
   <nav class="flowie-doc-topnav" aria-label={isZh ? '站点导航' : 'Site navigation'}>
     <a href={docsHref}>{isZh ? '文档' : 'Docs'}</a>
     <a href={changelogHref}>{isZh ? '更新日志' : 'Changelog'}</a>
-    <a href={roadmapHref}>{isZh ? '路线图与讨论' : 'Roadmap'}</a>
+    <a href={roadmapHref}>{isZh ? '路线图' : 'Roadmap'}</a>
+    <a href={discussionsHref}>{isZh ? '讨论区' : 'Discussions'}</a>
     <a href={downloadHref}>{isZh ? '下载' : 'Download'}</a>
     <a href="/app/">{isZh ? '网页版' : 'Web App'}</a>
   </nav>

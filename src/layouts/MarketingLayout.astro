@@ -25,6 +25,7 @@ const homePath = localizedPath(locale, '/');
 const docsPath = localizedPath(locale, '/docs/');
 const changelogPath = localizedPath(locale, '/changelog/');
 const roadmapPath = localizedPath(locale, '/roadmap/');
+const discussionsPath = localizedPath(locale, '/discussions/');
 const downloadPath = localizedPath(locale, '/download/');
 const alternativesPath = localizedPath(locale, '/alternatives/');
 const privacyPath = localizedPath(locale, '/privacy/');
@@ -73,10 +74,10 @@ const rssPath = localizedPath(locale, '/rss.xml');
           Flowie
         </a>
         <nav class="nav-links" aria-label="Site">
-          <a href={`${homePath}#sandbox`}>{locale === 'zh' ? '交互沙盒' : 'Sandbox'}</a>
           <a href={docsPath}>{t.nav_docs}</a>
           <a href={changelogPath} aria-current={routePath === '/changelog/' ? 'page' : undefined}>{t.nav_changelog}</a>
           <a href={roadmapPath} aria-current={routePath === '/roadmap/' ? 'page' : undefined}>{t.nav_roadmap}</a>
+          <a href={discussionsPath} aria-current={routePath === '/discussions/' ? 'page' : undefined}>{t.nav_community}</a>
           <a href={downloadPath} aria-current={routePath === '/download/' ? 'page' : undefined}>{t.nav_download}</a>
           <a href="/app/">{t.nav_web}</a>
         </nav>
@@ -111,10 +112,10 @@ const rssPath = localizedPath(locale, '/rss.xml');
           <div>
             <h4>{t.footer_product}</h4>
             <ul>
-              <li><a href={`${homePath}#why`}>{t.why_eyebrow}</a></li>
-              <li><a href={`${homePath}#platforms`}>{t.nav_platforms}</a></li>
               <li><a href={`${homePath}#features`}>{t.nav_features}</a></li>
+              <li><a href={`${homePath}#install`}>{t.nav_platforms}</a></li>
               <li><a href={alternativesPath}>{t.alternatives}</a></li>
+              <li><a href={SITE.githubUrl}>GitHub</a></li>
             </ul>
           </div>
           <div>
@@ -140,8 +141,8 @@ const rssPath = localizedPath(locale, '/rss.xml');
           <div>
             <h4>{t.footer_legal}</h4>
             <ul>
+              <li><a href={discussionsPath}>{t.nav_community}</a></li>
               <li><a href={roadmapPath}>{t.nav_roadmap}</a></li>
-              <li><a href={SITE.discussionsUrl}>{t.discussions}</a></li>
               <li><a href={`${homePath}#support`}>{t.support}</a></li>
               <li><a href={privacyPath}>{t.privacy}</a></li>
               <li><a href={termsPath}>{t.terms}</a></li>

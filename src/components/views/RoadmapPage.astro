@@ -1,7 +1,6 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
-import Giscus from '../Giscus.astro';
-import { SITE, type LocaleKey } from '../../data/site';
+import { localizedPath, type LocaleKey } from '../../data/site';
 import { loadRoadmap } from '../../lib/roadmap';
 
 interface Props {
@@ -55,8 +54,8 @@ const openTasks = [...active, ...planned];
       <button type="button" role="tab" data-rm-tab="done" aria-pressed="false">
         {isZh ? `已完成 (${completed.length})` : `Completed (${completed.length})`}
       </button>
-      <a class="rm-discuss-jump" href="#roadmap-discussions">
-        {isZh ? '💬 提议新功能 ↓' : '💬 Propose an Idea ↓'}
+      <a class="rm-discuss-jump" href={localizedPath(locale, '/discussions/')}>
+        {isZh ? '💬 前往讨论区提议新功能 →' : '💬 Propose an Idea in Discussions →'}
       </a>
     </div>
 
@@ -152,18 +151,15 @@ const openTasks = [...active, ...planned];
     ))}
   </div>
 
-  <div id="roadmap-discussions" class="rm-giscus-box">
-    <Giscus
-      term="roadmap"
-      category="Ideas"
-      categoryId="DIC_kwDOVysuMc4DLZdx"
-      lang={isZh ? 'zh-CN' : 'en'}
-      heading={
-        isZh
-          ? '💡 功能建议与路线图讨论 (GitHub Discussions · Ideas)'
-          : '💡 Feature Requests & Roadmap Discussion (GitHub Discussions · Ideas)'
-      }
-    />
+  <div class="rm-cta-strip">
+    <span>
+      {isZh
+        ? '有新的工作流想法或功能建议？'
+        : 'Have a workflow idea or feature request?'}
+    </span>
+    <a class="btn btn-secondary btn-sm" href={localizedPath(locale, '/discussions/')}>
+      {isZh ? '前往站内讨论区交流 →' : 'Join Community Discussions →'}
+    </a>
   </div>
 
   <script is:inline>

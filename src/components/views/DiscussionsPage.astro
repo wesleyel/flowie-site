@@ -1,0 +1,455 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { SITE, localizedPath, type LocaleKey } from '../../data/site';
+
+interface Props {
+  locale: LocaleKey;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const baseHref = localizedPath(locale, '/discussions/');
+---
+
+<MarketingLayout
+  locale={locale}
+  title={isZh ? '社区讨论区' : 'Community Discussions'}
+  description={
+    isZh
+      ? '与 GitHub Discussions 实时双向同步的 Flowie 社区讨论区：浏览话题、阅读完整正文，并通过 GitHub 登录直接点赞与回复。'
+      : 'Flowie community discussions synced live with GitHub Discussions — read threads, react, and reply directly on the web.'
+  }
+  routePath="/discussions/"
+  mainClass="container narrow page-main"
+>
+  <div id="disc-app" data-locale={isZh ? 'zh-CN' : 'en'} data-base={baseHref}>
+    <!-- LIST VIEW -->
+    <section id="disc-list-view">
+      <div class="cl-header">
+        <div>
+          <span class="eyebrow">GitHub Discussions</span>
+          <h1>{isZh ? '讨论区' : 'Discussions'}</h1>
+          <p class="lead" style="margin-bottom: 0">
+            {isZh
+              ? '所有帖子与评论均与 GitHub Discussions 实时互通。点进任一话题即可直接登录回复或点赞。'
+              : 'Synced live with GitHub Discussions. Open any topic to react or sign in with GitHub to reply.'}
+          </p>
+        </div>
+        <div class="cl-controls">
+          <a
+            id="disc-new-btn"
+            class="btn btn-primary btn-sm"
+            href={`${SITE.discussionsUrl}/new/choose`}
+            target="_blank"
+            rel="noopener"
+          >
+            {isZh ? '发起新讨论 ↗' : 'New Discussion ↗'}
+          </a>
+        </div>
+      </div>
+
+      <div class="disc-toolbar">
+        <div class="rm-scopes" id="disc-categories" role="group" aria-label={isZh ? '讨论分类' : 'Categories'}>
+          <button type="button" class="rm-scope-chip" data-cat="all" aria-pressed="true">
+            {isZh ? '全部话题' : 'All'}
+          </button>
+        </div>
+        <input
+          type="search"
+          id="disc-search"
+          class="disc-search"
+          placeholder={isZh ? '搜索标题或摘要…' : 'Filter topics…'}
+          aria-label={isZh ? '搜索讨论' : 'Filter discussions'}
+        />
+      </div>
+
+      <div id="disc-list-state" class="disc-state">
+        {isZh ? '正在加载讨论列表…' : 'Loading discussions…'}
+      </div>
+
+      <div id="disc-items" class="disc-list" hidden></div>
+    </section>
+
+    <!-- DETAIL VIEW -->
+    <section id="disc-detail-view" hidden>
+      <div class="disc-back-bar">
+        <a id="disc-back-btn" class="btn btn-secondary btn-sm" href={baseHref}>
+          {isZh ? '← 返回全部讨论' : '← All Discussions'}
+        </a>
+        <a id="disc-gh-link" class="disc-ext-link" href={SITE.discussionsUrl} target="_blank" rel="noopener">
+          {isZh ? '在 GitHub 查看原帖 ↗' : 'View on GitHub ↗'}
+        </a>
+      </div>
+
+      <div id="disc-detail-state" class="disc-state">
+        {isZh ? '正在读取帖子内容…' : 'Loading discussion…'}
+      </div>
+
+      <article id="disc-op-card" class="disc-op-card" hidden>
+        <header class="disc-op-head">
+          <div class="rm-badges" id="disc-op-badges"></div>
+          <h1 id="disc-op-title" class="disc-op-title"></h1>
+          <div class="disc-op-author" id="disc-op-author"></div>
+        </header>
+        <div id="disc-op-body" class="disc-markdown"></div>
+      </article>
+
+      <section id="disc-giscus-section" class="disc-giscus-card" hidden>
+        <div class="disc-giscus-note">
+          <span>
+            {isZh
+              ? '评论与表情反应由 Giscus 驱动，所有互动实时同步至 GitHub Discussions'
+              : 'Comments & reactions powered by Giscus — synced live with GitHub Discussions'}
+          </span>
+        </div>
+        <div id="disc-giscus-mount"></div>
+      </section>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var app = document.getElementById('disc-app');
+      if (!app) return;
+      var lang = app.getAttribute('data-locale') || 'en';
+      var isZh = lang === 'zh-CN';
+      var baseHref = app.getAttribute('data-base') || '/discussions/';
+
+      var listView = document.getElementById('disc-list-view');
+      var detailView = document.getElementById('disc-detail-view');
+      var listState = document.getElementById('disc-list-state');
+      var listBox = document.getElementById('disc-items');
+      var catBar = document.getElementById('disc-categories');
+      var searchInput = document.getElementById('disc-search');
+      var newBtn = document.getElementById('disc-new-btn');
+
+      var backBtn = document.getElementById('disc-back-btn');
+      var ghLink = document.getElementById('disc-gh-link');
+      var detailState = document.getElementById('disc-detail-state');
+      var opCard = document.getElementById('disc-op-card');
+      var opBadges = document.getElementById('disc-op-badges');
+      var opTitle = document.getElementById('disc-op-title');
+      var opAuthor = document.getElementById('disc-op-author');
+      var opBody = document.getElementById('disc-op-body');
+      var giscusSection = document.getElementById('disc-giscus-section');
+      var giscusMount = document.getElementById('disc-giscus-mount');
+
+      var cachedList = null;
+      var activeCat = 'all';
+      var searchQuery = '';
+      var activeGiscusNumber = null;
+
+      function fmtDate(iso) {
+        if (!iso) return '';
+        return String(iso).slice(0, 10);
+      }
+
+      function esc(s) {
+        var d = document.createElement('div');
+        d.textContent = s == null ? '' : String(s);
+        return d.innerHTML;
+      }
+
+      function resolveTheme() {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function mountGiscusByNumber(num) {
+        if (!giscusMount || !giscusSection) return;
+        giscusSection.hidden = false;
+        if (activeGiscusNumber === num && giscusMount.querySelector('iframe')) return;
+        activeGiscusNumber = num;
+        giscusMount.innerHTML = '';
+
+        var s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.setAttribute('data-repo', 'wesleyel/flowie');
+        s.setAttribute('data-repo-id', 'R_kgDOVysuMQ');
+        s.setAttribute('data-mapping', 'number');
+        s.setAttribute('data-term', String(num));
+        s.setAttribute('data-reactions-enabled', '1');
+        s.setAttribute('data-emit-metadata', '0');
+        s.setAttribute('data-input-position', 'bottom');
+        s.setAttribute('data-theme', resolveTheme());
+        s.setAttribute('data-lang', lang);
+        giscusMount.appendChild(s);
+      }
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        var iframe = giscusMount && giscusMount.querySelector('iframe.giscus-frame');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: resolveTheme() } } },
+            'https://giscus.app'
+          );
+        }
+      });
+
+      function renderCategories(categories) {
+        if (!catBar || catBar.dataset.ready === '1') return;
+        catBar.dataset.ready = '1';
+        (categories || []).forEach(function (c) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rm-scope-chip';
+          btn.setAttribute('data-cat', c.slug);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = (c.emoji ? c.emoji + ' ' : '') + c.name;
+          catBar.appendChild(btn);
+        });
+        catBar.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-cat]') : null;
+          if (!btn) return;
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          catBar.querySelectorAll('[data-cat]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (newBtn) {
+            newBtn.href =
+              activeCat === 'all'
+                ? 'https://github.com/wesleyel/flowie/discussions/new/choose'
+                : 'https://github.com/wesleyel/flowie/discussions/new?category=' + encodeURIComponent(activeCat);
+          }
+          renderList();
+        });
+      }
+
+      function renderList() {
+        if (!cachedList || !listBox || !listState) return;
+        var q = searchQuery.trim().toLowerCase();
+        var items = (cachedList.discussions || []).slice().sort(function (a, b) {
+          return Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+        });
+
+        var filtered = items.filter(function (d) {
+          var catOk = activeCat === 'all' || (d.category && d.category.slug === activeCat);
+          if (!catOk) return false;
+          if (!q) return true;
+          return (
+            String(d.title || '').toLowerCase().indexOf(q) >= 0 ||
+            String(d.excerpt || '').toLowerCase().indexOf(q) >= 0 ||
+            String((d.author && d.author.login) || '').toLowerCase().indexOf(q) >= 0
+          );
+        });
+
+        if (filtered.length === 0) {
+          listBox.hidden = true;
+          listState.hidden = false;
+          listState.textContent = isZh ? '当前筛选下暂无讨论话题。' : 'No matching discussions found.';
+          return;
+        }
+
+        listState.hidden = true;
+        listBox.hidden = false;
+        listBox.innerHTML = filtered
+          .map(function (d) {
+            var catBadge = d.category
+              ? '<span class="chip">' + esc((d.category.emoji || '') + ' ' + d.category.name) + '</span>'
+              : '';
+            var pinBadge = d.pinned
+              ? '<span class="cl-badge changed">' + (isZh ? '置顶' : 'Pinned') + '</span>'
+              : '';
+            var ansBadge = d.isAnswered
+              ? '<span class="cl-badge added">' + (isZh ? '已解答 ✓' : 'Answered ✓') + '</span>'
+              : '';
+            var authorHtml = d.author
+              ? '<span class="disc-author"><img src="' +
+                esc(d.author.avatarUrl) +
+                '&s=40" width="20" height="20" alt="" loading="lazy" />' +
+                esc(d.author.login) +
+                '</span>'
+              : '';
+
+            return (
+              '<a class="disc-row" href="' +
+              esc(baseHref + '?id=' + d.number) +
+              '" data-disc-id="' +
+              d.number +
+              '">' +
+              '<div class="disc-row-main">' +
+              '<div class="rm-badges">' +
+              pinBadge +
+              catBadge +
+              ansBadge +
+              '<span class="disc-num">#' +
+              d.number +
+              '</span></div>' +
+              '<h2 class="disc-row-title">' +
+              esc(d.title) +
+              '</h2>' +
+              (d.excerpt ? '<p class="disc-row-excerpt">' + esc(d.excerpt) + '</p>' : '') +
+              '<div class="disc-row-meta">' +
+              authorHtml +
+              '<span>' +
+              esc(fmtDate(d.updatedAt || d.createdAt)) +
+              '</span>' +
+              '</div>' +
+              '</div>' +
+              '<div class="disc-row-stats">' +
+              '<span class="disc-stat" title="Upvotes">▲ ' +
+              Number(d.upvoteCount || 0) +
+              '</span>' +
+              '<span class="disc-stat" title="Comments">💬 ' +
+              Number(d.commentCount || 0) +
+              '</span>' +
+              '</div>' +
+              '</a>'
+            );
+          })
+          .join('');
+      }
+
+      function ensureListLoaded() {
+        if (cachedList) {
+          renderList();
+          return;
+        }
+        listState.hidden = false;
+        listState.textContent = isZh ? '正在加载讨论列表…' : 'Loading discussions…';
+        fetch('/api/discussions')
+          .then(function (r) {
+            return r.json().then(function (j) {
+              return { ok: r.ok, data: j };
+            });
+          })
+          .then(function (res) {
+            if (!res.ok || res.data.error) {
+              throw new Error(res.data.error || 'Request failed');
+            }
+            cachedList = res.data;
+            renderCategories(cachedList.categories);
+            renderList();
+          })
+          .catch(function () {
+            listState.hidden = false;
+            listState.innerHTML = isZh
+              ? '暂无法连接讨论接口，请直接前往 <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a> 查看。'
+              : 'Could not reach the discussions Worker — browse directly on <a href="https://github.com/wesleyel/flowie/discussions">GitHub Discussions ↗</a>.';
+          });
+      }
+
+      function loadDetail(num) {
+        opCard.hidden = true;
+        giscusSection.hidden = true;
+        detailState.hidden = false;
+        detailState.textContent = isZh ? '正在读取帖子 #' + num + '…' : 'Loading discussion #' + num + '…';
+        if (ghLink) ghLink.href = 'https://github.com/wesleyel/flowie/discussions/' + num;
+
+        fetch('/api/discussions?number=' + encodeURIComponent(num))
+          .then(function (r) {
+            return r.json().then(function (j) {
+              return { ok: r.ok, data: j };
+            });
+          })
+          .then(function (res) {
+            if (!res.ok || !res.data.discussion) {
+              throw new Error((res.data && res.data.error) || 'Not found');
+            }
+            var d = res.data.discussion;
+            detailState.hidden = true;
+            opCard.hidden = false;
+            if (ghLink && d.url) ghLink.href = d.url;
+
+            var badges = [];
+            if (d.category) {
+              badges.push('<span class="chip">' + esc((d.category.emoji || '') + ' ' + d.category.name) + '</span>');
+            }
+            badges.push('<span class="disc-num">#' + d.number + '</span>');
+            if (d.isAnswered) {
+              badges.push('<span class="cl-badge added">' + (isZh ? '已解答 ✓' : 'Answered ✓') + '</span>');
+            }
+            opBadges.innerHTML = badges.join('');
+            opTitle.textContent = d.title || '';
+
+            var authorHtml = d.author
+              ? '<a class="disc-author" href="' +
+                esc(d.author.url) +
+                '" target="_blank" rel="noopener"><img src="' +
+                esc(d.author.avatarUrl) +
+                '&s=48" width="24" height="24" alt="" /><strong>' +
+                esc(d.author.login) +
+                '</strong></a>'
+              : '';
+            opAuthor.innerHTML =
+              authorHtml +
+              '<span>' +
+              esc(fmtDate(d.createdAt)) +
+              '</span>' +
+              '<span class="disc-stat">▲ ' +
+              Number(d.upvoteCount || 0) +
+              '</span>';
+
+            opBody.innerHTML = d.bodyHTML || '';
+            opBody.querySelectorAll('a[href^="http"]').forEach(function (a) {
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener');
+            });
+
+            mountGiscusByNumber(d.number);
+          })
+          .catch(function () {
+            detailState.hidden = false;
+            detailState.innerHTML = isZh
+              ? '无法加载该讨论，请前往 <a href="https://github.com/wesleyel/flowie/discussions/' +
+                encodeURIComponent(num) +
+                '">GitHub 查看 #' +
+                esc(num) +
+                ' ↗</a>。'
+              : 'Could not load this thread — view <a href="https://github.com/wesleyel/flowie/discussions/' +
+                encodeURIComponent(num) +
+                '">#' +
+                esc(num) +
+                ' on GitHub ↗</a>.';
+          });
+      }
+
+      function route() {
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get('id');
+        if (id && /^\d+$/.test(id)) {
+          listView.hidden = true;
+          detailView.hidden = false;
+          window.scrollTo({ top: 0 });
+          loadDetail(Number(id));
+        } else {
+          detailView.hidden = true;
+          listView.hidden = false;
+          ensureListLoaded();
+        }
+      }
+
+      if (listBox) {
+        listBox.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          var row = e.target && e.target.closest ? e.target.closest('[data-disc-id]') : null;
+          if (!row) return;
+          e.preventDefault();
+          var id = row.getAttribute('data-disc-id');
+          history.pushState(null, '', baseHref + '?id=' + encodeURIComponent(id));
+          route();
+        });
+      }
+
+      if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          history.pushState(null, '', baseHref);
+          route();
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          searchQuery = searchInput.value || '';
+          renderList();
+        });
+      }
+
+      window.addEventListener('popstate', route);
+      route();
+    })();
+  </script>
+</MarketingLayout>

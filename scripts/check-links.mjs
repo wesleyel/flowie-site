@@ -87,7 +87,7 @@ function resolveTarget(htmlFile, rawRef) {
 const idCache = new Map();
 function getIds(file) {
   if (!idCache.has(file)) {
-    const html = readFileSync(file, 'utf8');
+    const html = readFileSync(file, 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     const ids = new Set();
     for (const m of html.matchAll(/\bid=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/g)) {
       ids.add(decodeURIComponent(m[1] ?? m[2] ?? m[3]));
@@ -100,7 +100,7 @@ function getIds(file) {
 let errors = 0;
 const files = walkHtml(DIST);
 for (const file of files) {
-  const html = readFileSync(file, 'utf8');
+  const html = readFileSync(file, 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const relFile = file.slice(DIST.length + 1);
   const refs = new Set();
   for (const m of html.matchAll(/(?<![-\w])(?:href|src)="([^"]*)"/g)) {

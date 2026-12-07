@@ -4,4 +4,8 @@ node_modules/
 .upstream/
 public/app/
 .wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
 .DS_Store

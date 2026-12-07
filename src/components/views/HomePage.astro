@@ -1,265 +1,340 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
-import SandboxStage from '../SandboxStage.astro';
 import TerminalFrame from '../TerminalFrame.astro';
-import { FEATURES, I18N, PLATFORMS, SITE, SUPPORT, localizedPath, type LocaleKey } from '../../data/site';
+import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
 
 interface Props {
   locale: LocaleKey;
 }
 
 const { locale } = Astro.props;
+const isZh = locale === 'zh';
 const t = I18N[locale];
-const s = SUPPORT[locale];
+const sandboxSrc = `/app/?sandbox=1&lang=${isZh ? 'zh-CN' : 'en'}`;
+
+const capabilities = isZh
+  ? [
+      { icon: 'write', title: '条目即页面', text: '⌘] 进入任意节点专注书写，退回纵览全局。' },
+      { icon: 'zap', title: '1.3 ms 排版', text: 'GPUI 原生 GPU 绘制，万级大纲零卡顿。' },
+      { icon: 'lock', title: '本地 SQLite', text: '单文件存本机，无账号、无云绑定、无追踪。' },
+      { icon: 'link', title: '双链与镜像', text: '[[ 反向链接、跨页实时镜像与每日日记。' },
+      { icon: 'math', title: '原生数学公式', text: '$…$ 实时排版，仅在光标处展开 LaTeX。' },
+      { icon: 'sync', title: '自建同步与 AI', text: 'Docker 离线合并同步，内置可撤销 MCP。' },
+    ]
+  : [
+      { icon: 'write', title: 'Every bullet a page', text: 'Zoom in with ⌘] to focus; zoom out for context.' },
+      { icon: 'zap', title: '1.3 ms GPU layout', text: 'Drawn on the GPU — 13,505 bullets feel instant.' },
+      { icon: 'lock', title: 'Local SQLite', text: 'Stored on your device. No account, no lock-in.' },
+      { icon: 'link', title: 'Links & mirrors', text: '[[ backlinks, live mirrors, and daily journals.' },
+      { icon: 'math', title: 'Native LaTeX', text: 'Typeset inline; raw code expands only at cursor.' },
+      { icon: 'sync', title: 'Docker sync & MCP', text: 'Self-hosted sync and one-step-undo AI access.' },
+    ];
+
+const sandboxKeys = isZh
+  ? [
+      { k: 'Tab', l: '缩进层级' },
+      { k: '⌘]', l: '进入单页' },
+      { k: '$…$', l: '原位公式' },
+      { k: '⌘K', l: '快速跳转' },
+    ]
+  : [
+      { k: 'Tab', l: 'Indent' },
+      { k: '⌘]', l: 'Zoom in' },
+      { k: '$…$', l: 'Live math' },
+      { k: '⌘K', l: 'Quick jump' },
+    ];
+
+const termTabs = isZh
+  ? [
+      { id: 'brew', label: 'macOS', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
+      {
+        id: 'docker',
+        label: 'Docker 同步',
+        title: 'zsh — flowie-server',
+        code: 'docker compose up -d\ndocker compose exec flowie-server flowie-server token add laptop',
+      },
+      {
+        id: 'source',
+        label: '源码编译',
+        title: 'zsh — Cargo',
+        code: 'git clone https://github.com/wesleyel/flowie.git && cd flowie\ncargo run -p flowie-app',
+      },
+    ]
+  : [
+      { id: 'brew', label: 'macOS', title: 'zsh — Homebrew', code: 'brew install --cask wesleyel/tap/flowie' },
+      {
+        id: 'docker',
+        label: 'Docker Sync',
+        title: 'zsh — flowie-server',
+        code: 'docker compose up -d\ndocker compose exec flowie-server flowie-server token add laptop',
+      },
+      {
+        id: 'source',
+        label: 'From Source',
+        title: 'zsh — Cargo',
+        code: 'git clone https://github.com/wesleyel/flowie.git && cd flowie\ncargo run -p flowie-app',
+      },
+    ];
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'SoftwareApplication',
-      '@id': `${SITE.url}/#app`,
-      name: 'Flowie',
-      alternateName: 'Flowie 大纲笔记',
-      description: I18N.en.tagline,
-      url: `${SITE.url}/`,
-      image: `${SITE.url}/images/icon.png`,
-      screenshot: [
-        `${SITE.url}/images/01-outline-en-US.jpg`,
-        `${SITE.url}/images/02-quick-open-en-US.jpg`,
-        `${SITE.url}/images/iphone-01-home-en-US.jpg`,
-      ],
-      applicationCategory: 'ProductivityApplication',
-      applicationSubCategory: 'Outliner',
-      operatingSystem:
-        'macOS 13+, iOS & iPadOS 26+, Windows 10/11 (x64 preview), Linux x86_64 (preview, glibc 2.35+), Web (OPFS), Docker (linux/amd64 & arm64)',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      inLanguage: ['en', 'zh-CN'],
-      license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-      downloadUrl: [`${SITE.url}/download/`, `${SITE.githubUrl}/releases/latest`],
-      installUrl: `${SITE.url}/download/`,
-      author: { '@type': 'Person', name: 'Wesley Yang', url: 'https://github.com/wesleyel' },
-      sameAs: [SITE.githubUrl, SITE.ghcrUrl],
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: s.faq.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a.replace(/<[^>]+>/g, ''),
-        },
-      })),
-    },
-  ],
+  '@type': 'SoftwareApplication',
+  name: 'Flowie',
+  alternateName: 'Flowie 大纲笔记',
+  description: I18N.en.tagline,
+  url: `${SITE.url}/`,
+  image: `${SITE.url}/images/icon.png`,
+  applicationCategory: 'ProductivityApplication',
+  applicationSubCategory: 'Outliner',
+  operatingSystem: 'macOS 13+, iOS & iPadOS 26+, Windows 10/11, Linux x86_64, Web, Docker',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  inLanguage: ['en', 'zh-CN'],
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  downloadUrl: `${SITE.url}/download/`,
+  author: { '@type': 'Person', name: 'Wesley Yang', url: 'https://github.com/wesleyel' },
 };
 ---
 
 <MarketingLayout locale={locale} routePath="/" mainClass="home" jsonLd={jsonLd}>
-  <section class="hero">
+  <!-- 1. Minimal Hero + Unified Interactive Stage -->
+  <section class="hero minimal-hero">
     <div class="container">
-      <div class="hero-copy">
-        <img class="app-icon" src="/images/icon.png" width="96" height="96" alt="" />
-        <a class="pill" href={SITE.githubUrl}>
-          <span>{t.hero_badge}</span>
-          <Icon name="arrow" />
-        </a>
-        <h1 class="display-xl" set:html={t.headline} />
-        <p class="lede">{t.tagline}</p>
-        <div class="cta">
-          <a class="btn btn-primary" href="#sandbox">
-            {locale === 'zh' ? '立即试玩沙盒' : 'Try live sandbox'}
-            <Icon name="arrow" />
-          </a>
-          <a class="btn btn-secondary" href={localizedPath(locale, '/download/')}>{t.download_free}</a>
-          <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>{t.read_docs}</a>
-        </div>
-      </div>
-    </div>
-    <div class="stage">
-      <figure class="device-mac">
-        <img src={`/images/01-outline-${t.shot}.jpg`} width="1600" height="1000" alt={t.shot_alt} />
-      </figure>
-      <figure class="device-pad">
-        <img src={`/images/ipad-01-home-${t.shot}.jpg`} width="1200" height="900" alt={t.pad_alt} />
-      </figure>
-      <figure class="device-phone">
-        <img src={`/images/iphone-01-home-${t.shot}.jpg`} width="600" height="1304" alt={t.phone_alt} />
-      </figure>
-    </div>
-  </section>
-
-  <SandboxStage locale={locale} />
-
-  <section class="section subtle" id="why">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{t.why_eyebrow}</span>
-        <h2 class="display-l">{t.why_title}</h2>
-        <p class="lede">{t.why_lede}</p>
-      </div>
-      <div class="why-grid">
-        {t.why_items.map((item) => (
-          <article class="why-card">
-            <span class="icon-chip"><Icon name={item.icon} /></span>
-            <h3>{item.title}</h3>
-            <p set:html={item.text} />
-          </article>
-        ))}
-      </div>
-      <div class="bench-box">
-        <p class="caption bench-caption">{t.bench_caption}</p>
-        <div class="bench-grid">
-          {t.bench_items.map((b) => (
-            <div class="bench-stat">
-              <span class="bench-val">{b.value}</span>
-              <span class="bench-label">{b.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="platforms">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{t.platforms_eyebrow}</span>
-        <h2 class="display-l">{t.platforms_title}</h2>
-        <p class="lede">{t.platforms_lede}</p>
-      </div>
-      <div class="platforms">
-        {PLATFORMS.map((p) => {
-          const c = p[locale];
-          const href = p.url.includes('://') ? p.url : localizedPath(locale, p.url);
-          return (
-            <article class="platform">
-              <Icon name={p.icon} class="glyph" />
-              <div>
-                <h3>{c.name}</h3>
-                <p>{c.req}</p>
-              </div>
-              <div class="how">
-                <span><a href={href}>{c.how}</a></span>
-                <span class:list={['chip', (p.kind === 'stable' || p.kind === 'store') && 'brand']}>
-                  {t[p.kind]}
-                </span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <p class="caption center" style="margin-top: var(--space-5)">
-        {t.brew_note} <code>brew install --cask wesleyel/tap/flowie</code>
+      <img class="app-icon" src="/images/icon.png" width="76" height="76" alt="" />
+      <span class="eyebrow">
+        {isZh ? '开源免费 · 本地优先 · Rust & GPUI' : 'Open Source · Local-First · Rust & GPUI'}
+      </span>
+      <h1 class="display-xl">
+        {isZh ? '用大纲思考，由你掌控。' : 'Think in outlines. Stay in control.'}
+      </h1>
+      <p class="lede">
+        {isZh
+          ? '原生 GPU 渲染与本地 SQLite 存储，上万条目依然瞬时响应。'
+          : 'Native GPU speed over local SQLite — instant even at 10,000+ bullets.'}
       </p>
-      <div class="store-note">
-        <div class="store-note-head">
-          <span class="chip">{t.store_note_badge}</span>
-          <strong>{t.store_note_title}</strong>
+      <div class="cta">
+        <a class="btn btn-primary" href={localizedPath(locale, '/download/')}>
+          {isZh ? '下载客户端' : 'Download'}
+          <Icon name="arrow" />
+        </a>
+        <a class="btn btn-secondary" href={localizedPath(locale, '/docs/')}>
+          {isZh ? '查阅手册' : 'Documentation'}
+        </a>
+      </div>
+    </div>
+
+    <div class="container stage-wrap" id="sandbox">
+      <div class="stage-switch" role="tablist" aria-label={isZh ? '预览模式' : 'Preview mode'}>
+        <button type="button" role="tab" data-stage-tab="sandbox" aria-pressed="true">
+          {isZh ? '⚡ 交互式沙盒' : '⚡ Live Sandbox'}
+        </button>
+        <button type="button" role="tab" data-stage-tab="devices" aria-pressed="false">
+          {isZh ? '多端预览' : 'Devices'}
+        </button>
+      </div>
+
+      <div id="stage-panel-sandbox">
+        <div class="sandbox-window" id="sandbox-window" data-sandbox-src={sandboxSrc}>
+          <div class="sandbox-titlebar">
+            <span class="mac-dots" aria-hidden="true">
+              <span class="dot close"></span>
+              <span class="dot min"></span>
+              <span class="dot max"></span>
+            </span>
+            <span class="sandbox-title">
+              {isZh ? 'Flowie — 内存沙盒 (GPUI · WebAssembly)' : 'Flowie — Live Sandbox (GPUI · WebAssembly)'}
+            </span>
+            <div class="sandbox-actions">
+              <button type="button" class="sandbox-btn" id="sandbox-reset">
+                {isZh ? '重置' : 'Reset'}
+              </button>
+              <a class="sandbox-btn primary" href="/app/" target="_blank" rel="noopener">
+                {isZh ? '全屏 ↗' : 'Full App ↗'}
+              </a>
+            </div>
+          </div>
+          <div class="sandbox-viewport" id="sandbox-viewport">
+            <div class="sandbox-loading" id="sandbox-loading">
+              <img src="/images/icon.png" width="40" height="40" alt="" />
+              <span>{isZh ? '正在启动 GPUI 引擎…' : 'Starting GPUI engine…'}</span>
+            </div>
+          </div>
         </div>
-        <p>{t.store_note_text}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section subtle" id="features">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{t.features_eyebrow}</span>
-        <h2 class="display-l">{t.features_title}</h2>
-      </div>
-      <div class="bento">
-        {FEATURES.map((f) => {
-          const c = f[locale];
-          return (
-            <article class:list={['tile', f.size]}>
-              <span class="icon-chip"><Icon name={f.icon} /></span>
-              <div>
-                <h3>{c.title}</h3>
-                <p set:html={c.text} />
-              </div>
-              {f.shot && (
-                <figure class="shot">
-                  <img
-                    src={`/images/${f.shot}-${t.shot}.jpg`}
-                    width="1600"
-                    height="1000"
-                    loading="lazy"
-                    alt={c.title}
-                  />
-                </figure>
-              )}
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="docs">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{t.docs_eyebrow}</span>
-        <h2 class="display-l">{t.docs_title}</h2>
-        <p class="lede">{t.docs_lede}</p>
-      </div>
-      <div class="docs-grid">
-        {t.docs_cards.map((d) => (
-          <article class="doc-card">
-            <h3>{d.title}</h3>
-            <p set:html={d.text} />
-            <a class="doc-link" href={localizedPath(locale, d.url)}>
-              {d.link_text}
-              <Icon name="arrow" />
-            </a>
-          </article>
-        ))}
-      </div>
-      <div class="snippets-wrap">
-        <h3>{t.snippets_title}</h3>
-        <div class="snippets-grid">
-          {t.snippets.map((sn) => (
-            <TerminalFrame title={sn.label} code={sn.code} locale={locale} />
+        <div class="sandbox-tips">
+          {sandboxKeys.map((item) => (
+            <span class="sandbox-tip">
+              <kbd>{item.k}</kbd>
+              {item.l}
+            </span>
           ))}
         </div>
       </div>
+
+      <div id="stage-panel-devices" hidden>
+        <div class="stage" style="margin-top: 0">
+          <figure class="device-mac">
+            <img src={`/images/01-outline-${t.shot}.jpg`} width="1600" height="1000" alt={t.shot_alt} loading="lazy" />
+          </figure>
+          <figure class="device-pad">
+            <img src={`/images/ipad-01-home-${t.shot}.jpg`} width="1200" height="900" alt={t.pad_alt} loading="lazy" />
+          </figure>
+          <figure class="device-phone">
+            <img src={`/images/iphone-01-home-${t.shot}.jpg`} width="600" height="1304" alt={t.phone_alt} loading="lazy" />
+          </figure>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section subtle" id="support">
+  <!-- 2. Six Concise One-Line Capabilities -->
+  <section class="section compact-section subtle" id="features">
     <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{t.faq_eyebrow}</span>
-        <h2 class="display-l">{s.heading}</h2>
-      </div>
-      <p class="contact" set:html={s.intro} />
-      <div class="faq">
-        {s.faq.map((item, idx) => (
-          <details open={idx === 0}>
-            <summary>{item.q}</summary>
-            <p set:html={item.a} />
-          </details>
+      <div class="min-grid">
+        {capabilities.map((c) => (
+          <article class="min-card">
+            <span class="icon-chip"><Icon name={c.icon} /></span>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </article>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="cta-band">
-    <div class="container">
-      <h2 class="display-l">{t.cta_title}</h2>
-      <p class="lede">{t.cta_lede}</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="/app/">
-          {t.try_web}
-          <Icon name="arrow" />
-        </a>
-        <a class="btn btn-secondary" href={localizedPath(locale, '/download/')}>{t.download_free}</a>
-        <a class="gh-star" href={SITE.githubUrl} aria-label={t.star_label}>
-          <span><Icon name="github" />{t.star}</span>
-          <span class="count" data-gh-stars hidden><Icon name="star" class="star" /><span></span></span>
-        </a>
+  <!-- 3. Single Tabbed macOS Terminal Frame + Compact Platform Strip -->
+  <section class="section compact-section" id="install">
+    <div class="container narrow">
+      <div class="min-term-head">
+        <h2>{isZh ? '一行命令开始' : 'Up and running in seconds'}</h2>
+        <div class="cl-filters" role="tablist" aria-label={isZh ? '安装方式' : 'Install method'}>
+          {termTabs.map((tab, idx) => (
+            <button
+              type="button"
+              role="tab"
+              data-term-tab={tab.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {termTabs.map((tab, idx) => (
+        <div data-term-panel={tab.id} hidden={idx !== 0}>
+          <TerminalFrame title={tab.title} code={tab.code} locale={locale} />
+        </div>
+      ))}
+
+      <p class="min-platforms">
+        <a href={localizedPath(locale, '/download/#macos')}>macOS</a>
+        <span>·</span>
+        <a href={SITE.appStoreUrl}>iPhone & iPad (App Store)</a>
+        <span>·</span>
+        <a href={localizedPath(locale, '/download/#windows')}>Windows</a>
+        <span>·</span>
+        <a href={localizedPath(locale, '/download/#linux')}>Linux</a>
+        <span>·</span>
+        <a href="/app/">{isZh ? '网页版' : 'Browser'}</a>
+      </p>
     </div>
   </section>
+
+  <!-- 4. Minimal Explore & Support Strip (#support preserved for App Store & Help menu) -->
+  <section class="section compact-section subtle" id="support">
+    <div class="container narrow">
+      <div class="min-hub">
+        <a class="min-hub-link" href={localizedPath(locale, '/docs/')}>
+          <strong>{isZh ? '双语手册与速查表' : 'Docs & Cheat Sheet'}</strong>
+          <span>{isZh ? '快捷键、搜索语法与自建同步 →' : 'Shortcuts, search syntax & sync →'}</span>
+        </a>
+        <a class="min-hub-link" href={localizedPath(locale, '/discussions/')}>
+          <strong>{isZh ? '站内讨论区' : 'Discussions'}</strong>
+          <span>{isZh ? '交流用法、提问与功能投票 →' : 'Q&A, workflows & ideas →'}</span>
+        </a>
+        <a class="min-hub-link" href={localizedPath(locale, '/changelog/')}>
+          <strong>{isZh ? '更新日志与路线图' : 'Changelog & Roadmap'}</strong>
+          <span>{isZh ? '历次发版记录与 RSS 订阅 →' : 'Release history & RSS feed →'}</span>
+        </a>
+      </div>
+      <p class="min-support-note">
+        {isZh ? (
+          <>
+            遇到问题？可在应用内选择<b>「帮助 → 发送反馈…」</b>，前往<a href={localizedPath(locale, '/discussions/')}>讨论区</a>提问，或在 <a href={`${SITE.githubUrl}/issues`}>GitHub Issues</a> 提交反馈。
+          </>
+        ) : (
+          <>
+            Need help? Choose <b>Help → Send Feedback…</b> in the app, ask in <a href={localizedPath(locale, '/discussions/')}>Discussions</a>, or open an issue on <a href={`${SITE.githubUrl}/issues`}>GitHub</a>.
+          </>
+        )}
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // Stage tabs (Live Sandbox vs Devices)
+      var stageTabs = document.querySelectorAll('[data-stage-tab]');
+      var panelSandbox = document.getElementById('stage-panel-sandbox');
+      var panelDevices = document.getElementById('stage-panel-devices');
+      stageTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-stage-tab');
+          stageTabs.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (panelSandbox) panelSandbox.hidden = mode !== 'sandbox';
+          if (panelDevices) panelDevices.hidden = mode !== 'devices';
+        });
+      });
+
+      // Terminal tabs
+      var termBtns = document.querySelectorAll('[data-term-tab]');
+      var termPanels = document.querySelectorAll('[data-term-panel]');
+      termBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-term-tab');
+          termBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          termPanels.forEach(function (p) {
+            p.hidden = p.getAttribute('data-term-panel') !== id;
+          });
+        });
+      });
+
+      // Boot live GPUI WebAssembly sandbox
+      var win = document.getElementById('sandbox-window');
+      var viewport = document.getElementById('sandbox-viewport');
+      var loading = document.getElementById('sandbox-loading');
+      var resetBtn = document.getElementById('sandbox-reset');
+      if (!win || !viewport) return;
+
+      var src = win.getAttribute('data-sandbox-src') || '/app/?sandbox=1';
+      var iframe = null;
+
+      function mountSandbox(forceReload) {
+        if (iframe && !forceReload) return;
+        if (iframe) iframe.remove();
+        if (loading) loading.hidden = false;
+
+        iframe = document.createElement('iframe');
+        iframe.className = 'sandbox-iframe';
+        iframe.src = src + (forceReload ? '&t=' + Date.now() : '');
+        iframe.title = 'Flowie Interactive Sandbox';
+        iframe.allow = 'clipboard-read; clipboard-write';
+        iframe.addEventListener('load', function () {
+          if (loading) loading.hidden = true;
+        });
+        viewport.appendChild(iframe);
+      }
+
+      mountSandbox(false);
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          mountSandbox(true);
+        });
+      }
+    })();
+  </script>
 </MarketingLayout>
