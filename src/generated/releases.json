@@ -1,5 +1,32 @@
 [
   {
+    "tag": "v1.2.0-rc.1",
+    "version": "1.2.0-rc.1",
+    "date": "2026-12-07",
+    "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.0-rc.1",
+    "isCandidate": true,
+    "macosZip": {
+      "name": "Flowie-1.2.0-rc.1-macos.zip",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0-rc.1/Flowie-1.2.0-rc.1-macos.zip",
+      "size": 19111560
+    },
+    "windowsZip": {
+      "name": "Flowie-1.2.0-rc.1-windows-x64.zip",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0-rc.1/Flowie-1.2.0-rc.1-windows-x64.zip",
+      "size": 9982501
+    },
+    "linuxAppImage": {
+      "name": "Flowie-1.2.0-rc.1-linux-x86_64.AppImage",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0-rc.1/Flowie-1.2.0-rc.1-linux-x86_64.AppImage",
+      "size": 17877496
+    },
+    "linuxTarGz": {
+      "name": "Flowie-1.2.0-rc.1-linux-x86_64.tar.gz",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0-rc.1/Flowie-1.2.0-rc.1-linux-x86_64.tar.gz",
+      "size": 18365519
+    }
+  },
+  {
     "tag": "v1.1.9",
     "version": "1.1.9",
     "date": "2026-12-06",
