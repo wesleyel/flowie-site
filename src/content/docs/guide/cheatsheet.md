@@ -37,6 +37,8 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 | Toggle outline sidebar | <kbd>⌘\</kbd> | <kbd>Ctrl+\</kbd> |
 | Reading mode / Typewriter mode | <kbd>⌘⌥R</kbd> / <kbd>⌘⌥T</kbd> | <kbd>Alt+Shift+R</kbd> / <kbd>Alt+Shift+T</kbd> |
 | Search / next / previous match | <kbd>⌘F</kbd>, <kbd>⌘G</kbd> / <kbd>⌘⇧G</kbd> | <kbd>Ctrl+F</kbd>, <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> |
+| Global Quick Capture (desktop) | <kbd>⌘⇧Space</kbd> | <kbd>Ctrl+Shift+Space</kbd> |
+| Manage Templates… | `/templates` | `/templates` |
 | Settings | <kbd>⌘,</kbd> | <kbd>Ctrl+,</kbd> |
 
 ### Formatting & clipboard
@@ -45,9 +47,12 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 |---|---|---|
 | Bold / italic | <kbd>⌘B</kbd> / <kbd>⌘I</kbd> | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> |
 | Inline code / inline math | <kbd>⌘E</kbd> / <kbd>⌘⇧E</kbd> | <kbd>Ctrl+E</kbd> / <kbd>Ctrl+Shift+E</kbd> |
-| External link | <kbd>⌘⌥K</kbd> | <kbd>Alt+K</kbd> |
+| External link / edit link display name | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
+| Open internal link while editing | <kbd>⌘</kbd>-click | <kbd>Ctrl</kbd>-click |
 | Copy / Copy as plain text | <kbd>⌘C</kbd> / <kbd>⌘⇧C</kbd> | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+Shift+C</kbd> |
 | Slash menu / link / tag / mention | `/`, `[[`, `#`, `@` | `/`, `[[`, `#`, `@` |
+
+Inside **Quick Capture**, press <kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd> to toggle to-do, <kbd>⌘L</kbd> / <kbd>Ctrl+L</kbd> to switch destination, <kbd>Enter</kbd> to save, and <kbd>⌘⇧Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> to save and open.
 
 ## Inline markup & blocks
 
@@ -61,11 +66,11 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 | `[[` | Internal link to any bullet/page (with backlinks) |
 | `[title](https://…)` | External link (URL folds away when cursor leaves) |
 | `#tag`, `@name`, `2026-12-07` | Clickable pill tokens; past dates on open to-dos highlight |
-| `{{query is:todo is:open}}` | Live embedded search results (insert via `/query`) |
+| `{{query is:todo is:open}}` | Live embedded search results (insert via `/query`; paginates inline above 20 hits) |
 
-### Template placeholders
+### Templates & placeholders
 
-Mark any bullet or subtree via **Save as Template**, then insert via `/` — placeholders expand automatically across bullets and notes:
+Mark any bullet or subtree via **Save as Template**, then insert via `/` (or a custom `/abbreviation`). Manage names, abbreviations, and source links in `/templates` (**Outline → Manage Templates…**). Placeholders expand automatically across bullets and notes:
 
 - `{{date}}` or `{{today}}` → `YYYY-MM-DD`
 - `{{tomorrow}}` → tomorrow's `YYYY-MM-DD`
@@ -83,6 +88,7 @@ Mark any bullet or subtree via **Save as Template**, then insert via `/` — pla
 | `#tag` / `@person` | Specific tag or mention |
 | `is:todo` / `is:open` / `is:done` | To-do items / unfinished items / completed items |
 | `is:heading` / `is:quote` / `is:code` | Specific block kinds |
+| `is:template` | Bullets saved as reusable templates (`-is:template` excludes them) |
 | `has:note` | Bullets with a non-empty note |
 | `is:new` | Unread bullets from an imported `.flowie` package |
 | `changed:7d` | Modified within `Nm`, `Nh`, `Nd`, or `Nw` |

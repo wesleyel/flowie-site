@@ -12,7 +12,8 @@ Key facts:
 - Self-hosted sync uses \`flowie-server\`, published as multi-arch Docker images (\`linux/amd64\`, \`linux/arm64\`) at \`ghcr.io/wesleyel/flowie-server\` ([sync guide](${SITE.url}/guide/sync/)).
 - See the [downloads page](${SITE.url}/download/) for packages, checksums, Docker setup, and version history. On macOS, use \`brew install --cask wesleyel/tap/flowie\` (tracks the latest published version, including RCs).
 - Import and export OPML, Markdown, plain text, and \`.flowie\` packages. Flowie's OPML keeps internal links and mirrors.
-- Write inline \`$…$\` and display \`$$…$$\` LaTeX (KaTeX-compatible via RaTeX), rendered inline and expanded only at the cursor.
+- Write inline \`$…$\` and display \`$$…$$\` LaTeX (KaTeX-compatible via RaTeX), with a live preview strip while editing and tolerant in-place error rendering.
+- Embed live paginated \`{{query …}}\` search blocks via \`/query\`, save reusable subtree templates with custom \`/\` abbreviations and date/time expansion (\`/templates\`, \`is:template\`), and jot thoughts anywhere on desktop via Global Quick Capture (\`⌘⇧Space\` / \`Ctrl+Shift+Space\`, \`flowie --capture\`).
 - Connect AI assistants through the built-in MCP server (\`Flowie mcp\`, stdio). Settings → Agent controls read and write access, with one-step undo safety. See the [MCP guide](${SITE.url}/guide/mcp/).
 - Customize keyboard shortcuts and mouse side buttons. Use Go to (\`⌘K\`), Command Palette (\`⌘⇧K\`), or type \`/\` for commands.
 

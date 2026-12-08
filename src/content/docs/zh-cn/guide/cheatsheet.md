@@ -37,6 +37,8 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 | 显示 / 隐藏大纲侧栏 | <kbd>⌘\</kbd> | <kbd>Ctrl+\</kbd> |
 | 阅读模式 / 打字机模式 | <kbd>⌘⌥R</kbd> / <kbd>⌘⌥T</kbd> | <kbd>Alt+Shift+R</kbd> / <kbd>Alt+Shift+T</kbd> |
 | 搜索 / 下一个 / 上一个匹配 | <kbd>⌘F</kbd>、<kbd>⌘G</kbd> / <kbd>⌘⇧G</kbd> | <kbd>Ctrl+F</kbd>、<kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> |
+| 全局快捷录入（桌面端） | <kbd>⌘⇧Space</kbd> | <kbd>Ctrl+Shift+Space</kbd> |
+| 管理模板… | `/templates` | `/templates` |
 | 打开设置 | <kbd>⌘,</kbd> | <kbd>Ctrl+,</kbd> |
 
 ### 格式与剪贴板
@@ -45,9 +47,12 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 |---|---|---|
 | 加粗 / 斜体 | <kbd>⌘B</kbd> / <kbd>⌘I</kbd> | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> |
 | 行内代码 / 行内数学公式 | <kbd>⌘E</kbd> / <kbd>⌘⇧E</kbd> | <kbd>Ctrl+E</kbd> / <kbd>Ctrl+Shift+E</kbd> |
-| 插入外部链接 | <kbd>⌘⌥K</kbd> | <kbd>Alt+K</kbd> |
+| 插入外部链接 / 编辑链接显示文字 | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
+| 编辑态下直接打开内部链接 | <kbd>⌘</kbd>-点击 | <kbd>Ctrl</kbd>-点击 |
 | 拷贝 / 拷贝为纯文本 | <kbd>⌘C</kbd> / <kbd>⌘⇧C</kbd> | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+Shift+C</kbd> |
-| 斜杠命令 / 内部链接 / 标签 / 提及 | `/`（或 `、`）、`[[`、`#`、`@` | `/`（或 `、`）、`[[`、`#`、`@` |
+| 斜杠命令 / 内部链接 / 标签 / 提及 | `/`（`、`）、`[[`（`【【`）、`#`、`@` | `/`（`、`）、`[[`（`【【`）、`#`、`@` |
+
+在**快捷录入面板**内：<kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd> 切换待办，<kbd>⌘L</kbd> / <kbd>Ctrl+L</kbd> 切换目标位置，<kbd>Enter</kbd> 保存，<kbd>⌘⇧Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> 保存并打开。
 
 ## 行内标记与动态块
 
@@ -61,11 +66,11 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 | `[[` | 链接到任意条目/页面（自动建立反向链接） |
 | `[标题](https://…)` | 外部网页链接（光标移开自动折叠隐藏网址） |
 | `#标签`、`@人名`、`2026-12-07` | 圆角胶囊，点击可检索；未完成待办中的过期日期自动高亮 |
-| `{{query is:todo is:open}}` | 原地嵌入实时动态查询结果（可通过 `/query` 插入） |
+| `{{query is:todo is:open}}` | 原地嵌入实时动态查询结果（可通过 `/query` 插入；超过 20 条时支持卡片内翻页） |
 
-### 模板动态变量
+### 模板管理与动态变量
 
-右键任意条目或子树选 **「保存为模板」**，通过 `/` 插入时自动替换正文与备注中的变量：
+右键任意条目或子树选 **「保存为模板」**，通过 `/`（或自定义 `/缩写`）插入；在 `/templates`（**「大纲 → 管理模板…」**）可管理名称、缩写与跳转源节点。插入时自动替换正文与备注中的变量：
 
 - `{{date}}` 或 `{{today}}` → 当天日期 `YYYY-MM-DD`
 - `{{tomorrow}}` → 明天日期 `YYYY-MM-DD`
@@ -83,6 +88,7 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 | `#标签` / `@人名` | 匹配指定标签或提及 |
 | `is:todo` / `is:open` / `is:done` | 待办条目 / 未完成条目 / 已完成条目 |
 | `is:heading` / `is:quote` / `is:code` | 匹配标题、引用或代码块条目 |
+| `is:template` | 匹配已保存为模板的条目（`-is:template` 排除模板） |
 | `has:note` | 含有非空备注的条目 |
 | `is:new` | 从 `.flowie` 分享包新导入且尚未点阅的条目 |
 | `changed:7d` | 最近 `Nm`（分）、`Nh`（小时）、`Nd`（天）或 `Nw`（周）修改过的条目 |

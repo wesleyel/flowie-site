@@ -17,15 +17,20 @@ In the [browser version](/guide/sync/#in-a-browser-preview), shortcuts reserved 
   - **Reading mode (<kbd>⌘⌥R</kbd> / <kbd>Alt+Shift+R</kbd>)**: Locks text editing and structural changes so you can browse, fold, follow links, search, and check off to-dos without accidental edits.
 - **Code blocks & multi-bullet selection**: Pasting a multi-line plain-text snippet into a code bullet keeps its indentation and blank lines inside that single code bullet (<kbd>Shift+Enter</kbd> adds a line; <kbd>Enter</kbd> splits). Press <kbd>Esc</kbd> to select whole bullets (<kbd>Shift+↑/↓</kbd> or drag across rows to extend) and indent, move, complete, copy, or delete them in one undo step.
 - **Copy as plain text (<kbd>⌘⇧C</kbd> / <kbd>Ctrl+Shift+C</kbd>)**: Copies selected text or bullet subtrees with Markdown syntax and list `- ` prefixes stripped while preserving notes and nested indentation.
-- **Reusable `/` templates**: Right-click any bullet or subtree (or open the **Outline** menu) and choose **Save as Template**, then type `/` anywhere to insert a fresh copy with automatic `{{date}}` (or `{{today}}`), `{{tomorrow}}`, `{{time}}`, `{{datetime}}`, and `{{weekday}}` expansion across bullets and notes.
+- **Reusable `/` templates & template manager**: Right-click any bullet or subtree (or open the **Outline** menu) and choose **Save as Template**, then type `/` anywhere to insert a fresh copy with automatic `{{date}}` (or `{{today}}`), `{{tomorrow}}`, `{{time}}`, `{{datetime}}`, and `{{weekday}}` expansion across bullets and notes. Open `/templates`, **Outline → Manage Templates…**, or click a row's `Template` badge to jump to template sources, assign custom display names and `/` trigger abbreviations (for example `/align`), or remove template status without trashing the bullet.
+- **Global Quick Capture**: Press <kbd>⌘⇧Space</kbd> on macOS or <kbd>Ctrl+Shift+Space</kbd> on Windows and Linux (or run `flowie --capture`, use the system tray menu, or choose **File → Quick Capture…**) to open a Spotlight-style floating capture card over your active display without disturbing the main window. Supports rich `#tag`, `@mention`, and date pills, a multi-line note field, a to-do toggle (<kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd>), destination switching across **Today's Journal**, **Home**, and **Starred** pages (<kbd>⌘L</kbd> / <kbd>Ctrl+L</kbd>), **Save** (<kbd>Enter</kbd>) vs. **Save & Open** (<kbd>⌘⇧Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd>), draft preservation across <kbd>Esc</kbd> or blur, and custom global hotkey recording in **Settings → Shortcuts**.
 
-## Inline markup & native math
+## Inline markup, capsules & native math
 
 Flowie keeps raw Markdown syntax folded away while you write — delimiter characters and external URLs expand **only when the cursor or selection touches them**, avoiding line-wrap jumps. Bullet links (`flowie:ID`) always stay folded as clean page pills.
 
 - **Styles**: `**bold**`, `*italic*`, `~~strikethrough~~`, `` `inline code` ``, `==highlight==`, and semantic colors `{red}colored{/}` (`red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`).
-- **Links, tags & dates**: `[label](https://…)` (<kbd>⌘⌥K</kbd>), bare URLs, internal links via `[[`, `#tags`, `@mentions`, and clickable ISO dates like `2026-12-07` (overdue dates on open to-dos highlight automatically).
-- **Native LaTeX math**: Inline `$e^{i\pi}+1=0$` (<kbd>⌘⇧E</kbd>) and display `$$\int_0^1 x^2\,dx$$` (center or left alignment configurable in **Settings → Editor**). Formulas stay typeset inline while editing surrounding text and expand to raw LaTeX only when the cursor enters them. Currency values like `$5 and $6` remain plain text.
+- **Links, capsules & backlinks**: `[label](https://…)` (<kbd>⌘⌥K</kbd>), bare URLs, internal links via `[[` (including Chinese IME `【【` / `【【】`), `#tags`, `@mentions`, and clickable ISO dates like `2026-12-07` (overdue dates on open to-dos highlight automatically).
+  - Internal `[[` links extract concise concept-stem labels (cap visually at 28 characters with `…` in read view while keeping the full title) and automatically update unaliased labels when the target bullet is renamed.
+  - While editing, click an internal link capsule to select the full atom (<kbd>⌘C</kbd> copies the link, <kbd>⌘⇧C</kbd> copies the plain display name, <kbd>Backspace</kbd>/<kbd>Delete</kbd> selects first then removes, and <kbd>⌘</kbd>-click / <kbd>Ctrl</kbd>-click opens it); hover shows its preview card while editing too.
+  - Double-click, press <kbd>Enter</kbd>/<kbd>F2</kbd>/<kbd>⌘⌥K</kbd> on a selected link, or right-click any capsule (links, `#tags`, `@mentions`, dates, inline code) to open the **display-name editor** (with reset to target title, open, and unlink) or **capsule context menu**.
+  - Page-footer **Backlinks** wrap rich formatting across up to 4 lines with a **Show more** / **Show less** toggle and hover previews.
+- **Native LaTeX math**: Inline `$e^{i\pi}+1=0$` (<kbd>⌘⇧E</kbd>) and display `$$\int_0^1 x^2\,dx$$` (center or left alignment configurable in **Settings → Editor**). While editing a formula, Flowie shows a live rendered preview strip below the line; when the caret leaves a formula with a typo or missing brace, it renders in place with only the broken fragment in red instead of collapsing to raw source. Currency values like `$5 and $6` remain plain text.
 
 ## Search, saved searches & inline queries
 
@@ -33,10 +38,10 @@ Press <kbd>⌘F</kbd> (<kbd>Ctrl+F</kbd>) to filter the current page or entire o
 
 - Words and `"exact phrases"`, `-exclude`
 - `#tag`, `@person`
-- Block & state filters: `is:todo`, `is:open`, `is:done`, `is:heading`, `is:quote`, `is:code`, `has:note`, `is:new`
+- Block & state filters: `is:todo`, `is:open`, `is:done`, `is:heading`, `is:quote`, `is:code`, `is:template`, `has:note`, `is:new`
 - Time & date filters: `changed:7d` (`m` / `h` / `d` / `w`), `date:2026-12`, `date:today`, `before:2026-12-31`, `after:today`
 
-Click the chevron beside any search hit or backlink to inspect its nested children inline without leaving the view. Save frequent searches from the search bar header to access them in <kbd>⌘K</kbd>, or embed live results inside any bullet with `{{query …}}` (via `/query`).
+Click the chevron beside any search hit or backlink to inspect its nested children inline without leaving the view. Save frequent searches from the search bar header to access them in <kbd>⌘K</kbd>, or embed live results inside any bullet with `{{query …}}` (via `/query`). Embedded queries with more than 20 matches display the total count and in-place **‹ Prev** / **Next ›** pagination controls alongside **Show all matches →**.
 
 ## Import, export, `.flowie` packages & Trash
 
@@ -54,4 +59,4 @@ Click the chevron beside any search hit or backlink to inspect its nested childr
 | **Linux** | `$XDG_DATA_HOME/flowie/` or `~/.local/share/flowie/` |
 | **Browser** | Site Origin Private File System (OPFS) under `flowie/` (`flowie.sqlite`, `images/`), plus `localStorage` (`flowie.config`) |
 
-Set `FLOWIE_DB=/path/to/file.sqlite` to launch Flowie against a specific database file. Database schema upgrades automatically create a timestamped backup before migrating. To migrate a non-sandboxed macOS outline into the Mac App Store edition, quit Flowie and copy `flowie.sqlite`, `images/`, and `settings.json` into the container path above.
+Set `FLOWIE_DB=/path/to/file.sqlite` to launch Flowie against a specific database file. On desktop, the `flowie` CLI also accepts `--help`, `--version`, `--capture` (to summon Quick Capture), and `mcp` (to start the stdio MCP server). Database schema upgrades automatically create a timestamped backup before migrating. To migrate a non-sandboxed macOS outline into the Mac App Store edition, quit Flowie and copy `flowie.sqlite`, `images/`, and `settings.json` into the container path above.

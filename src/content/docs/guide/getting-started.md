@@ -3,7 +3,7 @@ title: Getting Started & Tutorial
 description: Learn Flowie's core keyboard workflow in five minutes and explore practical setups for projects, to-dos, and reading notes.
 ---
 
-When you launch Flowie for the first time, it opens a built-in interactive tutorial outline. You can always bring back a fresh copy from **Help → Flowie Tutorial** (or try Flowie right now in the [Browser Preview](/app/)).
+When you launch Flowie for the first time, it opens a built-in interactive tutorial outline. You can always bring back a fresh copy from **Help → Flowie Tutorial** (or try Flowie right now in the [Browser Preview](/app/)). The tutorial covers the essentials below and links back here for the full reference.
 
 ## Five-minute essentials
 
@@ -44,19 +44,20 @@ Keep tasks, meeting notes, and open questions under one zoomed page instead of s
 Write to-dos naturally inside project pages or daily journals (<kbd>⌘⇧T</kbd>), then gather them anywhere:
 
 - Run `is:todo is:open` in Search (<kbd>⌘F</kbd>) and click **Save** in the search header — saved searches appear right inside <kbd>⌘K</kbd>.
-- Or embed a live dynamic list directly inside any page by typing `/query`:
+- Or embed a live dynamic list directly inside any bullet by typing `/query`:
   ```text
-  {{query is:todo is:open before:tomorrow}}
+  {{query is:todo is:open}}
   ```
-  You can check off to-dos or jump to their source bullet right from the embedded query. Overdue ISO dates (`YYYY-MM-DD`) on open to-dos highlight automatically.
+  You can click the query chip to adjust its filter, check off to-dos directly inside the results card, jump to their source bullet, or page through long lists inline with **‹ Prev** / **Next ›** (over 20 matches) and **Show all matches →**. Overdue ISO dates (`YYYY-MM-DD`) on open to-dos highlight automatically.
 
-### 3. Reading notes with links & live mirrors
+### 3. Reusable templates, links & live mirrors
 
-Capture chapters as bullets, indent quotes and reflections underneath, and connect ideas without duplicating maintenance:
+Capture chapters, meeting notes, or daily reviews as bullets, and reuse or connect them without duplicating maintenance:
 
-- **Internal links (`[[`)**: Type `[[` to link to another bullet or page. Linked pages display grouped **Backlinks** at the bottom, and clicking a link to a leaf bullet highlights it in its parent context.
+- **Templates (`/`)**: Right-click any bullet or subtree and choose **Save as Template**, then type `/` anywhere to insert a fresh copy with automatic `{{date}}`, `{{time}}`, `{{datetime}}`, `{{tomorrow}}`, and `{{weekday}}` expansion. Open `/templates` (or **Outline → Manage Templates…**) to jump to template sources, assign custom display names and `/abbreviations` (such as `/standup`), or filter them with `is:template`.
+- **Internal links (`[[`)**: Type `[[` to link to another bullet or page. Linked pages display wrapped **Backlinks** at the bottom, and clicking a link to a leaf bullet highlights it in its parent context.
 - **Mirrors (`/mirror`)**: Place the exact same bullet or subtree in both your reading notes and your active project page — editing one updates both instantaneously.
-- **Templates**: Right-click any structured subtree and choose **Save as Template**, then insert fresh copies via `/` with automatic `{{date}}`, `{{time}}`, `{{datetime}}`, `{{tomorrow}}`, and `{{weekday}}` expansion.
+- **Global Quick Capture**: Press <kbd>⌘⇧Space</kbd> (<kbd>Ctrl+Shift+Space</kbd> on Windows/Linux) from any app on desktop to jot a bullet, to-do, or multi-line note straight into Today's Journal, Home, or any starred page without leaving what you're doing.
 
 ## Next steps
 
