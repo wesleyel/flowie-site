@@ -1,72 +1,42 @@
 ---
-title: Performance & Benchmarks
-description: How Flowie keeps outlines with hundreds of thousands of nodes responsive on GPUI, plus interactive multi-version Rust engine, desktop UI, and 100 MiB Wikipedia benchmarks.
+title: Benchmarks
+description: Interactive multi-release benchmarks for Flowie on Apple M4 across 247,001-node GPUI desktop interactions, 100 MiB (740k-node) Wikipedia corpora, and core engine scaling.
 ---
 
 import PerformanceDashboard from '../../../components/PerformanceDashboard.astro';
 
-Flowie is engineered to stay responsive when a single outline grows to hundreds of thousands of bullets—without splitting your knowledge base into separate files or sacrificing instant zoom, collapse, and search.
-
-## Why large outlines stay fast
-
-### Viewport-only GPU rendering on GPUI
-
-Flowie renders natively on the GPU via [GPUI](https://gpui.rs) (through [gpui-kit](https://crates.io/crates/gpui-kit)). Each frame lays out and paints only the rows currently visible in the viewport—both in the main outline and across 19,000+ sidebar entries—instead of walking the entire document tree. Multi-line LaTeX equations render directly into vector glyphs through [`mathglyph`](https://crates.io/crates/mathglyph) with mid-keystroke fault tolerance, keeping steady-state viewport paints in the ~2–6 ms range whether a page holds 50 bullets or 247,000 bullets.
-
-### Exact Fenwick virtual list height map (`scrollmap`)
-
-Outline rows have variable heights—wrapped paragraphs, headings, code blocks, display LaTeX, and images. Flowie tracks every row's height in integer milli-pixels inside [`scrollmap`](https://crates.io/crates/scrollmap) (`HeightMap`), backed by a Fenwick tree (binary indexed tree):
-
-- Prefix sums and scroll-offset lookups run in `O(log N)` time with zero floating-point (`f32`) accumulation drift, even across 250k–740k rows.
-- Initial layout uses fast estimates and progressively refines actual measured row heights within a viewport-first frame budget, keeping scrollbars and multi-level zoom restoration accurate without blocking startup or expand-all transitions.
-
-### Flat arena + fractional indexing (`treeloom` + `midrank`) & background SQLite
-
-The core document model stores nodes in a flat arena managed by [`treeloom`](https://crates.io/crates/treeloom), with sibling ordering encoded by [`midrank`](https://crates.io/crates/midrank) fractional keys:
-
-- Structural edits (`create`, `move`, `indent`, `delete`) mutate the in-memory arena directly without re-indexing siblings.
-- Undo and redo apply compact single-node or structural deltas (~0.6–2.6 MB even for bulk operations across 13k–54k rows) with incremental UI topology sync rather than cloning or rebuilding the whole outline.
-- Dirty changes flush asynchronously in batches to a local SQLite database in WAL mode, keeping typing and navigation off disk I/O.
-
-### Streaming codec (`outlinemd`) & incremental search/query caches
-
-Markdown, tab-indented text, and OPML 2.0 import/export run through [`outlinemd`](https://crates.io/crates/outlinemd) in a single `O(N)` pass with container-scoped left-aligned `$$` display-math fencing. In-page filtering (<kbd>⌘F</kbd>), Quick Jump (<kbd>⌘K</kbd>), `[[` wiki-link completion, and inline `{{query}}` blocks combine non-blocking background scans with incremental token indexes so keystrokes return in `0.3–3.6 ms` across 247k bilingual CJK/English bullets.
+Measured latencies and memory footprints across Flowie releases on a single reference machine. For the data structures and frame-budget pipeline behind these numbers (`scrollmap`, `midrank`, `treeloom`, `outlinemd`, `mathglyph`, and GPUI viewport virtualization), see [Performance Architecture](/dev/architecture/).
 
 ## Hardware & methodology
 
-All snapshots below are collected under a consistent environment and harness:
+- **Reference machine**: Apple M4 (10-core CPU, 16 GB unified memory), macOS, `rustc 1.98.1 --release --locked`, `hyperfine 2.0.0`.
+- **Memory accounting**: **Live Rust heap** uses a `CountingAllocator` around `Tree` / `Workspace` allocations; **Peak RSS** (`memory_peak_resident`) measures the whole OS process including Metal/GPU buffers, font caches, and SQLite page cache.
+- **End-to-end timing**: Cold startup runs from opening the on-disk SQLite database (or raw Markdown file) through painting the first GPUI window frame. Background `hyperfine` runs spawn 20 cold processes (+ 2 warmups) per ~100 MiB corpus (context in [Discussion #34](https://github.com/wesleyel/flowie/discussions/34)).
 
-- **Machine**: Apple M4 (10-core CPU, 16 GB unified memory), macOS
-- **Toolchain & harness**: `rustc 1.98.1`, `hyperfine 2.0.0`, release builds (`--locked`)
-- **Memory accounting**: We distinguish **live Rust heap** (measured with a `CountingAllocator` wrapped around `Tree` / `Workspace` allocations) from **whole-process OS peak resident set** (`memory_peak_resident`, which also includes GPU/Metal buffers, font caches, and the SQLite page cache).
-- **Cold startup**: Measured end-to-end from opening the SQLite database (or importing Markdown) on disk through painting the first GPUI window frame.
-
-## Interactive benchmarks
-
-Select any release snapshot below or compare two versions side-by-side (including the pre-[Discussion #34](https://github.com/wesleyel/flowie/discussions/34) `v1.1.8` baseline). Toggle between **Log** and **Linear** scales or switch to **Tables** for raw numbers.
+## Measured results
 
 <PerformanceDashboard locale="en" />
 
 ## Reproducing & recording locally
 
-Set up the Rust toolchain first (see [Building from Source](/dev/building/)). For the end-to-end Wikipedia harness and release recording script, also install Python 3, [`just`](https://github.com/casey/just), and [`hyperfine`](https://github.com/sharkdp/hyperfine).
+Install the pinned Rust toolchain first (see [Building from Source](/dev/building/)), plus Python 3, [`just`](https://github.com/casey/just), and [`hyperfine`](https://github.com/sharkdp/hyperfine) for the Wikipedia and release-snapshot runners.
 
 ```bash
-# 1. Core engine & SQLite benchmarks (default scale=5: 13,505 rows)
+# 1. Headless core engine & SQLite scaling (13,505 rows vs 54,020 rows)
 just bench-core
-FLOWIE_BENCH_SCALE=20 just bench-core   # scale=20: 54,020 rows
+FLOWIE_BENCH_SCALE=20 just bench-core
 
-# 2. Interactive GPUI desktop benchmark (247,001 bilingual nodes, including Discussion #34 suite)
+# 2. 247,001-node GPUI desktop interactive suite (super_outline)
 just bench-app
 
-# 3. End-to-end ~100 MiB public Wikimedia benchmark (fetches pinned Nov 2023 corpus automatically)
+# 3. ~100 MiB public Wikimedia end-to-end benchmark (20 cold runs via hyperfine)
 just bench-wiki
 
-# 4. Run the Wikipedia harness against your own Chinese/English Markdown files
+# 4. Run the Wikipedia harness against custom Chinese / English Markdown files
 python3 scripts/bench/wikipedia.py <zh.md> <en.md>
 
-# 5. Record or refresh a versioned release snapshot in docs/dev/benchmarks.json
+# 5. Record or update a versioned release snapshot in docs/dev/benchmarks.json
 just bench-record 1.2.0
 ```
 
-Each Wikipedia benchmark run writes input SHA-256 hashes, node counts, `wall-clock.json`, and per-phase median / P95 latencies under `target/bench-data/results/`. Release snapshots committed to `docs/dev/benchmarks.json` are automatically synced into this dashboard when `flowie.org` builds.
+Each Wikipedia run writes input SHA-256 digests, node counts, `wall-clock.json`, and per-phase median / P95 latencies under `target/bench-data/results/`. Snapshots saved to `docs/dev/benchmarks.json` sync into this page automatically when `flowie.org` builds.

@@ -26,7 +26,8 @@ Key facts:
 - [Sync & Self-Hosting](${SITE.url}/guide/sync/) · [多端同步与 Docker 自建](${SITE.url}/zh-cn/guide/sync/)
 - [AI Assistants (MCP)](${SITE.url}/guide/mcp/) · [连接 AI 助手 (MCP)](${SITE.url}/zh-cn/guide/mcp/)
 - [Building from Source](${SITE.url}/dev/building/) · [从源码编译](${SITE.url}/zh-cn/dev/building/)
-- [Performance & Benchmarks](${SITE.url}/dev/performance/) · [性能架构与基准测试](${SITE.url}/zh-cn/dev/performance/)
+- [Performance Architecture](${SITE.url}/dev/architecture/) · [性能架构](${SITE.url}/zh-cn/dev/architecture/)
+- [Benchmarks](${SITE.url}/dev/performance/) · [性能基准测试](${SITE.url}/zh-cn/dev/performance/)
 - [Translating Flowie](${SITE.url}/dev/translations/) · [界面本地化与翻译](${SITE.url}/zh-cn/dev/translations/)
 - [Contributing](${SITE.url}/dev/contributing/) · [贡献指南](${SITE.url}/zh-cn/dev/contributing/)
 

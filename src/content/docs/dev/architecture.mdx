@@ -1,0 +1,54 @@
+---
+title: Performance Architecture
+description: How Flowie keeps single-file outlines of 247k to 740k nodes inside a 16.7 ms frame budget using GPUI viewport rendering, i64 Fenwick height maps, flat arenas, and off-frame persistence.
+---
+
+import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
+
+Flowie stores an entire knowledge base as one continuous outline rather than thousands of separate Markdown files. Keeping zoom, folding, search, and live math responsive at 250,000–740,000 bullets comes down to one rule: **no work on the synchronous input-to-paint path scales with the size of the outline.**
+
+<ArchitectureDiagram locale="en" variant="pipeline" />
+
+## Five open-source building blocks
+
+The data structures that enforce that budget are published as standalone dual-licensed (`MIT OR Apache-2.0`) Rust crates on crates.io, tested independently of the desktop shell and compiled for native desktop, iOS, and `wasm32-unknown-unknown`.
+
+<ArchitectureDiagram locale="en" variant="crates" />
+
+## 1. Viewport-only GPU layout & vector math (`GPUI` + `mathglyph`)
+
+Flowie renders directly on the GPU via [GPUI](https://gpui.rs) (through [gpui-kit](https://crates.io/crates/gpui-kit)). Neither the main outline nor the Starred / Recent sidebar builds a retained widget tree for off-screen bullets:
+
+- **Constant-cost steady frames**: Each frame shapes and paints only the ~30–45 rows intersecting the viewport. Steady-state viewport draws take **2.6–5.3 ms** whether the open outline holds 50 nodes or 247,001 nodes, and expanding a 19,003-item sidebar stays at **6.0 ms** per warm frame.
+- **Native vector LaTeX without WebViews**: Inline `$…$` and multi-line `$$…$$` (`\begin{aligned}`, matrices, cases) compile directly into GPUI vector glyphs via [`mathglyph`](https://crates.io/crates/mathglyph) (powered by [RaTeX](https://github.com/erweixin/RaTeX)). While typing an incomplete expression such as an unclosed `{`, a fault-tolerant fallback keeps the live preview strip painting in **~4.2 ms** without flashing raw errors.
+
+## 2. Exact variable-height virtualization (`scrollmap`)
+
+Outlines cannot assume uniform row heights: a bullet can wrap across five lines, embed an image, or expand a seven-line equation. Standard `f32` prefix arrays either drift by dozens of pixels past row 100,000 or freeze the UI while measuring every row up front.
+
+[`scrollmap`](https://crates.io/crates/scrollmap) backs `flowie-editor`'s row height map with a Fenwick tree (binary indexed tree) over **64-bit integer milli-pixels** (`1 px = 1,000` units):
+
+- **Zero floating-point drift**: Prefix sums (`row → y`) and binary-lifted scroll lookups (`y → row`) run in `O(log N)` integer arithmetic. Scrolling ±180 px at row ~246,990 returns to the exact starting bullet with zero pixel drift.
+- **Viewport-first height budget**: Opening or expanding 247,001 rows seeds unmeasured rows with fast structural height estimates so the first frame paints in **42.0 ms**, then refines exact shaped heights incrementally across idle frames.
+- **Anchor-preserving zoom stack**: Each zoom transition records a `ZoomOrigin` row + pixel offset anchor, restoring multi-level zoom chains (`Article → Wikipedia → Home`) in **2.8 ms**.
+
+## 3. Flat arena, fractional order & incremental undo (`flowie-core` + `midrank`)
+
+Inside `flowie-core`, the outline lives in a contiguous `Tree` arena rather than heap-allocated node pointers, paired with [`midrank`](https://crates.io/crates/midrank) base-62 fractional sibling keys (see the deep dive in [Movable-Tree CRDTs and Fractional Indexing](/blog/movable-tree-crdt-and-fractional-indexing/)):
+
+- **`O(1)` sibling edits**: Inserting, indenting, or reordering a bullet generates a lexicographic key between its neighbors without re-numbering surrounding siblings.
+- **Compact undo deltas & incremental UI reconciliation**: `Workspace` records structural and content undo steps as compact deltas (`+0.6 MB` for 13.5k rows; `+2.6 MB` for 54k rows) instead of cloning the tree. Undoing a text edit (`⌘Z`) takes a single-node fast path (**5.3 ms** on 247k nodes), and structural undo reconciles only affected subtrees (**20.6 ms**).
+- **Coalesced SQLite WAL persistence**: Edits mutate memory immediately and queue dirty node IDs for batched background transactions in SQLite WAL mode, keeping disk flushes and incremental page reclamation off the UI thread.
+
+## 4. Off-frame search, link scans & live queries
+
+Interactive queries across hundreds of thousands of bilingual CJK/English bullets split instant keystroke feedback from background scanning:
+
+- **Non-blocking `⌘F`, `⌘K`, and `[[` completion**: Keystrokes return synchronously in **0.3–2.8 ms** while background workers scan 247k nodes in batches and stream top matches into the viewport or completion popover (**85–107 ms** full settle). Editing or pressing `Enter` directly inside active search results updates the filtered projection incrementally (**6.6–13.1 ms**) without re-running the full query.
+- **Incremental `{{query}}` live blocks**: Embedded `{{query …}}` nodes maintain an inverted token index updated only for touched nodes, keeping typing on neighboring rows at **3.6 ms**.
+- **Single-pass streaming codec (`outlinemd`)**: Importing and exporting Markdown, indented plain text, and OPML 2.0 runs in a single `O(N)` pass via [`outlinemd`](https://crates.io/crates/outlinemd). Container-scoped left-aligned `$$` display-math fencing prevents mid-line currency or code tokens (`Arli$$`, `$$var`) from triggering quadratic lookahead across 100 MiB corpora.
+- **Field-level CRDT sync (`treeloom`)**: Multi-device sync merges concurrent moves and property edits off-thread via [`treeloom`](https://crates.io/crates/treeloom)'s Hybrid Logical Clocks and cycle-safe movable-tree topology.
+
+## Measured numbers
+
+See [Benchmarks](/dev/performance/) for interactive multi-release charts comparing Apple M4 measurements across core engine scale (`13.5k` / `54k` rows), `247,001`-node GPUI desktop interactions, and `100 MiB` (`740k`-node) Wikipedia corpora.

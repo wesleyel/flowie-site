@@ -74,9 +74,9 @@ scripts/release/build-web.sh      # 编译 WASM 并输出静态站点至 web/dis
 
 将 `web/dist` 部署在任意 HTTPS 站点或 `localhost`（或运行 `flowie-server serve --web web/dist`）。前端联调可运行 `cd web && npm run dev`（自动将 `/v1/` 代理至本地 `flowie-server`）。
 
-## 性能基准测试
+## 性能架构与基准测试
 
-关于超大规模大纲的性能架构、核心引擎 / 桌面交互 / 百兆维基百科实测数据及本地复现命令（`just bench-core`、`just bench-app`、`just bench-wiki`），请查看[性能架构与基准测试](/zh-cn/dev/performance/)。
+关于 16.7 ms GPUI 帧预算管线与独立底层库设计，请查看[性能架构](/zh-cn/dev/architecture/)；关于多版本交互式实测数据与本地复现命令（`just bench-core`、`just bench-app`、`just bench-wiki`、`just bench-record`），请查看[性能基准测试](/zh-cn/dev/performance/)。
 
 ## 本地 CI 检查清单
 
@@ -89,10 +89,10 @@ RUSTFLAGS="-D warnings" cargo test --workspace --locked
 scripts/ci/check-formats.sh
 scripts/ci/check-crates.sh
 scripts/release/release-notes.sh --check
-cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
+cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p outlinemd -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
 scripts/ci/wasm-check.sh
 ```
 
-其中 `scripts/ci/check-crates.sh` 用于校验工作区内的 4 个独立发布库（`midrank`、`mathglyph`、`scrollmap`、`treeloom`）：清单元数据、双许可证文件、`--no-default-features` 与 `--all-features` 下的 clippy / 单元测试 / 文档测试、`wasm32-unknown-unknown`、docs.rs 文档构建及 `cargo package`（传入 `--quick` 仅做快速元数据与打包列表检查）。
+其中 `scripts/ci/check-crates.sh` 用于校验工作区内的 5 个独立发布库（`midrank`、`mathglyph`、`outlinemd`、`scrollmap`、`treeloom`）：清单元数据、双许可证文件、`--no-default-features` 与 `--all-features` 下的 clippy / 单元测试 / 文档测试、`wasm32-unknown-unknown`、docs.rs 文档构建及 `cargo package`（传入 `--quick` 仅做快速元数据与打包列表检查）。
 
 升级 `gpui-kit` 后可运行 `scripts/ci/check-gpui-patches.sh --check` 核对 `third_party/gpui-pre-*` 本地补丁；此外还可使用 `cargo run -p mathglyph --features gpui --example math_demo` 打开公式排版演示窗，或用 `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` 检查翻译覆盖率。

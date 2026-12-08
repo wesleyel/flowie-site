@@ -20,7 +20,8 @@ description: Flowie 完整中文使用手册、快捷键与搜索语法速查表
 | 指南 | 内容概览 |
 |---|---|
 | [从源码编译](/zh-cn/dev/building/) | macOS、Windows、Linux、iOS 与 WebAssembly 编译环境、打包脚本及本地 CI 检查 |
-| [性能架构与基准测试](/zh-cn/dev/performance/) | GPUI 虚拟列表与 Arena 架构解析、核心引擎 / 桌面交互 / 百兆维基百科实测数据及本地复现命令 |
+| [性能架构](/zh-cn/dev/architecture/) | 16.7 ms GPUI 帧预算管线、64 位整数毫像素 Fenwick 高度树（`scrollmap`）、扁平 Arena 与 `midrank`、`outlinemd`、`mathglyph` 及帧外异步管线 |
+| [性能基准测试](/zh-cn/dev/performance/) | Apple M4 多版本交互式实测图表（24.7 万节点桌面交互、100 MiB / 74 万节点维基语料与核心引擎扩展性）及本地复现命令 |
 | [界面本地化与翻译](/zh-cn/dev/translations/) | 桌面端 JSON 语言包与 iOS 字符串目录的维护与校验方法 |
 | [贡献指南与许可协议](/zh-cn/dev/contributing/) | Pull Request 检查清单、提交流程及 GPL-3.0 与 App Store 贡献者授权说明 |
 

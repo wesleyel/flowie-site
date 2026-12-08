@@ -210,8 +210,13 @@ export default defineConfig({
               slug: 'dev/building',
             },
             {
-              label: 'Performance & Benchmarks',
-              translations: { 'zh-CN': '性能架构与基准测试' },
+              label: 'Performance Architecture',
+              translations: { 'zh-CN': '性能架构' },
+              slug: 'dev/architecture',
+            },
+            {
+              label: 'Benchmarks',
+              translations: { 'zh-CN': '性能基准测试' },
               slug: 'dev/performance',
             },
             {

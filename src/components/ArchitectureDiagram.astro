@@ -1,0 +1,400 @@
+---
+interface Props {
+  locale: 'en' | 'zh-cn';
+  variant: 'pipeline' | 'crates';
+}
+
+const { locale, variant } = Astro.props;
+const isZh = locale === 'zh-cn';
+
+const pipeline = isZh
+  ? {
+      aria: 'Flowie 16.7 ms 帧预算同步渲染管线与后台异步旁路示意图',
+      syncTag: '主线程关键路径 · 预算 < 16.7 ms (60 FPS)',
+      asyncTag: '帧外异步旁路 · 零阻塞输入与滚动',
+      s1Title: '按键 / 动作',
+      s1Meta: '0.3 – 2.8 ms 响应',
+      s2Title: '扁平 Tree Arena',
+      s2Meta: 'O(1) 原地变更 · midrank',
+      s3Title: 'scrollmap 高度树',
+      s3Meta: 'O(log N) i64 毫像素',
+      s4Title: 'GPUI 视口绘制',
+      s4Meta: '仅 ~35 可见行 · 2.6–5.3 ms',
+      a1Title: 'SQLite WAL 批量落盘',
+      a1Meta: '脏节点合并事务写入',
+      a2Title: '分批检索与 [[ 补全扫描',
+      a2Meta: '24.7 万行后台渐进收敛',
+      a3Title: 'treeloom CRDT 同步',
+      a3Meta: 'HLC 字段级无锁合并',
+    }
+  : {
+      aria: 'Flowie 16.7 ms synchronous frame pipeline and non-blocking async lane diagram',
+      syncTag: 'Synchronous Frame Path · < 16.7 ms (60 FPS) budget',
+      asyncTag: 'Off-Frame Async Lanes · never blocks typing or scroll',
+      s1Title: 'Input / Action',
+      s1Meta: '0.3 – 2.8 ms return',
+      s2Title: 'Flat Tree Arena',
+      s2Meta: 'O(1) mutation · midrank',
+      s3Title: 'scrollmap Fenwick',
+      s3Meta: 'O(log N) i64 milli-px',
+      s4Title: 'GPUI Viewport Draw',
+      s4Meta: '~35 rows · 2.6–5.3 ms',
+      a1Title: 'SQLite WAL Batch Flush',
+      a1Meta: 'Coalesced background disk writes',
+      a2Title: 'Chunked Search & [[ Scan',
+      a2Meta: '247k rows settled off-thread',
+      a3Title: 'treeloom CRDT Sync',
+      a3Meta: 'HLC field-level merge',
+    };
+
+const crates = [
+  {
+    name: 'scrollmap',
+    metric: 'O(log N) · i64 milli-px',
+    span: 'span-6',
+    en: 'Fenwick virtual-list height map with zero f32 accumulation drift across 740k variable-height rows and viewport-first height refinement.',
+    zh: '基于树状数组（Fenwick Tree）的整数毫像素虚拟列表高度映射，74 万变高行零浮点漂移，支持首屏优先渐进行高收敛。',
+  },
+  {
+    name: 'midrank',
+    metric: 'O(1) · Base-62 ASCII',
+    span: 'span-6',
+    en: 'Concurrent-safe fractional indexing keys sorted in raw byte order, inserting or reordering siblings on 247k outlines without re-numbering.',
+    zh: '并发安全的 Base-62 字节序分数索引，在 24.7 万节点大纲中插入或调序兄弟节点无需重排邻居序号。',
+  },
+  {
+    name: 'treeloom',
+    metric: 'HLC · Movable-Tree CRDT',
+    span: 'span-4',
+    en: 'IO-free hybrid logical clocks, cycle-safe tree moves, and field-level LWW merge engine powering offline multi-device sync.',
+    zh: '无 I/O 混合逻辑时钟、防环可移动树拓扑与字段级 LWW 合并引擎，支撑离线多端无冲突同步。',
+  },
+  {
+    name: 'outlinemd',
+    metric: 'O(N) · Single-pass codec',
+    span: 'span-4',
+    en: 'Lossless streaming Markdown, indented text, and OPML 2.0 codec with container-scoped left-aligned $$ math fencing (~1 GB/s class).',
+    zh: '单遍线性流式 Markdown、缩进文本与 OPML 2.0 无损编解码器，支持容器作用域左对齐 $$ 公式围栏。',
+  },
+  {
+    name: 'mathglyph',
+    metric: 'RaTeX · Native GPUI',
+    span: 'span-4',
+    en: 'Compiles inline and multi-line aligned LaTeX directly into vector glyphs on GPUI with mid-keystroke fault tolerance.',
+    zh: '基于 RaTeX 将行内与多行 aligned 复杂公式直接排版为 GPUI 原生矢量字形，支持输入未闭合括号容错预览。',
+  },
+];
+---
+
+{
+  variant === 'pipeline' ? (
+    <div class="arch-stage not-content" data-visual>
+      <svg
+        viewBox="0 0 904 268"
+        class="arch-pipeline-svg"
+        role="img"
+        aria-label={pipeline.aria}
+      >
+        <defs>
+          <linearGradient id={`archPulse-${locale}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="var(--sl-color-accent)" stop-opacity="0" />
+            <stop offset="70%" stop-color="var(--sl-color-accent)" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="var(--sl-color-accent)" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+
+        <!-- Lane Labels -->
+        <text x="24" y="26" class="arch-lane-label is-sync">{pipeline.syncTag}</text>
+        <text x="24" y="172" class="arch-lane-label">{pipeline.asyncTag}</text>
+
+        <!-- Sync Spine Connectors -->
+        <line x1="196" y1="78" x2="238" y2="78" class="arch-edge-solid" />
+        <line x1="422" y1="78" x2="464" y2="78" class="arch-edge-solid" />
+        <line x1="648" y1="78" x2="690" y2="78" class="arch-edge-solid" />
+
+        <!-- Animated Quiet Comet along Sync Path (paused under reduced-motion / <640px) -->
+        <line x1="40" y1="78" x2="840" y2="78" class="arch-pulse-track" stroke={`url(#archPulse-${locale})`} />
+
+        <!-- Branch Elbows from Arena / Input to Async Off-Frame Lanes -->
+        <path d="M 330 112 L 330 144 L 146 144 L 146 186" fill="none" class="arch-edge-dashed" />
+        <path d="M 330 112 L 330 186" fill="none" class="arch-edge-dashed" />
+        <path d="M 330 112 L 330 144 L 726 144 L 726 186" fill="none" class="arch-edge-dashed" />
+
+        <!-- Sync Stage 1 -->
+        <g class="arch-node">
+          <rect x="24" y="44" width="172" height="68" rx="10" class="arch-box" />
+          <text x="40" y="73" class="arch-node-title">{pipeline.s1Title}</text>
+          <text x="40" y="95" class="arch-node-meta">{pipeline.s1Meta}</text>
+        </g>
+
+        <!-- Sync Stage 2 (Core Hub) -->
+        <g class="arch-node">
+          <rect x="238" y="44" width="184" height="68" rx="10" class="arch-box is-core" />
+          <text x="254" y="73" class="arch-node-title">{pipeline.s2Title}</text>
+          <text x="254" y="95" class="arch-node-meta">{pipeline.s2Meta}</text>
+        </g>
+
+        <!-- Sync Stage 3 -->
+        <g class="arch-node">
+          <rect x="464" y="44" width="184" height="68" rx="10" class="arch-box" />
+          <text x="480" y="73" class="arch-node-title">{pipeline.s3Title}</text>
+          <text x="480" y="95" class="arch-node-meta">{pipeline.s3Meta}</text>
+        </g>
+
+        <!-- Sync Stage 4 (Accent Output) -->
+        <g class="arch-node">
+          <rect x="690" y="44" width="190" height="68" rx="10" class="arch-box is-accent" />
+          <text x="706" y="73" class="arch-node-title is-accent">{pipeline.s4Title}</text>
+          <text x="706" y="95" class="arch-node-meta">{pipeline.s4Meta}</text>
+        </g>
+
+        <!-- Async Workers Row -->
+        <g class="arch-node">
+          <rect x="24" y="186" width="248" height="60" rx="9" class="arch-box is-muted" />
+          <text x="40" y="212" class="arch-node-title is-sm">{pipeline.a1Title}</text>
+          <text x="40" y="232" class="arch-node-meta">{pipeline.a1Meta}</text>
+        </g>
+
+        <g class="arch-node">
+          <rect x="306" y="186" width="268" height="60" rx="9" class="arch-box is-muted" />
+          <text x="322" y="212" class="arch-node-title is-sm">{pipeline.a2Title}</text>
+          <text x="322" y="232" class="arch-node-meta">{pipeline.a2Meta}</text>
+        </g>
+
+        <g class="arch-node">
+          <rect x="608" y="186" width="272" height="60" rx="9" class="arch-box is-muted" />
+          <text x="624" y="212" class="arch-node-title is-sm">{pipeline.a3Title}</text>
+          <text x="624" y="232" class="arch-node-meta">{pipeline.a3Meta}</text>
+        </g>
+      </svg>
+    </div>
+  ) : (
+    <div class="arch-crates-grid not-content">
+      {crates.map((c) => (
+        <a
+          class={`arch-crate-card ${c.span}`}
+          href={`https://crates.io/crates/${c.name}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="arch-crate-head">
+            <span class="arch-crate-name">{c.name}</span>
+            <span class="arch-crate-metric">{c.metric}</span>
+          </div>
+          <p class="arch-crate-desc">{isZh ? c.zh : c.en}</p>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style is:global>
+  .arch-stage {
+    margin: 1.25rem 0 1.75rem;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--sl-color-bg-sidebar);
+    border: 1px solid var(--sl-color-hairline-shade);
+    overflow-x: auto;
+  }
+
+  .arch-pipeline-svg {
+    width: 100%;
+    min-width: 620px;
+    height: auto;
+    display: block;
+    font-family: var(--sl-font);
+  }
+
+  .arch-lane-label {
+    font: 600 11.5px/1 var(--sl-font-mono);
+    letter-spacing: 0.02em;
+    fill: var(--flowie-nav-muted);
+  }
+
+  .arch-lane-label.is-sync {
+    fill: var(--sl-color-accent);
+  }
+
+  .arch-edge-solid {
+    stroke: var(--flowie-nav-muted);
+    stroke-opacity: 0.45;
+    stroke-width: 1.5;
+  }
+
+  .arch-edge-dashed {
+    stroke: var(--flowie-nav-muted);
+    stroke-opacity: 0.35;
+    stroke-width: 1.3;
+    stroke-dasharray: 4 4;
+  }
+
+  .arch-pulse-track {
+    stroke-width: 2.2;
+    stroke-dasharray: 96 860;
+    stroke-dashoffset: 956;
+    animation: archComet 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  .arch-stage:hover .arch-pulse-track {
+    animation-name: archCometHover;
+  }
+
+  @keyframes archComet {
+    0% {
+      stroke-dashoffset: 956;
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.95;
+    }
+    72% {
+      opacity: 0.95;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes archCometHover {
+    0% {
+      stroke-dashoffset: 956;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    72% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), (max-width: 640px) {
+    .arch-pulse-track {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  .arch-box {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-hairline-shade);
+    stroke-width: 1.2;
+  }
+
+  .arch-box.is-core {
+    stroke: var(--flowie-nav-muted);
+    stroke-opacity: 0.45;
+  }
+
+  .arch-box.is-accent {
+    fill: var(--sl-color-accent-low);
+    stroke: var(--sl-color-accent);
+    stroke-width: 1.4;
+  }
+
+  .arch-box.is-muted {
+    fill: var(--sl-color-bg);
+    fill-opacity: 0.68;
+    stroke-dasharray: 3 2;
+  }
+
+  .arch-node-title {
+    font: 600 13.5px/1.2 var(--sl-font-display);
+    fill: var(--flowie-nav-text);
+  }
+
+  .arch-node-title.is-sm {
+    font-size: 12.8px;
+  }
+
+  .arch-node-title.is-accent {
+    fill: var(--sl-color-accent);
+    font-weight: 700;
+  }
+
+  .arch-node-meta {
+    font: 500 11.5px/1.2 var(--sl-font-mono);
+    fill: var(--flowie-nav-muted);
+  }
+
+  /* 5-Crate 12-Column Grid (Row 1: 6+6, Row 2: 4+4+4 — every row edge-to-edge full) */
+  .arch-crates-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+    margin: 1.25rem 0 1.75rem;
+  }
+
+  .arch-crate-card {
+    grid-column: span 12;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background: var(--sl-color-bg-sidebar);
+    border: 1px solid var(--sl-color-hairline-shade);
+    text-decoration: none;
+    color: var(--flowie-nav-text);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+
+  @media (min-width: 720px) {
+    .arch-crate-card.span-6 {
+      grid-column: span 6;
+    }
+    .arch-crate-card.span-4 {
+      grid-column: span 4;
+    }
+  }
+
+  .arch-crate-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--sl-color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arch-crate-card {
+      transition: border-color 0.16s ease;
+    }
+    .arch-crate-card:hover {
+      transform: none;
+    }
+  }
+
+  .arch-crate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+
+  .arch-crate-name {
+    font: 700 16px/1.25 var(--sl-font-mono);
+    color: var(--flowie-nav-text);
+  }
+
+  .arch-crate-card:hover .arch-crate-name {
+    color: var(--sl-color-accent);
+  }
+
+  .arch-crate-metric {
+    font: 600 11.5px/1.2 var(--sl-font-mono);
+    color: var(--flowie-nav-muted);
+  }
+
+  .arch-crate-desc {
+    margin: 0;
+    font: 400 14.5px/1.55 var(--sl-font);
+    color: var(--flowie-nav-text);
+    opacity: 0.88;
+  }
+</style>

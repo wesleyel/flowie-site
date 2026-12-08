@@ -20,7 +20,8 @@ Welcome to the Flowie documentation. Press <kbd>⌘K</kbd> (or <kbd>Ctrl+K</kbd>
 | Guide | What you'll learn |
 |---|---|
 | [Building from Source](/dev/building/) | Platform toolchains (macOS, Windows, Linux, iOS, WebAssembly), packaging scripts, and local CI checks |
-| [Performance & Benchmarks](/dev/performance/) | GPUI virtual list & arena architecture, measured core/desktop/100 MiB Wikipedia benchmarks, and local reproduction commands |
+| [Performance Architecture](/dev/architecture/) | 16.7 ms GPUI frame pipeline, `i64` Fenwick row height map (`scrollmap`), flat arena + `midrank`, `outlinemd`, `mathglyph`, and off-frame search/WAL |
+| [Benchmarks](/dev/performance/) | Interactive multi-release Apple M4 charts across 247k desktop interactions, 100 MiB (740k-node) Wikipedia corpora, and core scaling |
 | [Translating Flowie](/dev/translations/) | Adding or updating desktop JSON locales and iOS string catalogs |
 | [Contributing](/dev/contributing/) | Pull request checklist, code conventions, and GPL-3.0 + App Store contributor licensing |
 

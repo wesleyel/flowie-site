@@ -11,567 +11,181 @@ const langKey = isZh ? 'zh' : 'en';
 
 const releases = benchmarkStore.releases;
 const latest = releases[0];
-const latestAny: Record<string, any> = latest;
-const latestSummary = isZh ? latest.summary.zh : latest.summary.en;
-const defaultCompare = releases[1]?.version ?? 'none';
+// Default baseline: previous non-RC stable release so both 247k Desktop & 100 MiB Wiki show real release-over-release deltas
+const prevStable =
+  releases.slice(1).find((r) => !r.version.includes('-rc.')) ?? releases[1] ?? null;
+const defaultCompare = prevStable?.version ?? 'none';
 
 const ui = isZh
   ? {
-      versionLabel: '当前版本',
+      versionLabel: '发版快照',
       compareLabel: '对比基线',
       compareNone: '不对比',
-      latestTag: '最新',
-      scaleLabel: '坐标轴',
-      scaleLog: '对数',
-      scaleLinear: '线性',
-      viewLabel: '视图',
-      viewChart: '交互图表',
-      viewTable: '数据表格',
-      suiteAll: '全部套件',
-      suiteApp: '247k 桌面交互',
-      suiteExt: 'Discussion #34 深度场景',
-      suiteWiki: '100 MiB 维基百科',
-      suiteCore: '核心引擎与 SQLite',
-      commitPrefix: '提交',
-      kpiColdOpen: '24.7 万节点冷启动 → 首帧',
-      kpiColdOpenSub: (r: number | null) =>
-        r != null ? `首帧 GPUI 绘制仅 ${r.toFixed(1)} ms` : 'SQLite 加载至首帧绘制',
-      kpiExpandAll: '24.7 万行整页全部展开',
-      kpiExpandAllSub: '247,001 行展开至首帧上屏',
-      kpiInput: '交互按键同步响应',
-      kpiInputSub: '远低于 16.7 ms (60 FPS) 帧预算',
-      kpiWiki: '100 MiB · 74 万节点维基语料',
-      kpiWikiSub: (c: number | null) =>
-        c != null ? `全局折叠中位数 ${c.toFixed(1)} ms` : '20 次冷进程 hyperfine 中位数',
-      trendTitle: '多版本演进趋势',
-      trendHint: '点击折线节点可直接切换上方「当前版本」；虚线为 16.7 ms (60 FPS) 预算线。',
-      fpsRef: '16.7 ms · 60 FPS',
-      legendEngine: '引擎 / 查询',
-      legendRender: 'GPUI 渲染 / 异步收敛',
-      legendTotal: '单阶段总计',
-      legendCompare: '对比基线版本',
-      legendMedian: '中位数 (Median)',
-      legendP95: 'P95 尾部耗时',
-      legendS5: '13,505 行 (scale=5)',
-      legendS20: '54,020 行 (scale=20)',
-      appTitle: 'GPUI 桌面端真实交互（flowie-app · 247,001 节点）',
-      appDesc:
-        '1280×800 窗口，19,000 篇中英文混排维基词条（94.8 MB SQLite）。含引擎计算与 GPUI 渲染分项耗时。',
-      extTitle: 'Discussion #34 扩展压力场景（247,001 节点）',
-      extDesc:
-        '覆盖增量撤销拓扑、24.7 万行全选、[[ 双链异步补全、{{query}} 实时查询块、24.6 万行深层定位与跨级缩放还原、容错多行 LaTeX 公式及 1.9 万项虚拟化侧栏。',
-      extMissing:
-        '该历史版本尚未收录 Discussion #34 扩展自动化套件（v1.2.0 起固化入 super_outline，v1.2.0-rc.1 含优化前关键基线点）。',
-      wikiTitle: '端到端 ~100 MiB 维基百科大纲基准（hyperfine · 20 次冷启动）',
-      wikiDesc:
-        '每次采样均为独立冷进程（20 次正式运行 + 2 次预热），同时记录中位数、P95 尾部延迟、整进程墙钟与峰值常驻内存（Peak RSS）。',
-      wikiPubSub: '1. 固定的 2023 年 11 月 Wikimedia 公共 ~100 MiB 语料（just bench-wiki）',
-      wikiDiscSub: '2. Discussion #34 社区贡献 ~100 MiB 维基百科语料',
-      wikiMissing: '该历史版本尚未采集此维基百科语料套件。',
-      coreTitle: '核心引擎与 SQLite 扩展性（flowie-core · outlinemd / treeloom）',
-      coreDesc:
-        '无 UI 纯引擎吞吐基准：对比 13,505 行（scale=5）与 54,020 行（scale=20）两档规模下的解析、建树、增量撤销与 SQLite WAL 批量落盘。',
-      coreMissing: '该历史版本未单独归档 flowie-core 分档快照。',
-      colOperation: '测试项',
-      colEngine: '引擎 / 查询',
-      colRender: 'GPUI 渲染',
-      colTotal: '当前耗时',
-      colBaseline: '对比基线',
-      colDelta: '变化',
-      colScale5: '13,505 行 (scale=5)',
-      colScale20: '54,020 行 (scale=20)',
-      colMedian: '中位数',
-      colP95: 'P95',
-      nodesUnit: '节点',
-      rootsUnit: '根节点',
+      latestBadge: '最新',
+      preOptBadge: '优化前基线',
+      trajHeading: '跨版本延迟演进',
+      trajSub: '点击折线上的任意版本点即可切换下方全部实测图表。',
+      desktopHeading: '247,001 节点桌面端全链路交互（flowie-app · super_outline）',
+      desktopSub:
+        '1280×800 窗口 · 19,000 篇中英维基词条（94.8 MB SQLite）。实心条为当前帧同步耗时，斜纹延伸段为不阻塞输入的帧外后台扫描。',
+      legendSync: '帧内同步耗时',
+      legendAsync: '帧外后台异步扫描',
+      legendBase: '对比基线位置',
+      legendFps: '16.7 ms (60 FPS)',
+      wikiHeading: '~100 MiB 维基百科真实语料端到端基准（hyperfine · 20 次冷进程）',
+      wikiSub:
+        '每组语料独立冷启 20 次（+ 2 次预热）。实心条为中位数（Median），右侧横线端帽为 P95 尾部延迟。',
+      coreHeading: '核心引擎 4× 规模扩展性（13,505 行 → 54,020 行）',
+      coreSub:
+        '无 UI 纯引擎吞吐（flowie-core / outlinemd）：同轨对比 scale=5 与 scale=20（4 倍数据量）的线性扩展表现与活跃堆内存。',
+      legendS5: '13,505 行 (1×)',
+      legendS20: '54,020 行 (4×)',
       wallLabel: '墙钟',
       rssLabel: '峰值 RSS',
-      fasterFmt: (x: string) => `快 ${x}×`,
-      slowerFmt: (x: string) => `慢 ${x}×`,
-      sameLabel: '持平',
-      naLabel: '—',
+      nodesLabel: '节点',
+      rootsLabel: '根',
     }
   : {
-      versionLabel: 'Version',
-      compareLabel: 'Compare against',
-      compareNone: 'None',
-      latestTag: 'Latest',
-      scaleLabel: 'Scale',
-      scaleLog: 'Log',
-      scaleLinear: 'Linear',
-      viewLabel: 'View',
-      viewChart: 'Charts',
-      viewTable: 'Tables',
-      suiteAll: 'All Suites',
-      suiteApp: '247k Desktop UI',
-      suiteExt: 'Discussion #34 Deep',
-      suiteWiki: '100 MiB Wikipedia',
-      suiteCore: 'Core & SQLite',
-      commitPrefix: 'commit',
-      kpiColdOpen: '247k Cold Open → First Frame',
-      kpiColdOpenSub: (r: number | null) =>
-        r != null ? `${r.toFixed(1)} ms GPUI first-frame draw` : 'SQLite open through first draw',
-      kpiExpandAll: '247k Page-wide Expand All',
-      kpiExpandAllSub: '247,001 rows expanded through first draw',
-      kpiInput: 'Sync Keystroke Latency',
-      kpiInputSub: 'Well inside the 16.7 ms (60 FPS) budget',
-      kpiWiki: '100 MiB · 740k-Node Wiki',
-      kpiWikiSub: (c: number | null) =>
-        c != null ? `${c.toFixed(1)} ms collapse-all median` : '20 cold-process hyperfine runs',
-      trendTitle: 'Multi-Release Latency Trajectory',
-      trendHint:
-        'Click any release point to inspect that snapshot; dashed line marks the 16.7 ms (60 FPS) frame budget.',
-      fpsRef: '16.7 ms · 60 FPS',
-      legendEngine: 'Engine / Query',
-      legendRender: 'GPUI Render / Async Settle',
-      legendTotal: 'Single-phase Total',
-      legendCompare: 'Comparison Baseline',
-      legendMedian: 'Median',
-      legendP95: 'P95 Tail',
-      legendS5: '13,505 rows (scale=5)',
-      legendS20: '54,020 rows (scale=20)',
-      appTitle: 'Interactive GPUI Desktop Operations (flowie-app · 247,001 nodes)',
-      appDesc:
-        '1280×800 desktop window on 19,000 bilingual Wikipedia articles (94.8 MB SQLite), split into engine work and GPUI rendering.',
-      extTitle: 'Discussion #34 Extended Stress Scenarios (247,001 nodes)',
-      extDesc:
-        'Covers incremental undo topology, 247k select-all, async [[ link completion, live {{query}} blocks, row ~246k locate & multi-level zoom restore, fault-tolerant aligned LaTeX, and 19k virtualized sidebar.',
-      extMissing:
-        'This historical snapshot predates the automated Discussion #34 extended suite (solidified in v1.2.0, with pre-fix baselines captured on v1.2.0-rc.1).',
-      wikiTitle: 'End-to-End ~100 MiB Wikipedia Benchmarks (hyperfine · 20 cold runs)',
-      wikiDesc:
-        'Timed across 20 cold-process runs + 2 warmups per corpus, reporting Median, P95 tail latency, whole-process wall-clock, and OS Peak RSS.',
-      wikiPubSub: '1. Pinned Nov 2023 Public Wikimedia ~100 MiB Corpus (just bench-wiki)',
-      wikiDiscSub: '2. Discussion #34 User-Contributed ~100 MiB Wikipedia Corpus',
-      wikiMissing: 'This Wikipedia corpus suite was not recorded for the selected historical snapshot.',
-      coreTitle: 'Core Engine & SQLite Scale (flowie-core · outlinemd / treeloom)',
-      coreDesc:
-        'Headless engine throughput comparing 13,505 rows (scale=5) against 54,020 rows (scale=20) across parsing, arena import, undo deltas, and SQLite WAL persistence.',
-      coreMissing: 'Standalone flowie-core scale snapshots were not archived for this historical version.',
-      colOperation: 'Operation',
-      colEngine: 'Engine / Query',
-      colRender: 'GPUI Render',
-      colTotal: 'Active Total',
-      colBaseline: 'Baseline',
-      colDelta: 'Delta',
-      colScale5: '13,505 rows (scale=5)',
-      colScale20: '54,020 rows (scale=20)',
-      colMedian: 'Median',
-      colP95: 'P95',
-      nodesUnit: 'nodes',
-      rootsUnit: 'roots',
+      versionLabel: 'Snapshot',
+      compareLabel: 'Compare with',
+      compareNone: 'Off',
+      latestBadge: 'Latest',
+      preOptBadge: 'Pre-opt',
+      trajHeading: 'Release-over-Release Trajectory',
+      trajSub: 'Click any release node on the curves to inspect that snapshot across all charts below.',
+      desktopHeading: '247,001-Node Desktop Interactive Latency (flowie-app · super_outline)',
+      desktopSub:
+        '1280×800 window on 19,000 bilingual Wikipedia articles (94.8 MB SQLite). Solid bars show synchronous on-frame latency; hatched tails show non-blocking background scans.',
+      legendSync: 'Synchronous Frame Time',
+      legendAsync: 'Off-Frame Async Scan',
+      legendBase: 'Baseline Marker',
+      legendFps: '16.7 ms (60 FPS)',
+      wikiHeading: 'End-to-End ~100 MiB Wikipedia Corpora (hyperfine · 20 Cold Runs)',
+      wikiSub:
+        '20 cold-process runs (+ 2 warmups) per corpus. Solid bar marks the Median; whisker cap marks P95 tail latency.',
+      coreHeading: 'Core Engine 4× Data Scaling (13,505 → 54,020 rows)',
+      coreSub:
+        'Headless throughput (flowie-core / outlinemd) comparing scale=5 against scale=20 (4× input size) alongside live Rust heap allocations.',
+      legendS5: '13,505 rows (1×)',
+      legendS20: '54,020 rows (4×)',
       wallLabel: 'Wall',
       rssLabel: 'Peak RSS',
-      fasterFmt: (x: string) => `${x}× faster`,
-      slowerFmt: (x: string) => `${x}× slower`,
-      sameLabel: '≈ same',
-      naLabel: '—',
+      nodesLabel: 'nodes',
+      rootsLabel: 'roots',
     };
 
-const trendMetrics = [
+const trajectoryCards = [
   {
     id: 'expand_all',
-    en: 'Expand All (247k)',
-    zh: '整页全部展开 (247k)',
-    section: 'app',
+    en: 'Page-wide Expand All (247k rows)',
+    zh: '24.7 万行整页全部展开',
+    fpsLine: true,
+    kind: 'app_total',
     key: 'expand_all',
-    field: 'total',
-  },
-  {
-    id: 'collapse_all',
-    en: 'Collapse All (247k)',
-    zh: '整页全部折叠 (247k)',
-    section: 'app',
-    key: 'collapse_all',
-    field: 'total',
   },
   {
     id: 'cold_open',
-    en: 'Cold Open → 1st Frame',
-    zh: '冷启动 → 首帧',
-    section: 'app',
+    en: 'Cold Open 94.8 MB SQLite → 1st Frame',
+    zh: '94.8 MB SQLite 冷启动 → 首帧',
+    fpsLine: false,
+    kind: 'app_total',
     key: 'cold_open',
-    field: 'total',
   },
   {
-    id: 'zoom_in_wiki',
-    en: 'Zoom In (247k)',
-    zh: '缩放进入子树 (247k)',
-    section: 'app',
-    key: 'zoom_in_wiki',
-    field: 'total',
-  },
-  {
-    id: 'cmd_f_input',
-    en: '⌘F Filter Input',
-    zh: '⌘F 过滤按键输入',
-    section: 'app',
+    id: 'keystroke',
+    en: '⌘F Sync Keystroke Latency (247k)',
+    zh: '⌘F 实时过滤按键同步响应 (247k)',
+    fpsLine: true,
+    kind: 'app_engine',
     key: 'cmd_f_zh',
-    field: 'engine',
   },
   {
-    id: 'create_node',
-    en: 'Create Node (247k)',
-    zh: '新建节点 (247k)',
-    section: 'app',
-    key: 'create_node',
-    field: 'total',
-  },
-  {
-    id: 'wiki_expand',
-    en: '100 MiB Wiki Expand',
-    zh: '100 MiB 维基全局展开',
-    section: 'wikiPublic',
-    key: 'zh',
-    field: 'expandMedian',
-  },
-  {
-    id: 'link_keystroke',
-    en: '[[ Link Keystroke',
-    zh: '[[ 双链触发按键',
-    section: 'appExtended',
-    key: 'link_keystroke',
-    field: null,
+    id: 'wiki_open',
+    en: '100 MiB · 740k-Node Wiki Open (Median + P95)',
+    zh: '100 MiB · 74 万节点维基冷开（中位数 + P95）',
+    fpsLine: false,
+    kind: 'wiki_zh_open',
+    key: 'openMedian',
   },
 ];
 
-const appRows = [
+const desktopGroups = [
   {
-    key: 'cold_open',
-    en: 'Cold open SQLite → NodePage → first frame',
-    zh: '从 SQLite 冷启动 → NodePage → 首帧绘制',
-    subEn: '94.8 MB SQLite · 247,001 nodes',
-    subZh: '94.8 MB SQLite · 247,001 节点',
+    id: 'render',
+    en: 'Startup, Viewport, Vector Math & 19k Sidebar',
+    zh: '冷启动、视口绘制、多行矢量公式与 1.9 万项侧栏',
+    items: [
+      { src: 'app', key: 'cold_open', en: 'Cold open SQLite → first GPUI frame', zh: '从 SQLite 冷启动至首帧绘制', noteEn: '94.8 MB DB · 4.4 ms GPUI paint', noteZh: '94.8 MB 库 · 首帧绘制 4.4 ms' },
+      { src: 'app', key: 'warm_render', en: 'Steady-state viewport frame', zh: '稳态视口单帧重绘', noteEn: '1280×800 visible rows only', noteZh: '1280×800 仅排版可见行' },
+      { src: 'ext', key: 'math_aligned_display', en: '7-line \\begin{aligned} vector math frame', zh: '7 行 \\begin{aligned} 矢量公式展示帧', noteEn: 'Native RaTeX / mathglyph', noteZh: 'RaTeX / mathglyph 原生字形' },
+      { src: 'ext', key: 'math_aligned_live', en: '7-line \\begin{aligned} live edit + preview', zh: '7 行公式源码编辑 + 实时预览同屏', noteEn: 'Source + live preview strip', noteZh: '源码与预览条同帧排版' },
+      { src: 'ext', key: 'math_aligned_tolerant', en: 'Unclosed brace mid-keystroke math preview', zh: '未闭合括号 { 输入期容错公式预览', noteEn: 'Fault-tolerant recovery', noteZh: '语法中间态零闪烁容错' },
+      { src: 'ext', key: 'sidebar_19k_open', en: 'Expand 19,003-item virtualized sidebar', zh: '展开 19,003 项虚拟化收藏/最近侧栏', noteEn: 'First frame on open', noteZh: '万级侧边栏展开首帧' },
+      { src: 'ext', key: 'sidebar_19k_warm', en: 'Warm frame with 19k sidebar open', zh: '1.9 万项侧栏展开态暖帧渲染', noteEn: 'Viewport-sliced sidebar', noteZh: '侧栏仅绘制视口可见项' },
+      { src: 'ext', key: 'sidebar_19k_typing', en: 'Outline typing with 19k sidebar open', zh: '1.9 万项侧栏常驻时正文打字', noteEn: 'End-to-end keystroke + draw', noteZh: '含侧栏同屏重绘总耗时' },
+    ],
   },
   {
-    key: 'warm_render',
-    en: 'Warm viewport render',
-    zh: '暖态视口帧渲染',
-    subEn: '1280×800 steady-state viewport',
-    subZh: '1280×800 稳态视口重绘',
+    id: 'nav',
+    en: 'Zoom, Bulk Fold & Deep Row ~246k Scroll',
+    zh: '子树缩放、24.7 万行批量折叠与 ~24.6 万行深层滚动',
+    items: [
+      { src: 'app', key: 'collapse_wiki', en: 'Collapse 247k root → 1 row', zh: '折叠 24.7 万行根节点 → 1 行', noteEn: 'Preserves sibling index', noteZh: '保留兄弟索引不重建' },
+      { src: 'app', key: 'expand_wiki', en: 'Expand root 1 → 247,001 rows', zh: '展开根节点 1 → 247,001 行', noteEn: 'Lazy DisplayPos projection', noteZh: '惰性可见行投影' },
+      { src: 'app', key: 'collapse_all', en: 'Page-wide Collapse All → first draw', zh: '整页「全部折叠」至首帧上屏', noteEn: 'Zero-clone bulk fold', noteZh: '零克隆批量折叠' },
+      { src: 'app', key: 'expand_all', en: 'Page-wide Expand All (247k) → first draw', zh: '整页「全部展开」(24.7 万行) 至首帧', noteEn: 'Viewport-first height budget', noteZh: '首屏优先分帧行高估算' },
+      { src: 'app', key: 'zoom_in_wiki', en: 'Zoom into Wikipedia (19k children)', zh: '缩放进入 Wikipedia 子树 (1.9 万子项)', noteEn: '247k subtree scope', noteZh: '24.7 万节点子树作用域' },
+      { src: 'app', key: 'zoom_out_home', en: 'Zoom out to Home (247k rows)', zh: '缩放出回主页 (恢复 24.7 万行)', noteEn: 'Restores scroll anchor', noteZh: '还原主页滚动锚点' },
+      { src: 'app', key: 'zoom_in_article', en: 'Zoom into single article (13 rows)', zh: '缩放进入单篇词条 (13 行)', noteEn: 'Breadcrumb + subtree focus', noteZh: '面包屑与单篇聚焦' },
+      { src: 'ext', key: 'deep_locate_246k', en: 'Locate row ~246,990 + ±180 px wheel scroll', zh: '深层 ~246,990 行定位 + ±180 px 滚轮往返', noteEn: 'i64 Fenwick zero drift', noteZh: 'i64 Fenwick 零像素漂移' },
+      { src: 'ext', key: 'deep_zoom_out_chain', en: '2-level ZoomOrigin restore (Article → Home)', zh: '跨两级缩放出栈视口锚点还原', noteEn: 'Article → Wiki → Home', noteZh: '词条 → Wiki → 主页连续还原' },
+    ],
   },
   {
-    key: 'zoom_in_wiki',
-    en: 'Zoom in to Wikipedia subtree',
-    zh: '缩放进入 Wikipedia 子树',
-    subEn: '19,000 direct children · 247k subtree',
-    subZh: '19,000 直接子项 · 24.7 万子树',
+    id: 'edit',
+    en: 'Editing, Incremental Undo & 247k Selection',
+    zh: '结构编辑、增量撤销拓扑与 24.7 万行全选',
+    items: [
+      { src: 'ext', key: 'select_all_247k', en: '⌘A block select across 247,001 rows', zh: '⌘A 跨全页 247,001 行块级全选', noteEn: 'Range representation', noteZh: '紧凑区间表示' },
+      { src: 'ext', key: 'undo_content', en: '⌘Z single-node text edit undo', zh: '⌘Z 单节点文本编辑撤销', noteEn: 'Fast-path single-node delta', noteZh: '单节点快速增量路径' },
+      { src: 'ext', key: 'redo_content', en: '⇧⌘Z single-node text edit redo', zh: '⇧⌘Z 单节点文本编辑重做', noteEn: 'Fast-path single-node delta', noteZh: '单节点快速增量路径' },
+      { src: 'ext', key: 'undo_structural', en: '⌘Z structural create undo on 247k', zh: '⌘Z 结构性新建撤销 (24.7 万行)', noteEn: 'Incremental UI topology sync', noteZh: '增量 UI 拓扑对齐' },
+      { src: 'app', key: 'create_node', en: 'Create sibling bullet on 247k outline', zh: '在 24.7 万行大纲中新建兄弟节点', noteEn: 'Arena insert + midrank key', noteZh: 'Arena 原地插入 + midrank' },
+      { src: 'app', key: 'move_down_node', en: 'Move bullet down on 247k outline', zh: '在 24.7 万行大纲中下移节点', noteEn: 'O(1) fractional re-key', noteZh: 'O(1) 分数索引换位' },
+      { src: 'app', key: 'delete_node', en: 'Delete bullet to Trash on 247k outline', zh: '在 24.7 万行大纲中删除节点至废纸篓', noteEn: 'Soft-delete + Fenwick update', noteZh: '软删除 + 高度树局部更新' },
+    ],
   },
   {
-    key: 'zoom_out_home',
-    en: 'Zoom out to Home',
-    zh: '缩放出回主页（Home）',
-    subEn: 'Restores 247,001 visible rows',
-    subZh: '恢复 247,001 可见行',
-  },
-  {
-    key: 'zoom_in_article',
-    en: 'Zoom in to single article',
-    zh: '缩放进入单篇维基词条',
-    subEn: '13 rows + ancestor trail',
-    subZh: '13 行正文 + 面包屑祖先链',
-  },
-  {
-    key: 'collapse_wiki',
-    en: 'Collapse Wikipedia root',
-    zh: '折叠 Wikipedia 根节点',
-    subEn: '247,001 → 1 visible row',
-    subZh: '247,001 → 1 可见行',
-  },
-  {
-    key: 'expand_wiki',
-    en: 'Expand Wikipedia root',
-    zh: '展开 Wikipedia 根节点',
-    subEn: '1 → 247,001 visible rows',
-    subZh: '1 → 247,001 可见行',
-  },
-  {
-    key: 'collapse_all',
-    en: 'Page-wide Collapse All → first draw',
-    zh: '整页「全部折叠」至首帧绘制',
-    subEn: 'Bulk fold projection',
-    subZh: '零克隆批量折叠投影',
-  },
-  {
-    key: 'expand_all',
-    en: 'Page-wide Expand All → first draw',
-    zh: '整页「全部展开」至首帧绘制',
-    subEn: '247,001 rows · viewport-first height budget',
-    subZh: '247,001 行 · 首屏优先分帧行高',
-  },
-  {
-    key: 'cmd_f_zh',
-    en: '⌘F in-page filter ("另外", CJK)',
-    zh: '⌘F 页内增量过滤（"另外"，中文）',
-    subEn: 'Engine = sync keystroke · Render = async 142k-hit scan',
-    subZh: '引擎 = 按键同步返回 · 渲染 = 14.2 万命中后台异步收敛',
-  },
-  {
-    key: 'cmd_f_en',
-    en: '⌘F in-page filter ("whale", English)',
-    zh: '⌘F 页内增量过滤（"whale"，英文）',
-    subEn: 'Engine = sync keystroke · Render = async full scan',
-    subZh: '引擎 = 按键同步返回 · 渲染 = 全库后台异步收敛',
-  },
-  {
-    key: 'cmd_k_zh',
-    en: '⌘K Quick Jump ("另外", top 40 modal hits)',
-    zh: '⌘K 快速跳转（"另外"，前 40 条命中）',
-    subEn: 'Modal input vs background completion',
-    subZh: '弹窗按键响应 vs 后台检索完成',
-  },
-  {
-    key: 'cmd_k_en',
-    en: '⌘K Quick Jump ("whale", top 40 modal hits)',
-    zh: '⌘K 快速跳转（"whale"，前 40 条命中)',
-    subEn: 'Modal input vs background completion',
-    subZh: '弹窗按键响应 vs 后台检索完成',
-  },
-  {
-    key: 'edit_in_search',
-    en: 'Type edit inside active search results',
-    zh: '在实时搜索过滤结果内直接打字编辑',
-    subEn: 'Incremental search projection update',
-    subZh: '增量更新活跃搜索投影',
-  },
-  {
-    key: 'create_in_search',
-    en: 'Create sibling inside active search results',
-    zh: '在实时搜索过滤结果内回车新建节点',
-    subEn: 'Inserts node without full re-filter',
-    subZh: '插入节点而无需全量重跑搜索',
-  },
-  {
-    key: 'clear_search',
-    en: 'Clear search → restore 247k rows',
-    zh: '清空搜索 → 恢复 24.7 万可见行',
-    subEn: 'Restores pre-search viewport & caret',
-    subZh: '还原搜索前视口与光标定位',
-  },
-  {
-    key: 'create_node',
-    en: 'Single-node create on 247k outline',
-    zh: '24.7 万行大纲单节点新建 (create)',
-    subEn: 'Arena insert + midrank key + first draw',
-    subZh: 'Arena 插入 + midrank 键生成 + 首帧重绘',
-  },
-  {
-    key: 'move_down_node',
-    en: 'Single-node move_down on 247k outline',
-    zh: '24.7 万行大纲单节点下移 (move_down)',
-    subEn: 'O(1) sibling fractional re-key',
-    subZh: 'O(1) 兄弟分数索引换位',
-  },
-  {
-    key: 'delete_node',
-    en: 'Single-node delete on 247k outline',
-    zh: '24.7 万行大纲单节点删除 (delete)',
-    subEn: 'Move to trash + incremental height map update',
-    subZh: '移入废纸篓 + Fenwick 高度树局部更新',
-  },
-];
-
-const extRows = [
-  {
-    key: 'undo_content',
-    group: 'Undo & Selection',
-    groupZh: '撤销与全选',
-    en: '⌘Z content edit undo (fast-path delta)',
-    zh: '⌘Z 文本编辑撤销（单节点快速增量路径）',
-  },
-  {
-    key: 'redo_content',
-    group: 'Undo & Selection',
-    groupZh: '撤销与全选',
-    en: '⇧⌘Z content edit redo',
-    zh: '⇧⌘Z 文本编辑重做',
-  },
-  {
-    key: 'undo_structural',
-    group: 'Undo & Selection',
-    groupZh: '撤销与全选',
-    en: '⌘Z structural create undo on 247k outline',
-    zh: '⌘Z 结构性新建撤销（24.7 万行增量拓扑同步）',
-  },
-  {
-    key: 'select_all_247k',
-    group: 'Undo & Selection',
-    groupZh: '撤销与全选',
-    en: '⌘A block select across all 247,001 rows',
-    zh: '⌘A 跨全页 247,001 行块级全选',
-  },
-  {
-    key: 'link_keystroke',
-    group: 'Wiki-Link & Live Query',
-    groupZh: '双链与实时查询块',
-    en: '[[ wiki-link trigger keystroke → popup frame',
-    zh: '[[ 双链补全触发按键 → 弹窗首帧（非阻塞）',
-  },
-  {
-    key: 'link_async_settle',
-    group: 'Wiki-Link & Live Query',
-    groupZh: '双链与实时查询块',
-    en: '[[ background candidate scan across 247k titles',
-    zh: '[[ 后台异步扫描 24.7 万节点标题收敛',
-  },
-  {
-    key: 'inline_query_warm',
-    group: 'Wiki-Link & Live Query',
-    groupZh: '双链与实时查询块',
-    en: '{{query}} live block warm viewport frame',
-    zh: '{{query}} 内联查询块同屏暖态帧渲染',
-  },
-  {
-    key: 'inline_query_typing',
-    group: 'Wiki-Link & Live Query',
-    groupZh: '双链与实时查询块',
-    en: '{{query}} typing on non-matching row',
-    zh: '{{query}} 同屏普通节点打字延迟（增量索引过滤）',
-  },
-  {
-    key: 'inline_query_create',
-    group: 'Wiki-Link & Live Query',
-    groupZh: '双链与实时查询块',
-    en: '{{query}} structural create with incremental index',
-    zh: '{{query}} 同屏新建节点并增量刷新命中',
-  },
-  {
-    key: 'deep_locate_246k',
-    group: 'Deep Scroll & Navigation',
-    groupZh: '深层滚动与导航还原',
-    en: 'Locate row ~246,990 + ±180 px smooth wheel round-trip',
-    zh: '深层 ~246,990 行精确定位 + ±180 px 滚轮往返无漂移',
-  },
-  {
-    key: 'deep_zoom_out_chain',
-    group: 'Deep Scroll & Navigation',
-    groupZh: '深层滚动与导航还原',
-    en: '2-level ZoomOrigin restore (Article → Wiki → Home)',
-    zh: '跨两级缩放出栈视口锚点还原（词条 → Wiki → 主页）',
-  },
-  {
-    key: 'math_aligned_display',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: '7-line \\begin{aligned} LaTeX vector display frame',
-    zh: '7 行 \\begin{aligned} 复杂 LaTeX 矢量公式展示帧',
-  },
-  {
-    key: 'math_aligned_live',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: '7-line \\begin{aligned} live edit + preview frame',
-    zh: '7 行 \\begin{aligned} 源码编辑 + 实时预览同屏帧',
-  },
-  {
-    key: 'math_aligned_tolerant',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: 'Unclosed brace mid-keystroke fault-tolerant preview',
-    zh: '输入未闭合括号 { 时容错实时公式预览帧',
-  },
-  {
-    key: 'sidebar_19k_open',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: 'Open 19,003-item virtualized Starred/Recent sidebar',
-    zh: '展开 19,003 项虚拟化收藏 / 最近访问侧边栏首帧',
-  },
-  {
-    key: 'sidebar_19k_warm',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: 'Warm frame with 19,003-item sidebar expanded',
-    zh: '19,003 项侧边栏展开态下暖态视口帧',
-  },
-  {
-    key: 'sidebar_19k_typing',
-    group: 'Math & Virtualized Sidebar',
-    groupZh: '多行公式与万级侧栏',
-    en: 'Typing in outline with 19,003-item sidebar open',
-    zh: '19,003 项侧边栏常驻展开时正文打字总耗时',
+    id: 'search',
+    en: 'Non-Blocking Search, [[ Links & Live {{query}}',
+    zh: '非阻塞检索、[[ 双链异步补全与 {{query}} 实时查询块',
+    items: [
+      { src: 'app_async', key: 'cmd_f_zh', en: '⌘F in-page filter ("另外", 142k CJK hits)', zh: '⌘F 页内过滤（"另外"，14.2 万中文命中）', noteEn: 'Sync keystroke + async scan', noteZh: '同步按键响应 + 后台异步收敛' },
+      { src: 'app_async', key: 'cmd_f_en', en: '⌘F in-page filter ("whale", English hits)', zh: '⌘F 页内过滤（"whale"，英文命中）', noteEn: 'Sync keystroke + async scan', noteZh: '同步按键响应 + 后台异步收敛' },
+      { src: 'app_async', key: 'cmd_k_zh', en: '⌘K Quick Jump ("另外", top 40 modal)', zh: '⌘K 快速跳转（"另外"，前 40 条命中）', noteEn: 'Sync input + background search', noteZh: '弹窗同步输入 + 后台检索' },
+      { src: 'app_async', key: 'cmd_k_en', en: '⌘K Quick Jump ("whale", top 40 modal)', zh: '⌘K 快速跳转（"whale"，前 40 条命中）', noteEn: 'Sync input + background search', noteZh: '弹窗同步输入 + 后台检索' },
+      { src: 'ext_link', key: 'link_pair', en: '[[ wiki-link trigger + 247k candidate scan', zh: '[[ 双链触发按键 + 24.7 万标题后台扫描', noteEn: 'Non-blocking popup + async settle', noteZh: '按键即开弹窗 + 后台扫描收敛' },
+      { src: 'ext', key: 'inline_query_warm', en: '{{query}} live block warm frame', zh: '{{query}} 内联查询块同屏暖帧渲染', noteEn: 'Cached query projection', noteZh: '命中缓存直接渲染' },
+      { src: 'ext', key: 'inline_query_typing', en: '{{query}} typing on neighboring row', zh: '{{query}} 同屏普通节点打字延迟', noteEn: 'Incremental token check', noteZh: '按节点增量分词过滤' },
+      { src: 'ext', key: 'inline_query_create', en: '{{query}} create node + incremental refresh', zh: '{{query}} 同屏新建节点并增量刷新结果', noteEn: 'Incremental inverted index', noteZh: '倒排分词索引局部更新' },
+      { src: 'app', key: 'edit_in_search', en: 'Type inside active search results', zh: '在实时搜索过滤结果中直接打字', noteEn: 'Updates live projection in-place', noteZh: '原地增量更新搜索投影' },
+      { src: 'app', key: 'create_in_search', en: 'Press Enter to create inside active search', zh: '在实时搜索过滤结果中回车新建', noteEn: 'No full search re-run', noteZh: '无需重跑全库搜索' },
+      { src: 'app', key: 'clear_search', en: 'Clear search → restore 247k rows', zh: '清空搜索 → 恢复 24.7 万可见行', noteEn: 'Restores pre-search caret', noteZh: '还原搜索前视口与光标' },
+    ],
   },
 ];
 
 const coreRows = [
-  {
-    key: 'parse_wiki_md',
-    en: 'Parse wiki Markdown (outlinemd)',
-    zh: '解析维基 Markdown（outlinemd）',
-    subEn: '38,000 rows (6.4 MB) / 152,000 rows (25.5 MB)',
-    subZh: '38,000 行 (6.4 MB) / 152,000 行 (25.5 MB)',
-  },
-  {
-    key: 'parse_opml',
-    en: 'Parse moby_dick.opml (outlinemd)',
-    zh: '解析 moby_dick.opml（outlinemd）',
-    subEn: '1.3 MB OPML 2.0 · 2,701 rows',
-    subZh: '1.3 MB OPML 2.0 · 2,701 行',
-  },
-  {
-    key: 'import_tree',
-    en: 'Import items into Tree arena (treeloom)',
-    zh: '导入节点至 Tree 内存 Arena（treeloom）',
-    subEn: 'Assigns NodeId + midrank fractional order',
-    subZh: '分配 NodeId 与 midrank 分数索引',
-  },
-  {
-    key: 'record_undo',
-    en: 'Record full undo delta step',
-    zh: '记录完整撤销增量步',
-    subEn: 'Compact structural delta (no full-tree clone)',
-    subZh: '紧凑结构增量（无需整树深拷贝）',
-  },
-  {
-    key: 'flatten',
-    en: 'flatten (all rows expanded)',
-    zh: 'flatten 全量展开可见行投影',
-    subEn: 'Preorder visible row projection',
-    subZh: '先序遍历生成可见行序列',
-  },
-  {
-    key: 'save_sqlite',
-    en: 'Batch save to SQLite WAL database',
-    zh: '批量持久化至 SQLite WAL 数据库',
-    subEn: '16.8 MB / 67.2 MB SQLite file',
-    subZh: '16.8 MB / 67.2 MB SQLite 文件',
-  },
-  {
-    key: 'trash_all',
-    en: 'Move all nodes to Trash',
-    zh: '全部节点移入废纸篓',
-    subEn: 'Soft-delete subtree roots',
-    subZh: '软删除子树根节点',
-  },
-  {
-    key: 'purge_all',
-    en: 'Delete forever (purge)',
-    zh: '彻底删除清空（purge）',
-    subEn: 'Arena + SQLite row cascade cleanup',
-    subZh: 'Arena 与 SQLite 记录级联清理',
-  },
-  {
-    key: 'reclaim_pages',
-    en: 'Reclaim free SQLite pages',
-    zh: '回收 SQLite 空闲磁盘页',
-    subEn: 'Incremental vacuum page reclamation',
-    subZh: '增量 Vacuum 回收空闲页',
-  },
+  { key: 'parse_wiki_md', en: 'Parse wiki Markdown (outlinemd)', zh: '解析维基 Markdown (outlinemd)', subEn: '6.4 MB → 25.5 MB input', subZh: '6.4 MB → 25.5 MB 语料' },
+  { key: 'parse_opml', en: 'Parse moby_dick.opml (outlinemd)', zh: '解析 moby_dick.opml (outlinemd)', subEn: '1.3 MB OPML 2.0 fixture', subZh: '1.3 MB OPML 2.0 固定语料' },
+  { key: 'import_tree', en: 'Build Tree arena + midrank keys', zh: '构建 Tree Arena 与 midrank 索引', subEn: 'Flat arena allocation', subZh: '连续内存 Arena 分配' },
+  { key: 'record_undo', en: 'Record compact undo delta', zh: '记录紧凑撤销增量快照', subEn: 'Delta only, zero tree clone', subZh: '仅存增量，零整树拷贝' },
+  { key: 'flatten', en: 'Flatten all expanded rows', zh: 'flatten 全量展开行投影', subEn: 'Preorder visible slice', subZh: '先序遍历生成可见序列' },
+  { key: 'save_sqlite', en: 'Batch flush to SQLite WAL', zh: 'SQLite WAL 批量事务落盘', subEn: '16.8 MB → 67.2 MB DB', subZh: '16.8 MB → 67.2 MB 数据库' },
+  { key: 'trash_all', en: 'Soft-delete all to Trash', zh: '全部移入废纸篓（软删除）', subEn: 'Subtree root mark', subZh: '子树根节点标记' },
+  { key: 'purge_all', en: 'Purge deleted rows forever', zh: '彻底清空废纸篓（级联清理）', subEn: 'Arena + SQLite delete', subZh: 'Arena 与 SQLite 级联移除' },
+  { key: 'reclaim_pages', en: 'Incremental SQLite page vacuum', zh: '增量回收 SQLite 空闲页', subEn: 'Shrinks DB file on disk', subZh: '收缩磁盘数据库体积' },
 ];
-
-function fmtMs(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return ui.naLabel;
-  if (v >= 1000) return `${(v / 1000).toFixed(2)} s (${v.toFixed(0)} ms)`;
-  if (v < 0.1 && v > 0) return '< 0.1 ms';
-  return `${v.toFixed(1)} ms`;
-}
-
-function fmtMsCompact(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return ui.naLabel;
-  if (v >= 1000) return `${(v / 1000).toFixed(2)} s`;
-  if (v < 0.1 && v > 0) return '<0.1 ms';
-  return `${v.toFixed(1)} ms`;
-}
 
 const payloadJson = JSON.stringify({
   locale,
@@ -579,458 +193,175 @@ const payloadJson = JSON.stringify({
   langKey,
   environment: benchmarkStore.environment,
   releases,
-  trendMetrics,
-  appRows,
-  extRows,
+  defaultCompare,
+  trajectoryCards,
+  desktopGroups,
   coreRows,
 }).replace(/</g, '\\u003c');
 ---
 
-<section class="perf-dashboard not-content" data-perf-dashboard>
-  <script type="application/json" data-perf-payload set:html={payloadJson} />
+<div class="bm-root not-content" data-bm-root>
+  <script type="application/json" data-bm-payload set:html={payloadJson} />
 
-  <!-- Sticky / Top Interactive Controls -->
-  <div class="perf-toolbar" role="region" aria-label={isZh ? '基准版本与视图控制' : 'Benchmark version and view controls'}>
-    <div class="perf-selectors">
-      <label class="perf-field">
-        <span class="perf-field-label">{ui.versionLabel}</span>
-        <select class="perf-select" data-perf-version>
+  <!-- Single Minimal Sticky Control Bar (Only Version & Baseline!) -->
+  <div class="bm-bar" role="region" aria-label={isZh ? '版本选择与基线对比' : 'Release snapshot and baseline comparison'}>
+    <div class="bm-bar-controls">
+      <label class="bm-ctl">
+        <span class="bm-ctl-label">{ui.versionLabel}</span>
+        <select class="bm-select" data-bm-version>
           {
-            releases.map((r, idx) => (
-              <option value={r.version} selected={idx === 0}>
+            releases.map((r, i) => (
+              <option value={r.version} selected={i === 0}>
                 {r.tag}
-                {r.isLatest ? ` (${ui.latestTag})` : ''} · {r.date}
+                {r.isLatest ? ` · ${ui.latestBadge}` : ''} ({r.date})
               </option>
             ))
           }
         </select>
       </label>
 
-      <label class="perf-field">
-        <span class="perf-field-label">{ui.compareLabel}</span>
-        <select class="perf-select" data-perf-compare>
+      <label class="bm-ctl">
+        <span class="bm-ctl-label">{ui.compareLabel}</span>
+        <select class="bm-select" data-bm-compare>
           <option value="none" selected={defaultCompare === 'none'}>{ui.compareNone}</option>
           {
-            releases.map((r) => (
+            releases.map((r, i) => (
               <option value={r.version} selected={r.version === defaultCompare}>
-                {r.tag} · {r.date}
+                {r.tag}
+                {i === releases.length - 1 ? ` · ${ui.preOptBadge}` : ''} ({r.date})
               </option>
             ))
           }
         </select>
       </label>
-    </div>
 
-    <div class="perf-toggles">
-      <div class="perf-seg-group">
-        <span class="perf-field-label">{ui.scaleLabel}</span>
-        <div class="perf-seg" role="group" aria-label={ui.scaleLabel}>
-          <button type="button" class="perf-seg-btn is-active" data-perf-scale="log" aria-pressed="true">
-            {ui.scaleLog}
-          </button>
-          <button type="button" class="perf-seg-btn" data-perf-scale="linear" aria-pressed="false">
-            {ui.scaleLinear}
-          </button>
-        </div>
-      </div>
-
-      <div class="perf-seg-group">
-        <span class="perf-field-label">{ui.viewLabel}</span>
-        <div class="perf-seg" role="group" aria-label={ui.viewLabel}>
-          <button type="button" class="perf-seg-btn is-active" data-perf-view="chart" aria-pressed="true">
-            {ui.viewChart}
-          </button>
-          <button type="button" class="perf-seg-btn" data-perf-view="table" aria-pressed="false">
-            {ui.viewTable}
-          </button>
-        </div>
+      <div class="bm-env-meta">
+        <code data-bm-commit>{latest.commit}</code>
+        <span>{benchmarkStore.environment.machine}</span>
       </div>
     </div>
-  </div>
 
-  <!-- Selected Version Summary Banner -->
-  <div class="perf-banner" data-perf-banner>
-    <div class="perf-banner-meta">
-      <span class="perf-tag-pill" data-perf-banner-tag>{latest.tag}</span>
-      <span class="perf-meta-item" data-perf-banner-date>{latest.date}</span>
-      <code class="perf-commit" data-perf-banner-commit>{ui.commitPrefix} {latest.commit}</code>
-      <span class="perf-meta-hw">{benchmarkStore.environment.machine}</span>
-    </div>
-    <p class="perf-banner-summary" data-perf-banner-summary>
-      {latestSummary}
+    <p class="bm-summary" data-bm-summary>
+      {isZh ? latest.summary.zh : latest.summary.en}
     </p>
   </div>
 
-  <!-- 4 Key Highlight KPI Cards -->
-  <div class="perf-kpis" data-perf-kpis>
-    <article class="perf-kpi-card">
-      <div class="perf-kpi-top">
-        <span class="perf-kpi-label">{ui.kpiColdOpen}</span>
-        <span class="perf-delta" data-kpi-delta="cold"></span>
-      </div>
-      <div class="perf-kpi-value" data-kpi-val="cold">{fmtMsCompact(latest.app?.cold_open?.total)}</div>
-      <div class="perf-kpi-sub" data-kpi-sub="cold">
-        {ui.kpiColdOpenSub(latest.app?.cold_open?.render ?? null)}
-      </div>
-    </article>
+  <!-- 1. 2x2 Small-Multiples Release Trajectory (All 4 versions & 4 key curves at once, zero tabs) -->
+  <section class="bm-section">
+    <div class="bm-sec-head">
+      <h3 class="bm-sec-title">{ui.trajHeading}</h3>
+      <p class="bm-sec-sub">{ui.trajSub}</p>
+    </div>
+    <div class="bm-traj-grid" data-bm-traj-grid></div>
+  </section>
 
-    <article class="perf-kpi-card">
-      <div class="perf-kpi-top">
-        <span class="perf-kpi-label">{ui.kpiExpandAll}</span>
-        <span class="perf-delta" data-kpi-delta="expand"></span>
-      </div>
-      <div class="perf-kpi-value" data-kpi-val="expand">{fmtMsCompact(latest.app?.expand_all?.total)}</div>
-      <div class="perf-kpi-sub">{ui.kpiExpandAllSub}</div>
-    </article>
-
-    <article class="perf-kpi-card">
-      <div class="perf-kpi-top">
-        <span class="perf-kpi-label">{ui.kpiInput}</span>
-        <span class="perf-delta" data-kpi-delta="input"></span>
-      </div>
-      <div class="perf-kpi-value" data-kpi-val="input">
-        {
-          latest.app?.cmd_k_zh?.engine != null && latest.app?.cmd_f_zh?.engine != null
-            ? `${latest.app.cmd_k_zh.engine.toFixed(1)} – ${latest.app.cmd_f_zh.engine.toFixed(1)} ms`
-            : fmtMsCompact(latest.app?.cmd_f_zh?.engine)
-        }
-      </div>
-      <div class="perf-kpi-sub" data-kpi-sub="input">{ui.kpiInputSub}</div>
-    </article>
-
-    <article class="perf-kpi-card">
-      <div class="perf-kpi-top">
-        <span class="perf-kpi-label">{ui.kpiWiki}</span>
-        <span class="perf-delta" data-kpi-delta="wiki"></span>
-      </div>
-      <div class="perf-kpi-value" data-kpi-val="wiki">
-        {fmtMsCompact(latest.wikiPublic?.zh?.openMedian)}
-      </div>
-      <div class="perf-kpi-sub" data-kpi-sub="wiki">
-        {ui.kpiWikiSub(latest.wikiPublic?.zh?.collapseMedian ?? null)}
-      </div>
-    </article>
-  </div>
-
-  <!-- Multi-Release Trajectory SVG Chart -->
-  <div class="perf-card perf-trend-card">
-    <div class="perf-card-head">
+  <!-- 2. Unified 247,001-Node Desktop Interactive Ruler Chart -->
+  <section class="bm-section">
+    <div class="bm-sec-head">
       <div>
-        <h3 class="perf-card-title">{ui.trendTitle}</h3>
-        <p class="perf-card-desc">{ui.trendHint}</p>
+        <h3 class="bm-sec-title">{ui.desktopHeading}</h3>
+        <p class="bm-sec-sub">{ui.desktopSub}</p>
+      </div>
+      <div class="bm-legend">
+        <span><i class="bm-dot is-sync"></i>{ui.legendSync}</span>
+        <span><i class="bm-dot is-async"></i>{ui.legendAsync}</span>
+        <span data-bm-leg-base><i class="bm-dot is-base"></i>{ui.legendBase}</span>
+        <span><i class="bm-dot is-fps"></i>{ui.legendFps}</span>
       </div>
     </div>
-    <div class="perf-pill-bar" role="tablist" aria-label={ui.trendTitle} data-perf-trend-pills>
+    <div class="bm-surface" data-bm-desktop></div>
+  </section>
+
+  <!-- 3. ~100 MiB Wikipedia End-to-End Range Cards (2x2) -->
+  <section class="bm-section">
+    <div class="bm-sec-head">
+      <h3 class="bm-sec-title">{ui.wikiHeading}</h3>
+      <p class="bm-sec-sub">{ui.wikiSub}</p>
+    </div>
+    <div data-bm-wiki></div>
+  </section>
+
+  <!-- 4. Core Engine 4x Scaling (scale=5 vs scale=20) -->
+  <section class="bm-section">
+    <div class="bm-sec-head">
+      <div>
+        <h3 class="bm-sec-title">{ui.coreHeading}</h3>
+        <p class="bm-sec-sub">{ui.coreSub}</p>
+      </div>
+      <div class="bm-legend">
+        <span><i class="bm-dot is-s5"></i>{ui.legendS5}</span>
+        <span><i class="bm-dot is-sync"></i>{ui.legendS20}</span>
+        <span data-bm-leg-base><i class="bm-dot is-base"></i>{ui.legendBase}</span>
+      </div>
+    </div>
+    <div class="bm-surface" data-bm-core></div>
+  </section>
+
+  <noscript>
+    <p class="bm-empty">
       {
-        trendMetrics.map((m, idx) => (
-          <button
-            type="button"
-            role="tab"
-            class={`perf-pill ${idx === 0 ? 'is-active' : ''}`}
-            data-trend-metric={m.id}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-          >
-            {isZh ? m.zh : m.en}
-          </button>
-        ))
+        isZh
+          ? `${latest.tag} (${latest.date})：247k 冷启动首帧 ${latest.app?.cold_open?.total} ms · 整页展开 ${latest.app?.expand_all?.total} ms · ⌘F 按键 ${latest.app?.cmd_f_zh?.engine} ms · 100 MiB 74 万节点维基冷开 ${latest.wikiPublic?.zh?.openMedian} ms。启用 JavaScript 可查看完整多版本交互式图表。`
+          : `${latest.tag} (${latest.date}): 247k cold open ${latest.app?.cold_open?.total} ms · expand all ${latest.app?.expand_all?.total} ms · ⌘F keystroke ${latest.app?.cmd_f_zh?.engine} ms · 100 MiB 740k-node wiki open ${latest.wikiPublic?.zh?.openMedian} ms. Enable JavaScript to explore interactive multi-release charts.`
       }
-    </div>
-    <div class="perf-trend-stage" data-perf-trend-stage></div>
-  </div>
-
-  <!-- Suite Filter Bar -->
-  <div class="perf-suite-filter" role="tablist" aria-label={isZh ? '基准测试套件筛选' : 'Benchmark suite filter'}>
-    <button type="button" class="perf-suite-btn is-active" data-suite-filter="all">{ui.suiteAll}</button>
-    <button type="button" class="perf-suite-btn" data-suite-filter="app">{ui.suiteApp}</button>
-    <button type="button" class="perf-suite-btn" data-suite-filter="ext">{ui.suiteExt}</button>
-    <button type="button" class="perf-suite-btn" data-suite-filter="wiki">{ui.suiteWiki}</button>
-    <button type="button" class="perf-suite-btn" data-suite-filter="core">{ui.suiteCore}</button>
-  </div>
-
-  <!-- Suite 1: 247k GPUI Desktop -->
-  <div class="perf-card" data-suite-panel="app">
-    <div class="perf-card-head">
-      <div>
-        <h3 class="perf-card-title">{ui.appTitle}</h3>
-        <p class="perf-card-desc">{ui.appDesc}</p>
-      </div>
-      <div class="perf-legend">
-        <span class="perf-legend-item"><i class="perf-swatch sw-engine"></i>{ui.legendEngine}</span>
-        <span class="perf-legend-item"><i class="perf-swatch sw-render"></i>{ui.legendRender}</span>
-        <span class="perf-legend-item" data-legend-compare><i class="perf-swatch sw-compare"></i>{ui.legendCompare}</span>
-        <span class="perf-legend-item"><i class="perf-swatch sw-fps"></i>{ui.fpsRef}</span>
-      </div>
-    </div>
-    <div data-suite-body="app">
-      <!-- SSR Fallback Table (replaced/hydrated seamlessly by client script) -->
-      <div class="perf-table-wrap">
-        <table class="perf-table">
-          <thead>
-            <tr>
-              <th>{ui.colOperation}</th>
-              <th class="num">{ui.colEngine}</th>
-              <th class="num">{ui.colRender}</th>
-              <th class="num">{ui.colTotal}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              appRows.map((row) => {
-                const d = latestAny.app?.[row.key];
-                return (
-                  <tr>
-                    <td>
-                      <div class="perf-td-title">{isZh ? row.zh : row.en}</div>
-                      <div class="perf-td-sub">{d?.detail ?? (isZh ? row.subZh : row.subEn)}</div>
-                    </td>
-                    <td class="num">{fmtMs(d?.engine)}</td>
-                    <td class="num">{fmtMs(d?.render)}</td>
-                    <td class="num strong">{fmtMs(d?.total)}</td>
-                  </tr>
-                );
-              })
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Suite 2: Discussion #34 Extended Scenarios -->
-  <div class="perf-card" data-suite-panel="ext">
-    <div class="perf-card-head">
-      <div>
-        <h3 class="perf-card-title">{ui.extTitle}</h3>
-        <p class="perf-card-desc">{ui.extDesc}</p>
-      </div>
-      <div class="perf-legend">
-        <span class="perf-legend-item"><i class="perf-swatch sw-engine"></i>{ui.legendTotal}</span>
-        <span class="perf-legend-item" data-legend-compare><i class="perf-swatch sw-compare"></i>{ui.legendCompare}</span>
-        <span class="perf-legend-item"><i class="perf-swatch sw-fps"></i>{ui.fpsRef}</span>
-      </div>
-    </div>
-    <div data-suite-body="ext">
-      <div class="perf-table-wrap">
-        <table class="perf-table">
-          <thead>
-            <tr>
-              <th>{ui.colOperation}</th>
-              <th class="num">{ui.colTotal}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              extRows.map((row) => {
-                const val = latestAny.appExtended?.[row.key];
-                return (
-                  <tr>
-                    <td>
-                      <div class="perf-td-title">{isZh ? row.zh : row.en}</div>
-                      <div class="perf-td-sub">{isZh ? row.groupZh : row.group}</div>
-                    </td>
-                    <td class="num strong">{fmtMs(val)}</td>
-                  </tr>
-                );
-              })
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Suite 3: ~100 MiB Wikipedia Benchmarks -->
-  <div class="perf-card" data-suite-panel="wiki">
-    <div class="perf-card-head">
-      <div>
-        <h3 class="perf-card-title">{ui.wikiTitle}</h3>
-        <p class="perf-card-desc">{ui.wikiDesc}</p>
-      </div>
-      <div class="perf-legend">
-        <span class="perf-legend-item"><i class="perf-swatch sw-engine"></i>{ui.legendMedian}</span>
-        <span class="perf-legend-item"><i class="perf-swatch sw-p95"></i>{ui.legendP95}</span>
-        <span class="perf-legend-item" data-legend-compare><i class="perf-swatch sw-compare"></i>{ui.legendCompare}</span>
-      </div>
-    </div>
-    <div data-suite-body="wiki">
-      <div class="perf-table-wrap">
-        <table class="perf-table">
-          <thead>
-            <tr>
-              <th>Dataset</th>
-              <th class="num">open ({ui.colMedian} / P95)</th>
-              <th class="num">collapse all ({ui.colMedian} / P95)</th>
-              <th class="num">expand all ({ui.colMedian} / P95)</th>
-              <th class="num">{ui.wallLabel} / {ui.rssLabel}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              [latest.wikiPublic?.zh, latest.wikiPublic?.en, latest.wikiDiscussion?.zh, latest.wikiDiscussion?.en]
-                .filter(Boolean)
-                .map((w: any) => (
-                  <tr>
-                    <td>
-                      <div class="perf-td-title">
-                        <code>{w.dataset}</code>
-                      </div>
-                      <div class="perf-td-sub">
-                        {w.sizeMib.toFixed(1)} MiB · {w.nodes.toLocaleString()} {ui.nodesUnit}
-                      </div>
-                    </td>
-                    <td class="num">
-                      {fmtMsCompact(w.openMedian)} / {fmtMsCompact(w.openP95)}
-                    </td>
-                    <td class="num">
-                      {fmtMsCompact(w.collapseMedian)} / {fmtMsCompact(w.collapseP95)}
-                    </td>
-                    <td class="num">
-                      {fmtMsCompact(w.expandMedian)} / {fmtMsCompact(w.expandP95)}
-                    </td>
-                    <td class="num strong">
-                      {w.wallMedianS.toFixed(2)} s{w.rssMib ? ` · ${w.rssMib.toLocaleString()} MiB` : ''}
-                    </td>
-                  </tr>
-                ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Suite 4: Core Engine & SQLite Scale -->
-  <div class="perf-card" data-suite-panel="core">
-    <div class="perf-card-head">
-      <div>
-        <h3 class="perf-card-title">{ui.coreTitle}</h3>
-        <p class="perf-card-desc">{ui.coreDesc}</p>
-      </div>
-      <div class="perf-legend">
-        <span class="perf-legend-item"><i class="perf-swatch sw-s5"></i>{ui.legendS5}</span>
-        <span class="perf-legend-item"><i class="perf-swatch sw-engine"></i>{ui.legendS20}</span>
-        <span class="perf-legend-item" data-legend-compare><i class="perf-swatch sw-compare"></i>{ui.legendCompare}</span>
-      </div>
-    </div>
-    <div data-suite-body="core">
-      <div class="perf-table-wrap">
-        <table class="perf-table">
-          <thead>
-            <tr>
-              <th>{ui.colOperation}</th>
-              <th class="num">{ui.colScale5}</th>
-              <th class="num">{ui.colScale20}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              coreRows.map((row) => {
-                const c = latestAny.core?.[row.key];
-                return (
-                  <tr>
-                    <td>
-                      <div class="perf-td-title">{isZh ? row.zh : row.en}</div>
-                      <div class="perf-td-sub">{isZh ? row.subZh : row.subEn}</div>
-                    </td>
-                    <td class="num">
-                      {fmtMs(c?.s5)}
-                      {c?.noteS5 ? ` (${c.noteS5})` : ''}
-                    </td>
-                    <td class="num strong">
-                      {fmtMs(c?.s20)}
-                      {c?.noteS20 ? ` (${c.noteS20})` : ''}
-                    </td>
-                  </tr>
-                );
-              })
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
+    </p>
+  </noscript>
+</div>
 
 <script>
-  function initPerfDashboards() {
-    const roots = document.querySelectorAll<HTMLElement>('[data-perf-dashboard]');
-    roots.forEach((root) => {
-      if (root.dataset.perfReady === '1') return;
-      root.dataset.perfReady = '1';
+  function initBenchmarks() {
+    document.querySelectorAll<HTMLElement>('[data-bm-root]').forEach((root) => {
+      if (root.dataset.bmReady === '1') return;
+      root.dataset.bmReady = '1';
 
-      const payloadEl = root.querySelector('[data-perf-payload]');
-      if (!payloadEl || !payloadEl.textContent) return;
-      const data = JSON.parse(payloadEl.textContent);
-      const { isZh, langKey, releases, trendMetrics, appRows, extRows, coreRows } = data;
+      const payloadEl = root.querySelector('[data-bm-payload]');
+      if (!payloadEl?.textContent) return;
+      const cfg = JSON.parse(payloadEl.textContent);
+      const { isZh, langKey, releases, defaultCompare, trajectoryCards, desktopGroups, coreRows } = cfg;
 
-      const byVersion = new Map<string, any>(releases.map((r: any) => [r.version, r]));
-      const versionSelect = root.querySelector<HTMLSelectElement>('[data-perf-version]')!;
-      const compareSelect = root.querySelector<HTMLSelectElement>('[data-perf-compare]')!;
-      const scaleBtns = root.querySelectorAll<HTMLButtonElement>('[data-perf-scale]');
-      const viewBtns = root.querySelectorAll<HTMLButtonElement>('[data-perf-view]');
-      const suiteBtns = root.querySelectorAll<HTMLButtonElement>('[data-suite-filter]');
-      const suitePanels = root.querySelectorAll<HTMLElement>('[data-suite-panel]');
-      const trendPills = root.querySelectorAll<HTMLButtonElement>('[data-trend-metric]');
-      const trendStage = root.querySelector<HTMLElement>('[data-perf-trend-stage]')!;
+      const byVer = new Map<string, any>(releases.map((r: any) => [r.version, r]));
+      const verSel = root.querySelector<HTMLSelectElement>('[data-bm-version]')!;
+      const cmpSel = root.querySelector<HTMLSelectElement>('[data-bm-compare]')!;
+      const commitEl = root.querySelector<HTMLElement>('[data-bm-commit]')!;
+      const summaryEl = root.querySelector<HTMLElement>('[data-bm-summary]')!;
+      const trajGrid = root.querySelector<HTMLElement>('[data-bm-traj-grid]')!;
+      const desktopBox = root.querySelector<HTMLElement>('[data-bm-desktop]')!;
+      const wikiBox = root.querySelector<HTMLElement>('[data-bm-wiki]')!;
+      const coreBox = root.querySelector<HTMLElement>('[data-bm-core]')!;
 
-      // Optional deep-link query params (?v=1.2.0&vs=1.1.8&suite=app&scale=log)
       const params = new URLSearchParams(window.location.search);
-      const qVer = params.get('v');
+      const qV = params.get('v');
       const qVs = params.get('vs');
-      const qSuite = params.get('suite');
-      const qScale = params.get('scale');
-
-      if (qVer && byVersion.has(qVer)) {
-        versionSelect.value = qVer;
-      }
-      if (qVs && (qVs === 'none' || byVersion.has(qVs))) {
-        compareSelect.value = qVs;
-      }
+      if (qV && byVer.has(qV)) verSel.value = qV;
+      if (qVs && (qVs === 'none' || byVer.has(qVs))) cmpSel.value = qVs;
 
       let state = {
-        version: versionSelect.value,
-        compare: compareSelect.value,
-        scale: qScale === 'linear' ? ('linear' as 'log' | 'linear') : ('log' as 'log' | 'linear'),
-        view: 'chart' as 'chart' | 'table',
-        suite:
-          qSuite && ['all', 'app', 'ext', 'wiki', 'core'].includes(qSuite)
-            ? qSuite
-            : 'all',
-        trendMetric: trendMetrics[0].id as string,
+        version: verSel.value,
+        compare: cmpSel.value,
       };
 
-      function esc(str: unknown): string {
-        return String(str ?? '')
+      const esc = (s: unknown) =>
+        String(s ?? '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
-      }
 
-      function fmtMs(v: number | null | undefined, compact = false): string {
-        if (v == null || Number.isNaN(v)) return '—';
-        if (v >= 1000) {
-          return compact
-            ? `${(v / 1000).toFixed(2)} s`
-            : `${(v / 1000).toFixed(2)} s (${Math.round(v).toLocaleString()} ms)`;
-        }
-        if (v > 0 && v < 0.1) return '<0.1 ms';
-        return `${v.toFixed(1)} ms`;
-      }
+      const fmt = (ms: number | null | undefined): string => {
+        if (ms == null || Number.isNaN(ms)) return '—';
+        if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
+        if (ms > 0 && ms < 0.1) return '<0.1 ms';
+        return `${ms.toFixed(1)} ms`;
+      };
 
-      function scaleRatio(val: number | null | undefined, maxVal: number): number {
-        if (val == null || val <= 0 || maxVal <= 0) return 0;
-        const clamped = Math.min(val, maxVal);
-        if (state.scale === 'log') {
-          return (Math.log10(1 + clamped) / Math.log10(1 + maxVal)) * 100;
-        }
-        return (clamped / maxVal) * 100;
-      }
+      // Perceptual ruler position (log1p mapping with explicit millisecond ruler landmarks so no Log/Linear toggle is ever needed)
+      const rulerPct = (ms: number | null | undefined, maxMs: number): number => {
+        if (ms == null || ms <= 0 || maxMs <= 0) return 0;
+        const c = Math.min(ms, maxMs);
+        return (Math.log10(1 + c) / Math.log10(1 + maxMs)) * 100;
+      };
 
-      function deltaInfo(
-        curr: number | null | undefined,
-        base: number | null | undefined
-      ): { text: string; cls: string; title: string } | null {
+      const deltaPill = (curr: number | null | undefined, base: number | null | undefined, baseTag?: string): string => {
         if (
           state.compare === 'none' ||
           state.compare === state.version ||
@@ -1039,889 +370,506 @@ const payloadJson = JSON.stringify({
           curr <= 0 ||
           base <= 0
         ) {
-          return null;
+          return '';
         }
         const pct = ((curr - base) / base) * 100;
-        const baseLabel = `v${state.compare}: ${fmtMs(base, true)}`;
-        if (Math.abs(pct) < 3) {
-          return {
-            text: isZh ? '≈ 持平' : '≈ same',
-            cls: 'is-neutral',
-            title: baseLabel,
-          };
+        const tip = `${baseTag || 'v' + state.compare}: ${fmt(base)}`;
+        if (Math.abs(pct) < 3.5) {
+          return `<span class="bm-pill is-same" title="${esc(tip)}">${isZh ? '持平' : '≈'}</span>`;
         }
         if (curr < base) {
-          const speedup = base / curr;
-          const text =
-            speedup >= 1.95
+          const mult = base / curr;
+          const label =
+            mult >= 1.95
               ? isZh
-                ? `快 ${speedup >= 10 ? speedup.toFixed(0) : speedup.toFixed(1)}×`
-                : `${speedup >= 10 ? speedup.toFixed(0) : speedup.toFixed(1)}× faster`
+                ? `快 ${mult >= 10 ? mult.toFixed(0) : mult.toFixed(1)}×`
+                : `${mult >= 10 ? mult.toFixed(0) : mult.toFixed(1)}×`
               : `${pct.toFixed(0)}%`;
-          return { text, cls: 'is-better', title: baseLabel };
+          return `<span class="bm-pill is-better" title="${esc(tip)}">${esc(label)}</span>`;
         }
-        const slowdown = curr / base;
-        const text =
-          slowdown >= 1.95
-            ? isZh
-              ? `慢 ${slowdown.toFixed(1)}×`
-              : `${slowdown.toFixed(1)}× slower`
-            : `+${pct.toFixed(0)}%`;
-        return { text, cls: 'is-slower', title: baseLabel };
-      }
-
-      function renderDeltaBadge(curr: number | null | undefined, base: number | null | undefined): string {
-        const info = deltaInfo(curr, base);
-        if (!info) return '';
-        return `<span class="perf-delta ${info.cls}" title="${esc(info.title)}">${esc(info.text)}</span>`;
-      }
+        const mult = curr / base;
+        const label = mult >= 1.95 ? `${mult.toFixed(1)}×` : `+${pct.toFixed(0)}%`;
+        return `<span class="bm-pill is-slower" title="${esc(tip)}">${esc(label)}</span>`;
+      };
 
       function syncUrl() {
         const url = new URL(window.location.href);
         if (state.version !== releases[0].version) url.searchParams.set('v', state.version);
         else url.searchParams.delete('v');
-
-        const defCmp = releases[1]?.version ?? 'none';
-        if (state.compare !== defCmp) url.searchParams.set('vs', state.compare);
+        if (state.compare !== defaultCompare) url.searchParams.set('vs', state.compare);
         else url.searchParams.delete('vs');
-
-        if (state.suite !== 'all') url.searchParams.set('suite', state.suite);
-        else url.searchParams.delete('suite');
-
-        if (state.scale !== 'log') url.searchParams.set('scale', state.scale);
-        else url.searchParams.delete('scale');
-
         window.history.replaceState({}, '', url.toString());
       }
 
-      function updateControlsUI() {
-        scaleBtns.forEach((b) => {
-          const active = b.dataset.perfScale === state.scale;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        viewBtns.forEach((b) => {
-          const active = b.dataset.perfView === state.view;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        suiteBtns.forEach((b) => {
-          const active = b.dataset.suiteFilter === state.suite;
-          b.classList.toggle('is-active', active);
-        });
-        suitePanels.forEach((panel) => {
-          const id = panel.dataset.suitePanel;
-          panel.style.display = state.suite === 'all' || state.suite === id ? '' : 'none';
-        });
-        const showCompareLegend = state.compare !== 'none' && state.compare !== state.version;
-        root.querySelectorAll<HTMLElement>('[data-legend-compare]').forEach((el) => {
-          el.style.display = showCompareLegend ? '' : 'none';
-        });
-      }
+      // Extract item measurement { sync, extra, total, isAsyncSplit } from a release snapshot
+      function readDesktopItem(rel: any, item: any): {
+        sync: number | null;
+        extra: number | null;
+        total: number | null;
+        compareMetric: number | null;
+        breakdown: string;
+      } {
+        if (!rel) return { sync: null, extra: null, total: null, compareMetric: null, breakdown: '' };
 
-      function renderBannerAndKpis(curr: any, base: any | null) {
-        const tagEl = root.querySelector('[data-perf-banner-tag]')!;
-        const dateEl = root.querySelector('[data-perf-banner-date]')!;
-        const commitEl = root.querySelector('[data-perf-banner-commit]')!;
-        const summaryEl = root.querySelector('[data-perf-banner-summary]')!;
+        if (item.src === 'ext') {
+          const v = rel.appExtended?.[item.key] ?? null;
+          return {
+            sync: v,
+            extra: null,
+            total: v,
+            compareMetric: v,
+            breakdown: isZh ? item.noteZh : item.noteEn,
+          };
+        }
 
-        tagEl.textContent = curr.tag + (curr.isLatest ? (isZh ? ' · 最新' : ' · Latest') : '');
-        dateEl.textContent = curr.date;
-        commitEl.textContent = `${isZh ? '提交' : 'commit'} ${curr.commit}`;
-        summaryEl.textContent = curr.summary?.[langKey] ?? '';
+        if (item.src === 'ext_link') {
+          const k = rel.appExtended?.link_keystroke ?? null;
+          const s = rel.appExtended?.link_async_settle ?? null;
+          if (k == null && s == null) {
+            return { sync: null, extra: null, total: null, compareMetric: null, breakdown: '' };
+          }
+          // Pre-fix v1.2.0-rc.1 blocked synchronously for 533.5 ms (k === s === 533.5)
+          if (k != null && s != null && Math.abs(k - s) < 0.05 && k > 50) {
+            return {
+              sync: k,
+              extra: null,
+              total: k,
+              compareMetric: k,
+              breakdown: isZh ? `同步阻塞 ${fmt(k)}` : `${fmt(k)} sync block`,
+            };
+          }
+          const extra = s != null && k != null ? Math.max(0, s - k) : s;
+          const total = (k ?? 0) + (extra ?? 0);
+          return {
+            sync: k,
+            extra,
+            total,
+            // Compare keystroke responsiveness directly!
+            compareMetric: k ?? total,
+            breakdown:
+              k != null && s != null
+                ? isZh
+                  ? `按键 ${fmt(k)} · 后台收敛 ${fmt(s)}`
+                  : `${fmt(k)} keystroke · ${fmt(s)} async`
+                : isZh
+                  ? item.noteZh
+                  : item.noteEn,
+          };
+        }
 
-        function setKpi(
-          id: string,
-          valText: string,
-          currVal: number | null | undefined,
-          baseVal: number | null | undefined,
-          subText?: string
-        ) {
-          const vEl = root.querySelector(`[data-kpi-val="${id}"]`);
-          const dEl = root.querySelector<HTMLElement>(`[data-kpi-delta="${id}"]`);
-          const sEl = root.querySelector(`[data-kpi-sub="${id}"]`);
-          if (vEl) vEl.textContent = valText;
-          if (sEl && subText !== undefined) sEl.textContent = subText;
-          if (dEl) {
-            const info = deltaInfo(currVal, baseVal);
-            if (info) {
-              dEl.textContent = info.text;
-              dEl.className = `perf-delta ${info.cls}`;
-              dEl.title = info.title;
-              dEl.style.display = '';
-            } else {
-              dEl.textContent = '';
-              dEl.className = 'perf-delta';
-              dEl.style.display = 'none';
-            }
+        const d = rel.app?.[item.key];
+        if (!d || d.total == null) {
+          return { sync: null, extra: null, total: null, compareMetric: null, breakdown: '' };
+        }
+
+        if (item.src === 'app_async') {
+          const eng = d.engine ?? null;
+          const ren = d.render ?? null;
+          if (eng != null && ren != null) {
+            return {
+              sync: eng,
+              extra: ren,
+              total: d.total,
+              // Compare synchronous input/engine latency when comparing against sync-blocking baselines
+              compareMetric: eng < 15 ? eng : d.total,
+              breakdown: isZh
+                ? `按键 ${fmt(eng)} · 后台 ${fmt(ren)}`
+                : `${fmt(eng)} input · ${fmt(ren)} async`,
+            };
           }
         }
 
-        const coldCurr = curr.app?.cold_open?.total;
-        const coldBase = base?.app?.cold_open?.total;
-        const coldRender = curr.app?.cold_open?.render;
-        setKpi(
-          'cold',
-          fmtMs(coldCurr, true),
-          coldCurr,
-          coldBase,
-          coldRender != null
-            ? isZh
-              ? `首帧 GPUI 绘制仅 ${coldRender.toFixed(1)} ms`
-              : `${coldRender.toFixed(1)} ms GPUI first-frame draw`
-            : isZh
-              ? 'SQLite 加载至首帧绘制'
-              : 'SQLite open through first draw'
-        );
-
-        setKpi(
-          'expand',
-          fmtMs(curr.app?.expand_all?.total, true),
-          curr.app?.expand_all?.total,
-          base?.app?.expand_all?.total
-        );
-
-        const kIn = curr.app?.cmd_k_zh?.engine;
-        const fIn = curr.app?.cmd_f_zh?.engine;
-        const lIn = curr.appExtended?.link_keystroke;
-        const inputText =
-          kIn != null && fIn != null ? `${kIn.toFixed(1)} – ${fIn.toFixed(1)} ms` : fmtMs(fIn, true);
-        const inputParts: string[] = [];
-        if (kIn != null) inputParts.push(`⌘K ${kIn.toFixed(1)} ms`);
-        if (lIn != null && lIn < 20) inputParts.push(`[[ ${lIn.toFixed(1)} ms`);
-        if (fIn != null) inputParts.push(`⌘F ${fIn.toFixed(1)} ms`);
-        setKpi(
-          'input',
-          inputText,
-          fIn,
-          base?.app?.cmd_f_zh?.engine,
-          inputParts.length > 0
-            ? inputParts.join(' · ')
-            : isZh
-              ? '远低于 16.7 ms (60 FPS) 帧预算'
-              : 'Well inside 16.7 ms (60 FPS) budget'
-        );
-
-        const wOpen = curr.wikiPublic?.zh?.openMedian;
-        const wCol = curr.wikiPublic?.zh?.collapseMedian;
-        setKpi(
-          'wiki',
-          fmtMs(wOpen, true),
-          wOpen,
-          base?.wikiPublic?.zh?.openMedian,
-          wCol != null
-            ? isZh
-              ? `全局折叠中位数 ${wCol.toFixed(1)} ms`
-              : `${wCol.toFixed(1)} ms collapse-all median`
-            : isZh
-              ? '该版本未采集 100 MiB 维基套件'
-              : 'Not recorded in this snapshot'
-        );
-      }
-
-      function extractMetricVal(rel: any, m: any): number | null {
-        const sec = rel?.[m.section];
-        if (!sec) return null;
-        const entry = sec[m.key];
-        if (entry == null) return null;
-        return m.field ? (entry[m.field] ?? null) : entry;
-      }
-
-      function renderTrendChart() {
-        const metric = trendMetrics.find((m: any) => m.id === state.trendMetric) || trendMetrics[0];
-        const chrono = [...releases].reverse();
-        const points = chrono.map((r: any, idx: number) => ({
-          release: r,
-          idx,
-          val: extractMetricVal(r, metric),
-        }));
-        const valid = points.filter((p) => p.val != null && p.val > 0);
-        if (valid.length === 0) {
-          trendStage.innerHTML = `<div class="perf-empty">${isZh ? '暂无趋势数据' : 'No trend data'}</div>`;
-          return;
+        const eng = d.engine ?? null;
+        const ren = d.render ?? null;
+        let breakdown = isZh ? item.noteZh : item.noteEn;
+        if (eng != null && ren != null) {
+          breakdown = isZh
+            ? `引擎 ${fmt(eng)} + GPUI ${fmt(ren)}`
+            : `Engine ${fmt(eng)} + GPUI ${fmt(ren)}`;
         }
-
-        const W = 760;
-        const H = 224;
-        const padL = 62;
-        const padR = 46;
-        const padT = 30;
-        const padB = 42;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const maxVal = Math.max(...valid.map((p) => p.val as number), 20) * 1.18;
-        const yFor = (v: number) => {
-          const ratio =
-            state.scale === 'log'
-              ? Math.log10(1 + v) / Math.log10(1 + maxVal)
-              : v / maxVal;
-          return padT + plotH * (1 - Math.max(0, Math.min(1, ratio)));
+        return {
+          sync: d.total,
+          extra: null,
+          total: d.total,
+          compareMetric: d.total,
+          breakdown,
         };
-        const xFor = (idx: number) =>
-          chrono.length === 1 ? padL + plotW / 2 : padL + (idx / (chrono.length - 1)) * plotW;
+      }
 
-        const coords = valid.map((p) => ({
-          ...p,
-          x: xFor(p.idx),
-          y: yFor(p.val as number),
-        }));
-
-        const polyPoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-        const areaPath =
-          coords.length >= 2
-            ? `M ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} ` +
-              coords.map((c) => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ') +
-              ` L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
-            : '';
-
-        // Grid ticks
-        const rawTicks =
-          state.scale === 'log'
-            ? [1, 5, 16.7, 50, 200, 1000, 5000, 10000].filter((t) => t <= maxVal * 1.02)
-            : [0.25, 0.5, 0.75, 1].map((f) => maxVal * f);
-
-        const gridSvg = rawTicks
-          .map((t) => {
-            const y = yFor(t);
-            const isFps = Math.abs(t - 16.7) < 0.2;
-            const label = t >= 1000 ? `${(t / 1000).toFixed(t % 1000 === 0 ? 0 : 1)}s` : `${t % 1 === 0 ? t : t.toFixed(1)}ms`;
-            return `
-              <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
-                class="${isFps ? 'perf-svg-fps' : 'perf-svg-grid'}" />
-              <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
-                class="${isFps ? 'perf-svg-tick is-fps' : 'perf-svg-tick'}">${label}</text>
-            `;
-          })
-          .join('');
-
-        const xLabelsSvg = points
-          .map((p) => {
-            const x = xFor(p.idx);
-            const isCurr = p.release.version === state.version;
-            const isBase = p.release.version === state.compare && state.compare !== state.version;
-            return `
-              <text x="${x.toFixed(1)}" y="${H - 14}" text-anchor="middle"
-                class="perf-svg-xlabel ${isCurr ? 'is-curr' : ''} ${isBase ? 'is-base' : ''}">
-                ${esc(p.release.tag)}
-              </text>
-            `;
-          })
-          .join('');
-
-        const nodesSvg = coords
-          .map((c) => {
-            const isCurr = c.release.version === state.version;
-            const isBase = c.release.version === state.compare && state.compare !== state.version;
-            const labelY = c.y < padT + 18 ? c.y + 20 : c.y - 12;
-            return `
-              <g class="perf-svg-node ${isCurr ? 'is-curr' : ''} ${isBase ? 'is-base' : ''}"
-                 data-pick-version="${esc(c.release.version)}"
-                 role="button" tabindex="0"
-                 aria-label="${esc(c.release.tag)}: ${esc(fmtMs(c.val, true))}">
-                <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="15" class="perf-svg-hit" />
-                ${isCurr ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9.5" class="perf-svg-halo" />` : ''}
-                ${isBase ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9" class="perf-svg-base-ring" />` : ''}
-                <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isCurr ? '5.5' : '4.5'}" class="perf-svg-dot" />
-                <text x="${c.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="perf-svg-val">
-                  ${esc(fmtMs(c.val, true))}
-                </text>
-              </g>
-            `;
-          })
-          .join('');
-
-        trendStage.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" class="perf-trend-svg" role="img"
-               aria-label="${esc(isZh ? metric.zh : metric.en)}">
-            <defs>
-              <linearGradient id="perfAreaGrad-${esc(data.locale)}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="var(--sl-color-accent)" stop-opacity="0.22" />
-                <stop offset="100%" stop-color="var(--sl-color-accent)" stop-opacity="0.0" />
-              </linearGradient>
-            </defs>
-            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" class="perf-svg-axis" />
-            ${gridSvg}
-            ${areaPath ? `<path d="${areaPath}" fill="url(#perfAreaGrad-${esc(data.locale)})" />` : ''}
-            ${coords.length >= 2 ? `<polyline points="${polyPoints}" fill="none" class="perf-svg-line" />` : ''}
-            ${xLabelsSvg}
-            ${nodesSvg}
-          </svg>
-        `;
-
-        trendStage.querySelectorAll<SVGGElement>('[data-pick-version]').forEach((g) => {
-          const pick = () => {
-            const v = g.dataset.pickVersion;
-            if (v && byVersion.has(v)) {
-              state.version = v;
-              versionSelect.value = v;
-              if (state.compare === v) {
-                const idx = releases.findIndex((r: any) => r.version === v);
-                const fallback = releases[idx + 1]?.version ?? 'none';
-                state.compare = fallback;
-                compareSelect.value = fallback;
+      // 1. Render 2x2 Release Trajectory Small-Multiples
+      function renderTrajectories() {
+        const chrono = [...releases].reverse();
+        trajGrid.innerHTML = trajectoryCards
+          .map((card: any) => {
+            const pts = chrono.map((r: any, idx: number) => {
+              let val: number | null = null;
+              let p95: number | null = null;
+              if (card.kind === 'app_total') val = r.app?.[card.key]?.total ?? null;
+              else if (card.kind === 'app_engine') val = r.app?.[card.key]?.engine ?? null;
+              else if (card.kind === 'wiki_zh_open') {
+                val = r.wikiPublic?.zh?.openMedian ?? null;
+                p95 = r.wikiPublic?.zh?.openP95 ?? null;
               }
-              renderAll();
+              return { r, idx, val, p95 };
+            });
+
+            const valid = pts.filter((p) => p.val != null && p.val > 0);
+            const firstVal = valid[0]?.val ?? null;
+            const currPt = pts.find((p) => p.r.version === state.version) ?? valid[valid.length - 1];
+            const currVal = currPt?.val ?? null;
+
+            let summaryBadge = '';
+            if (firstVal != null && currVal != null && firstVal > currVal * 1.15) {
+              const mult = firstVal / currVal;
+              summaryBadge =
+                mult >= 2
+                  ? isZh
+                    ? `较 ${valid[0].r.tag} 快 ${mult >= 10 ? mult.toFixed(0) : mult.toFixed(1)}×`
+                    : `${mult >= 10 ? mult.toFixed(0) : mult.toFixed(1)}× vs ${valid[0].r.tag}`
+                  : `${(((currVal - firstVal) / firstVal) * 100).toFixed(0)}% vs ${valid[0].r.tag}`;
             }
-          };
-          g.addEventListener('click', pick);
-          g.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              pick();
-            }
-          });
-        });
-      }
 
-      function renderAppSuite(curr: any, base: any | null) {
-        const container = root.querySelector<HTMLElement>('[data-suite-body="app"]')!;
-        const showBase = state.compare !== 'none' && state.compare !== state.version && base?.app;
+            const W = 380;
+            const H = 136;
+            const padL = 28;
+            const padR = 28;
+            const padT = 26;
+            const padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
 
-        if (state.view === 'table') {
-          container.innerHTML = `
-            <div class="perf-table-wrap">
-              <table class="perf-table">
-                <thead>
-                  <tr>
-                    <th>${isZh ? '测试项' : 'Operation'}</th>
-                    <th class="num">${isZh ? '引擎 / 查询' : 'Engine / Query'}</th>
-                    <th class="num">${isZh ? 'GPUI 渲染' : 'GPUI Render'}</th>
-                    <th class="num">${esc(curr.tag)}</th>
-                    ${showBase ? `<th class="num">${esc(base.tag)}</th><th class="num">${isZh ? '变化' : 'Delta'}</th>` : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${appRows
-                    .map((row: any) => {
-                      const d = curr.app?.[row.key];
-                      const b = base?.app?.[row.key];
-                      return `
-                        <tr>
-                          <td>
-                            <div class="perf-td-title">${esc(isZh ? row.zh : row.en)}</div>
-                            <div class="perf-td-sub">${esc(d?.detail ?? (isZh ? row.subZh : row.subEn))}</div>
-                          </td>
-                          <td class="num">${esc(fmtMs(d?.engine))}</td>
-                          <td class="num">${esc(fmtMs(d?.render))}</td>
-                          <td class="num strong">${esc(fmtMs(d?.total))}</td>
-                          ${
-                            showBase
-                              ? `<td class="num muted">${esc(fmtMs(b?.total))}</td>
-                                 <td class="num">${renderDeltaBadge(d?.total, b?.total) || '—'}</td>`
-                              : ''
-                          }
-                        </tr>
-                      `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
-          return;
-        }
+            const maxVal =
+              Math.max(
+                ...valid.map((p) => Math.max(p.val as number, p.p95 ?? 0)),
+                card.fpsLine ? 25 : 50
+              ) * 1.22;
 
-        const vals: number[] = [25];
-        appRows.forEach((row: any) => {
-          const cVal = curr.app?.[row.key]?.total;
-          const bVal = showBase ? base?.app?.[row.key]?.total : null;
-          if (cVal != null) vals.push(cVal);
-          if (bVal != null) vals.push(bVal);
-        });
-        const maxVal = Math.max(...vals) * 1.05;
-        const fpsPos = scaleRatio(16.7, maxVal);
+            const xOf = (i: number) =>
+              chrono.length <= 1 ? padL + plotW / 2 : padL + (i / (chrono.length - 1)) * plotW;
+            const yOf = (v: number) =>
+              padT + plotH * (1 - Math.log10(1 + v) / Math.log10(1 + maxVal));
 
-        container.innerHTML = `
-          <div class="perf-bar-list">
-            ${appRows
-              .map((row: any) => {
-                const d = curr.app?.[row.key];
-                const b = showBase ? base?.app?.[row.key] : null;
-                const total = d?.total ?? null;
-                const bTotal = b?.total ?? null;
-                const totalW = scaleRatio(total, maxVal);
-                const baseW = scaleRatio(bTotal, maxVal);
+            const coords = valid.map((p) => ({
+              ...p,
+              x: xOf(p.idx),
+              y: yOf(p.val as number),
+              yP95: p.p95 ? yOf(p.p95) : null,
+            }));
 
-                let engShare = 100;
-                let renShare = 0;
-                if (total != null && total > 0 && d?.engine != null && d?.render != null) {
-                  engShare = Math.min(100, (d.engine / total) * 100);
-                  renShare = Math.max(0, 100 - engShare);
-                } else if (d?.engine == null && d?.render != null) {
-                  engShare = 0;
-                  renShare = 100;
-                }
+            const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const areaD =
+              coords.length >= 2
+                ? `M ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} ` +
+                  coords.map((c) => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ') +
+                  ` L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+                : '';
 
-                const breakdownParts: string[] = [];
-                if (d?.engine != null) breakdownParts.push(`${isZh ? '引擎' : 'Engine'} ${fmtMs(d.engine, true)}`);
-                if (d?.render != null) breakdownParts.push(`GPUI ${fmtMs(d.render, true)}`);
-                if (d?.detail) breakdownParts.push(d.detail);
+            const fpsY = card.fpsLine ? yOf(16.7) : null;
 
-                return `
-                  <div class="perf-bar-row ${total == null ? 'is-missing' : ''}">
-                    <div class="perf-bar-meta">
-                      <div class="perf-bar-title">${esc(isZh ? row.zh : row.en)}</div>
-                      <div class="perf-bar-sub">
-                        ${esc(breakdownParts.length > 0 ? breakdownParts.join(' · ') : isZh ? row.subZh : row.subEn)}
-                      </div>
-                    </div>
-                    <div class="perf-bar-track-col">
-                      <div class="perf-bar-track">
-                        <span class="perf-fps-line" style="left:${fpsPos.toFixed(2)}%" title="16.7 ms (60 FPS)"></span>
-                        ${
-                          total != null
-                            ? `<div class="perf-bar-fill" style="width:${Math.max(totalW, 0.8).toFixed(2)}%">
-                                 <span class="perf-seg-engine" style="width:${engShare.toFixed(1)}%"></span>
-                                 <span class="perf-seg-render" style="width:${renShare.toFixed(1)}%"></span>
-                               </div>`
-                            : ''
-                        }
-                        ${
-                          bTotal != null
-                            ? `<div class="perf-bar-ghost" style="width:${Math.max(baseW, 0.8).toFixed(2)}%"
-                                    title="${esc(base.tag)}: ${esc(fmtMs(bTotal, true))}"></div>`
-                            : ''
-                        }
-                      </div>
-                    </div>
-                    <div class="perf-bar-nums">
-                      <span class="perf-val-main">${esc(fmtMs(total, true))}</span>
-                      ${
-                        showBase && bTotal != null
-                          ? `<span class="perf-val-base" title="${esc(base.tag)}">${esc(isZh ? '基线' : 'vs')} ${esc(fmtMs(bTotal, true))}</span>`
-                          : ''
-                      }
-                      ${renderDeltaBadge(total, bTotal)}
-                    </div>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-        `;
-      }
-
-      function renderExtSuite(curr: any, base: any | null) {
-        const container = root.querySelector<HTMLElement>('[data-suite-body="ext"]')!;
-        if (!curr.appExtended) {
-          container.innerHTML = `<div class="perf-empty">${esc(
-            isZh
-              ? '该历史版本尚未收录 Discussion #34 扩展自动化套件（v1.2.0 起固化入 super_outline，v1.2.0-rc.1 含关键优化前基线）。'
-              : 'This historical snapshot predates the automated Discussion #34 extended suite (solidified in v1.2.0, with pre-fix baselines on v1.2.0-rc.1).'
-          )}</div>`;
-          return;
-        }
-
-        const showBase = state.compare !== 'none' && state.compare !== state.version && base?.appExtended;
-
-        if (state.view === 'table') {
-          container.innerHTML = `
-            <div class="perf-table-wrap">
-              <table class="perf-table">
-                <thead>
-                  <tr>
-                    <th>${isZh ? '深度测试场景' : 'Extended Scenario'}</th>
-                    <th class="num">${esc(curr.tag)}</th>
-                    ${showBase ? `<th class="num">${esc(base.tag)}</th><th class="num">${isZh ? '变化' : 'Delta'}</th>` : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${extRows
-                    .map((row: any) => {
-                      const val = curr.appExtended?.[row.key];
-                      const bVal = base?.appExtended?.[row.key];
-                      return `
-                        <tr>
-                          <td>
-                            <div class="perf-td-title">${esc(isZh ? row.zh : row.en)}</div>
-                            <div class="perf-td-sub">${esc(isZh ? row.groupZh : row.group)}</div>
-                          </td>
-                          <td class="num strong">${esc(fmtMs(val))}</td>
-                          ${
-                            showBase
-                              ? `<td class="num muted">${esc(fmtMs(bVal))}</td>
-                                 <td class="num">${renderDeltaBadge(val, bVal) || '—'}</td>`
-                              : ''
-                          }
-                        </tr>
-                      `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
-          return;
-        }
-
-        const vals: number[] = [25];
-        extRows.forEach((row: any) => {
-          const v = curr.appExtended?.[row.key];
-          const b = showBase ? base?.appExtended?.[row.key] : null;
-          if (v != null) vals.push(v);
-          if (b != null) vals.push(b);
-        });
-        const maxVal = Math.max(...vals) * 1.05;
-        const fpsPos = scaleRatio(16.7, maxVal);
-
-        container.innerHTML = `
-          <div class="perf-bar-list">
-            ${extRows
-              .map((row: any) => {
-                const val = curr.appExtended?.[row.key] ?? null;
-                const bVal = showBase ? (base?.appExtended?.[row.key] ?? null) : null;
-                const w = scaleRatio(val, maxVal);
-                const bw = scaleRatio(bVal, maxVal);
-                return `
-                  <div class="perf-bar-row ${val == null ? 'is-missing' : ''}">
-                    <div class="perf-bar-meta">
-                      <div class="perf-bar-title">${esc(isZh ? row.zh : row.en)}</div>
-                      <div class="perf-bar-sub">${esc(isZh ? row.groupZh : row.group)}</div>
-                    </div>
-                    <div class="perf-bar-track-col">
-                      <div class="perf-bar-track">
-                        <span class="perf-fps-line" style="left:${fpsPos.toFixed(2)}%" title="16.7 ms (60 FPS)"></span>
-                        ${
-                          val != null
-                            ? `<div class="perf-bar-fill" style="width:${Math.max(w, 0.8).toFixed(2)}%">
-                                 <span class="perf-seg-engine" style="width:100%"></span>
-                               </div>`
-                            : ''
-                        }
-                        ${
-                          bVal != null
-                            ? `<div class="perf-bar-ghost" style="width:${Math.max(bw, 0.8).toFixed(2)}%"
-                                    title="${esc(base.tag)}: ${esc(fmtMs(bVal, true))}"></div>`
-                            : ''
-                        }
-                      </div>
-                    </div>
-                    <div class="perf-bar-nums">
-                      <span class="perf-val-main">${esc(fmtMs(val, true))}</span>
-                      ${
-                        showBase && bVal != null
-                          ? `<span class="perf-val-base">${esc(isZh ? '基线' : 'vs')} ${esc(fmtMs(bVal, true))}</span>`
-                          : ''
-                      }
-                      ${renderDeltaBadge(val, bVal)}
-                    </div>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-        `;
-      }
-
-      function renderWikiSuite(curr: any, base: any | null) {
-        const container = root.querySelector<HTMLElement>('[data-suite-body="wiki"]')!;
-        if (!curr.wikiPublic && !curr.wikiDiscussion) {
-          container.innerHTML = `<div class="perf-empty">${esc(
-            isZh
-              ? '该历史基线版本尚未采集 ~100 MiB 维基百科端到端套件（v1.1.9 起收录）。'
-              : 'End-to-end ~100 MiB Wikipedia benchmarks were not recorded for this historical baseline (available from v1.1.9+).'
-          )}</div>`;
-          return;
-        }
-
-        const showBase = state.compare !== 'none' && state.compare !== state.version && base;
-        const groups = [
-          {
-            key: 'wikiPublic',
-            title: isZh
-              ? '1. 固定的 2023 年 11 月 Wikimedia 公共 ~100 MiB 语料（just bench-wiki）'
-              : '1. Pinned Nov 2023 Public Wikimedia ~100 MiB Corpus (just bench-wiki)',
-            currData: curr.wikiPublic,
-            baseData: showBase ? base?.wikiPublic : null,
-          },
-          {
-            key: 'wikiDiscussion',
-            title: isZh
-              ? '2. Discussion #34 社区贡献 ~100 MiB 维基百科语料'
-              : '2. Discussion #34 User-Contributed ~100 MiB Wikipedia Corpus',
-            currData: curr.wikiDiscussion,
-            baseData: showBase ? base?.wikiDiscussion : null,
-          },
-        ].filter((g) => g.currData);
-
-        if (state.view === 'table') {
-          container.innerHTML = groups
-            .map((g) => {
-              const langs = ['zh', 'en'].filter((k) => g.currData?.[k]);
-              return `
-                <div class="perf-subblock">
-                  <h4 class="perf-subtitle">${esc(g.title)}</h4>
-                  <div class="perf-table-wrap">
-                    <table class="perf-table">
-                      <thead>
-                        <tr>
-                          <th>${isZh ? '语料与结构' : 'Dataset & Structure'}</th>
-                          <th class="num">open (${isZh ? '中位数' : 'Median'} / P95)</th>
-                          <th class="num">collapse (${isZh ? '中位数' : 'Median'} / P95)</th>
-                          <th class="num">expand (${isZh ? '中位数' : 'Median'} / P95)</th>
-                          <th class="num">${isZh ? '墙钟 / 峰值 RSS' : 'Wall / Peak RSS'}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${langs
-                          .map((lk) => {
-                            const w = g.currData[lk];
-                            const bw = g.baseData?.[lk];
-                            return `
-                              <tr>
-                                <td>
-                                  <div class="perf-td-title"><code>${esc(w.dataset)}</code></div>
-                                  <div class="perf-td-sub">
-                                    ${w.sizeMib.toFixed(1)} MiB · ${w.nodes.toLocaleString()} ${isZh ? '节点' : 'nodes'} · ${w.roots.toLocaleString()} ${isZh ? '根' : 'root(s)'}
-                                  </div>
-                                </td>
-                                <td class="num">
-                                  ${esc(fmtMs(w.openMedian, true))} <span class="muted">(${esc(fmtMs(w.openP95, true))})</span>
-                                  ${renderDeltaBadge(w.openMedian, bw?.openMedian)}
-                                </td>
-                                <td class="num">
-                                  ${esc(fmtMs(w.collapseMedian, true))} <span class="muted">(${esc(fmtMs(w.collapseP95, true))})</span>
-                                  ${renderDeltaBadge(w.collapseMedian, bw?.collapseMedian)}
-                                </td>
-                                <td class="num">
-                                  ${esc(fmtMs(w.expandMedian, true))} <span class="muted">(${esc(fmtMs(w.expandP95, true))})</span>
-                                  ${renderDeltaBadge(w.expandMedian, bw?.expandMedian)}
-                                </td>
-                                <td class="num strong">
-                                  ${w.wallMedianS.toFixed(2)} s${w.rssMib ? ` · ${w.rssMib.toLocaleString()} MiB` : ''}
-                                </td>
-                              </tr>
-                            `;
-                          })
-                          .join('')}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-          return;
-        }
-
-        const allMax: number[] = [100];
-        groups.forEach((g) => {
-          ['zh', 'en'].forEach((lk) => {
-            const w = g.currData?.[lk];
-            const bw = g.baseData?.[lk];
-            if (w) allMax.push(w.openP95 || w.openMedian, w.expandP95 || w.expandMedian);
-            if (bw) allMax.push(bw.openP95 || bw.openMedian, bw.expandP95 || bw.expandMedian);
-          });
-        });
-        const maxVal = Math.max(...allMax) * 1.05;
-
-        const phases = [
-          { label: 'open (Markdown → Tree → 1st frame)', labelZh: 'open（解析导入 → 首帧）', med: 'openMedian', p95: 'openP95' },
-          { label: 'collapse all', labelZh: 'collapse all（全局折叠）', med: 'collapseMedian', p95: 'collapseP95' },
-          { label: 'expand all', labelZh: 'expand all（全局展开）', med: 'expandMedian', p95: 'expandP95' },
-        ];
-
-        container.innerHTML = groups
-          .map((g) => {
-            const langs = ['zh', 'en'].filter((k) => g.currData?.[k]);
             return `
-              <div class="perf-subblock">
-                <h4 class="perf-subtitle">${esc(g.title)}</h4>
-                <div class="perf-wiki-grid">
-                  ${langs
-                    .map((lk) => {
-                      const w = g.currData[lk];
-                      const bw = g.baseData?.[lk];
+              <div class="bm-traj-card">
+                <div class="bm-traj-top">
+                  <span class="bm-traj-title">${esc(isZh ? card.zh : card.en)}</span>
+                  <div class="bm-traj-stat">
+                    <strong>${esc(fmt(currVal))}</strong>
+                    ${summaryBadge ? `<span class="bm-pill is-better">${esc(summaryBadge)}</span>` : ''}
+                  </div>
+                </div>
+                <svg viewBox="0 0 ${W} ${H}" class="bm-traj-svg" role="img" aria-label="${esc(isZh ? card.zh : card.en)}">
+                  <defs>
+                    <linearGradient id="bmGrad-${esc(card.id)}-${esc(cfg.locale)}" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--sl-color-accent)" stop-opacity="0.20" />
+                      <stop offset="100%" stop-color="var(--sl-color-accent)" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" class="bm-svg-base" />
+                  ${
+                    fpsY != null
+                      ? `<line x1="${padL}" y1="${fpsY.toFixed(1)}" x2="${W - padR}" y2="${fpsY.toFixed(1)}" class="bm-svg-fps" />
+                         <text x="${W - padR}" y="${(fpsY - 4).toFixed(1)}" text-anchor="end" class="bm-svg-fps-lbl">60 FPS (16.7ms)</text>`
+                      : ''
+                  }
+                  ${areaD ? `<path d="${areaD}" fill="url(#bmGrad-${esc(card.id)}-${esc(cfg.locale)})" />` : ''}
+                  ${coords.length >= 2 ? `<polyline points="${linePts}" fill="none" class="bm-svg-line" />` : ''}
+                  ${pts
+                    .map((p) => {
+                      const x = xOf(p.idx);
+                      const isCurr = p.r.version === state.version;
+                      return `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" class="bm-svg-x ${isCurr ? 'is-curr' : ''}">${esc(p.r.tag.replace('-rc.', 'rc'))}</text>`;
+                    })
+                    .join('')}
+                  ${coords
+                    .map((c) => {
+                      const isCurr = c.r.version === state.version;
+                      const isBase = c.r.version === state.compare && state.compare !== state.version;
+                      const lblY = c.y < padT + 14 ? c.y + 16 : c.y - 9;
                       return `
-                        <div class="perf-wiki-box">
-                          <div class="perf-wiki-head">
-                            <div>
-                              <code class="perf-wiki-name">${esc(w.dataset)}</code>
-                              <span class="perf-wiki-meta">
-                                ${w.sizeMib.toFixed(1)} MiB · ${w.nodes.toLocaleString()} ${isZh ? '节点' : 'nodes'}
-                                ${w.roots > 1 ? ` · ${w.roots.toLocaleString()} ${isZh ? '根' : 'roots'}` : ''}
-                              </span>
-                            </div>
-                            <div class="perf-wiki-badges">
-                              <span class="perf-stat-chip">${isZh ? '墙钟' : 'Wall'} ${w.wallMedianS.toFixed(2)} s</span>
-                              ${w.rssMib ? `<span class="perf-stat-chip">RSS ${w.rssMib.toLocaleString()} MiB</span>` : ''}
-                            </div>
-                          </div>
-                          <div class="perf-wiki-phases">
-                            ${phases
-                              .map((ph) => {
-                                const med = w[ph.med];
-                                const p95 = w[ph.p95];
-                                const bMed = bw?.[ph.med];
-                                const medW = scaleRatio(med, maxVal);
-                                const p95W = scaleRatio(p95, maxVal);
-                                const bW = scaleRatio(bMed, maxVal);
-                                return `
-                                  <div class="perf-wiki-phase">
-                                    <div class="perf-wiki-phase-top">
-                                      <span class="perf-wiki-phase-label">${esc(isZh ? ph.labelZh : ph.label)}</span>
-                                      <span class="perf-wiki-phase-nums">
-                                        <strong>${esc(fmtMs(med, true))}</strong>
-                                        <span class="muted">P95 ${esc(fmtMs(p95, true))}</span>
-                                        ${renderDeltaBadge(med, bMed)}
-                                      </span>
-                                    </div>
-                                    <div class="perf-bar-track is-compact">
-                                      <div class="perf-bar-p95" style="width:${Math.max(p95W, medW).toFixed(2)}%"
-                                           title="P95: ${esc(fmtMs(p95, true))}"></div>
-                                      <div class="perf-bar-fill" style="width:${Math.max(medW, 0.8).toFixed(2)}%">
-                                        <span class="perf-seg-engine" style="width:100%"></span>
-                                      </div>
-                                      ${
-                                        bMed != null
-                                          ? `<div class="perf-bar-ghost" style="width:${Math.max(bW, 0.8).toFixed(2)}%"
-                                                  title="${esc(base.tag)}: ${esc(fmtMs(bMed, true))}"></div>`
-                                          : ''
-                                      }
-                                    </div>
-                                  </div>
-                                `;
-                              })
-                              .join('')}
-                          </div>
-                        </div>
+                        <g class="bm-svg-pt ${isCurr ? 'is-curr' : ''} ${isBase ? 'is-base' : ''}"
+                           data-pick-ver="${esc(c.r.version)}" role="button" tabindex="0"
+                           aria-label="${esc(c.r.tag)}: ${esc(fmt(c.val))}">
+                          ${
+                            c.yP95 != null
+                              ? `<line x1="${c.x.toFixed(1)}" y1="${c.yP95.toFixed(1)}" x2="${c.x.toFixed(1)}" y2="${c.y.toFixed(1)}" class="bm-svg-p95" />
+                                 <line x1="${(c.x - 3.5).toFixed(1)}" y1="${c.yP95.toFixed(1)}" x2="${(c.x + 3.5).toFixed(1)}" y2="${c.yP95.toFixed(1)}" class="bm-svg-p95" />`
+                              : ''
+                          }
+                          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="13" fill="transparent" />
+                          ${isCurr ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8.5" class="bm-svg-halo" />` : ''}
+                          ${isBase ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" class="bm-svg-ring" />` : ''}
+                          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isCurr ? '4.8' : '3.8'}" class="bm-svg-dot" />
+                          <text x="${c.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" class="bm-svg-val">${esc(fmt(c.val))}</text>
+                        </g>
                       `;
                     })
                     .join('')}
-                </div>
+                </svg>
               </div>
             `;
           })
           .join('');
+
+        trajGrid.querySelectorAll<SVGGElement>('[data-pick-ver]').forEach((el) => {
+          const activate = () => {
+            const v = el.dataset.pickVer;
+            if (v && byVer.has(v)) {
+              state.version = v;
+              verSel.value = v;
+              if (state.compare === v) {
+                const idx = releases.findIndex((r: any) => r.version === v);
+                const fb = releases[idx + 1]?.version ?? 'none';
+                state.compare = fb;
+                cmpSel.value = fb;
+              }
+              renderAll();
+            }
+          };
+          el.addEventListener('click', activate);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activate();
+            }
+          });
+        });
       }
 
-      function renderCoreSuite(curr: any, base: any | null) {
-        const container = root.querySelector<HTMLElement>('[data-suite-body="core"]')!;
-        if (!curr.core) {
-          container.innerHTML = `<div class="perf-empty">${esc(
+      // 2. Render Unified 247k Desktop Ruler Chart
+      function renderDesktop(curr: any, base: any | null) {
+        const showBase = state.compare !== 'none' && state.compare !== state.version && base != null;
+
+        // Compute domain max across visible items
+        let maxMs = 650;
+        desktopGroups.forEach((g: any) => {
+          g.items.forEach((it: any) => {
+            const cm = readDesktopItem(curr, it);
+            const bm = showBase ? readDesktopItem(base, it) : null;
+            if (cm.total != null) maxMs = Math.max(maxMs, cm.total);
+            if (bm?.total != null) maxMs = Math.max(maxMs, bm.total);
+          });
+        });
+        maxMs *= 1.08;
+
+        const ticks = [1, 16.7, 100, 1000, 5000].filter((t) => t <= maxMs * 0.96);
+        const rulerHeader = `
+          <div class="bm-ruler-head">
+            <div class="bm-col-label">${isZh ? '交互场景' : 'Scenario'}</div>
+            <div class="bm-col-track bm-ruler-ticks">
+              ${ticks
+                .map((t) => {
+                  const p = rulerPct(t, maxMs);
+                  const isFps = Math.abs(t - 16.7) < 0.2;
+                  const lbl = isFps ? '16.7ms · 60fps' : t >= 1000 ? `${t / 1000}s` : `${t}ms`;
+                  return `<span class="bm-tick-lbl ${isFps ? 'is-fps' : ''}" style="left:${p.toFixed(2)}%">${lbl}</span>`;
+                })
+                .join('')}
+            </div>
+            <div class="bm-col-num">${esc(curr.tag)}</div>
+          </div>
+        `;
+
+        const gridLines = ticks
+          .map((t) => {
+            const p = rulerPct(t, maxMs);
+            const isFps = Math.abs(t - 16.7) < 0.2;
+            return `<i class="bm-gridline ${isFps ? 'is-fps' : ''}" style="left:${p.toFixed(2)}%"></i>`;
+          })
+          .join('');
+
+        const groupsHtml = desktopGroups
+          .map((g: any) => {
+            const rowsWithData = g.items.map((it: any) => ({
+              it,
+              cm: readDesktopItem(curr, it),
+              bm: showBase ? readDesktopItem(base, it) : null,
+            }));
+            const anyPresent = rowsWithData.some((r: any) => r.cm.total != null);
+            if (!anyPresent) return '';
+
+            return `
+              <div class="bm-group">
+                <div class="bm-group-title">${esc(isZh ? g.zh : g.en)}</div>
+                ${rowsWithData
+                  .map(({ it, cm, bm }: any) => {
+                    if (cm.total == null) return '';
+                    const totalPct = rulerPct(cm.total, maxMs);
+                    const syncPct = cm.sync != null ? rulerPct(cm.sync, maxMs) : totalPct;
+                    const extraPct = Math.max(0, totalPct - syncPct);
+                    const basePct = bm?.total != null ? rulerPct(bm.total, maxMs) : null;
+
+                    const primaryNum =
+                      (it.src === 'app_async' || it.src === 'ext_link') && cm.sync != null && cm.extra != null
+                        ? fmt(cm.sync)
+                        : fmt(cm.total);
+
+                    return `
+                      <div class="bm-row">
+                        <div class="bm-col-label">
+                          <span class="bm-row-name">${esc(isZh ? it.zh : it.en)}</span>
+                          <span class="bm-row-note">${esc(cm.breakdown)}</span>
+                        </div>
+                        <div class="bm-col-track">
+                          <div class="bm-track-canvas">
+                            ${gridLines}
+                            ${
+                              basePct != null && basePct > totalPct + 0.6
+                                ? `<span class="bm-shaved-line" style="left:${totalPct.toFixed(2)}%;width:${(basePct - totalPct).toFixed(2)}%"></span>`
+                                : ''
+                            }
+                            <div class="bm-bar-stack" style="width:${Math.max(totalPct, 0.7).toFixed(2)}%">
+                              <span class="bm-bar-sync" style="width:${totalPct > 0 ? ((syncPct / totalPct) * 100).toFixed(1) : '100'}%"></span>
+                              ${
+                                extraPct > 0.1
+                                  ? `<span class="bm-bar-async" style="width:${((extraPct / totalPct) * 100).toFixed(1)}%"></span>`
+                                  : ''
+                              }
+                            </div>
+                            ${
+                              basePct != null
+                                ? `<span class="bm-base-tick" style="left:${basePct.toFixed(2)}%" title="${esc(base.tag)}: ${esc(fmt(bm.total))}"></span>`
+                                : ''
+                            }
+                          </div>
+                        </div>
+                        <div class="bm-col-num">
+                          <span class="bm-num-main">${esc(primaryNum)}</span>
+                          ${deltaPill(cm.compareMetric, bm?.compareMetric, base?.tag)}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `;
+          })
+          .join('');
+
+        desktopBox.innerHTML = rulerHeader + groupsHtml;
+      }
+
+      // 3. Render ~100 MiB Wikipedia 2x2 Corpus Range Cards
+      function renderWiki(curr: any, base: any | null) {
+        if (!curr.wikiPublic && !curr.wikiDiscussion) {
+          wikiBox.innerHTML = `<div class="bm-empty">${esc(
             isZh
-              ? '该历史快照未单独归档 flowie-core 分档引擎数据（可切换至 v1.2.0 或 v1.2.0-rc.1 查看）。'
-              : 'Standalone flowie-core scale snapshots were not archived for this historical version (select v1.2.0 or v1.2.0-rc.1).'
+              ? '该早期基线快照尚未采集 ~100 MiB 维基百科套件（请切换至 v1.1.9 或更新版本查看）。'
+              : 'The ~100 MiB Wikipedia corpus suite was introduced in v1.1.9 (select v1.1.9 or newer).'
           )}</div>`;
           return;
         }
 
-        const showBase = state.compare !== 'none' && state.compare !== state.version && base?.core;
+        const showBase = state.compare !== 'none' && state.compare !== state.version && base != null;
+        const corpora: Array<{ tag: string; curr: any; base: any }> = [];
+        if (curr.wikiPublic?.zh)
+          corpora.push({
+            tag: isZh ? 'Wikimedia 公共中文' : 'Public Wikimedia ZH',
+            curr: curr.wikiPublic.zh,
+            base: showBase ? base?.wikiPublic?.zh : null,
+          });
+        if (curr.wikiPublic?.en)
+          corpora.push({
+            tag: isZh ? 'Wikimedia 公共英文' : 'Public Wikimedia EN',
+            curr: curr.wikiPublic.en,
+            base: showBase ? base?.wikiPublic?.en : null,
+          });
+        if (curr.wikiDiscussion?.zh)
+          corpora.push({
+            tag: isZh ? 'Discussion #34 中文' : 'Discussion #34 ZH',
+            curr: curr.wikiDiscussion.zh,
+            base: showBase ? base?.wikiDiscussion?.zh : null,
+          });
+        if (curr.wikiDiscussion?.en)
+          corpora.push({
+            tag: isZh ? 'Discussion #34 英文' : 'Discussion #34 EN',
+            curr: curr.wikiDiscussion.en,
+            base: showBase ? base?.wikiDiscussion?.en : null,
+          });
 
-        if (state.view === 'table') {
-          container.innerHTML = `
-            <div class="perf-table-wrap">
-              <table class="perf-table">
-                <thead>
-                  <tr>
-                    <th>${isZh ? '核心操作' : 'Operation'}</th>
-                    <th class="num">13,505 ${isZh ? '行' : 'rows'} (scale=5)</th>
-                    <th class="num">54,020 ${isZh ? '行' : 'rows'} (scale=20)</th>
-                    ${showBase ? `<th class="num">scale=20 ${isZh ? '变化' : 'Delta'}</th>` : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${coreRows
-                    .map((row: any) => {
-                      const c = curr.core?.[row.key];
-                      const b = base?.core?.[row.key];
-                      return `
-                        <tr>
-                          <td>
-                            <div class="perf-td-title">${esc(isZh ? row.zh : row.en)}</div>
-                            <div class="perf-td-sub">${esc(isZh ? row.subZh : row.subEn)}</div>
-                          </td>
-                          <td class="num">
-                            ${esc(fmtMs(c?.s5))}
-                            ${c?.noteS5 ? `<div class="perf-td-note">${esc(c.noteS5)}</div>` : ''}
-                          </td>
-                          <td class="num strong">
-                            ${esc(fmtMs(c?.s20))}
-                            ${c?.noteS20 ? `<div class="perf-td-note">${esc(c.noteS20)}</div>` : ''}
-                          </td>
-                          ${
-                            showBase
-                              ? `<td class="num">${renderDeltaBadge(c?.s20 ?? c?.s5, b?.s20 ?? b?.s5) || '—'}</td>`
-                              : ''
-                          }
-                        </tr>
-                      `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
-          return;
-        }
-
-        const vals: number[] = [20];
-        coreRows.forEach((row: any) => {
-          const c = curr.core?.[row.key];
-          const b = showBase ? base?.core?.[row.key] : null;
-          if (c?.s5 != null) vals.push(c.s5);
-          if (c?.s20 != null) vals.push(c.s20);
-          if (b?.s20 != null) vals.push(b.s20);
+        let maxMs = 1600;
+        corpora.forEach((c) => {
+          maxMs = Math.max(maxMs, c.curr.openP95 || c.curr.openMedian);
+          if (c.base) maxMs = Math.max(maxMs, c.base.openP95 || c.base.openMedian);
         });
-        const maxVal = Math.max(...vals) * 1.05;
+        maxMs *= 1.08;
 
-        container.innerHTML = `
-          <div class="perf-bar-list">
-            ${coreRows
-              .map((row: any) => {
-                const c = curr.core?.[row.key];
-                const b = showBase ? base?.core?.[row.key] : null;
-                const s5 = c?.s5 ?? null;
-                const s20 = c?.s20 ?? null;
-                const b20 = b?.s20 ?? null;
-                const w5 = scaleRatio(s5, maxVal);
-                const w20 = scaleRatio(s20, maxVal);
-                const wb20 = scaleRatio(b20, maxVal);
+        const phases = [
+          { en: 'open', zh: 'open', med: 'openMedian', p95: 'openP95' },
+          { en: 'collapse', zh: 'collapse', med: 'collapseMedian', p95: 'collapseP95' },
+          { en: 'expand', zh: 'expand', med: 'expandMedian', p95: 'expandP95' },
+        ];
 
-                const notes = [c?.noteS5 ? `s5: ${c.noteS5}` : '', c?.noteS20 ? `s20: ${c.noteS20}` : '']
-                  .filter(Boolean)
-                  .join(' · ');
-
+        wikiBox.innerHTML = `
+          <div class="bm-wiki-grid">
+            ${corpora
+              .map(({ tag, curr: w, base: bw }) => {
                 return `
-                  <div class="perf-bar-row">
-                    <div class="perf-bar-meta">
-                      <div class="perf-bar-title">${esc(isZh ? row.zh : row.en)}</div>
-                      <div class="perf-bar-sub">${esc(notes || (isZh ? row.subZh : row.subEn))}</div>
-                    </div>
-                    <div class="perf-bar-track-col is-paired">
-                      <div class="perf-bar-track is-mini" title="scale=5: ${esc(fmtMs(s5, true))}">
-                        ${
-                          s5 != null
-                            ? `<div class="perf-bar-fill" style="width:${Math.max(w5, 0.8).toFixed(2)}%">
-                                 <span class="perf-seg-s5" style="width:100%"></span>
-                               </div>`
-                            : ''
-                        }
+                  <div class="bm-wiki-card">
+                    <div class="bm-wiki-top">
+                      <div>
+                        <div class="bm-wiki-title-row">
+                          <code class="bm-wiki-file">${esc(w.dataset)}</code>
+                          <span class="bm-wiki-kind">${esc(tag)}</span>
+                        </div>
+                        <div class="bm-wiki-spec">
+                          ${w.sizeMib.toFixed(1)} MiB · ${w.nodes.toLocaleString()} ${isZh ? '节点' : 'nodes'} · ${w.roots.toLocaleString()} ${isZh ? '根' : w.roots === 1 ? 'root' : 'roots'}
+                        </div>
                       </div>
-                      <div class="perf-bar-track is-mini" title="scale=20: ${esc(fmtMs(s20, true))}">
-                        ${
-                          s20 != null
-                            ? `<div class="perf-bar-fill" style="width:${Math.max(w20, 0.8).toFixed(2)}%">
-                                 <span class="perf-seg-engine" style="width:100%"></span>
-                               </div>`
-                            : ''
-                        }
-                        ${
-                          b20 != null
-                            ? `<div class="perf-bar-ghost" style="width:${Math.max(wb20, 0.8).toFixed(2)}%"
-                                    title="${esc(base.tag)} scale=20: ${esc(fmtMs(b20, true))}"></div>`
-                            : ''
-                        }
+                      <div class="bm-wiki-chips">
+                        <span>${isZh ? '墙钟' : 'Wall'} <strong>${w.wallMedianS.toFixed(2)} s</strong></span>
+                        ${w.rssMib ? `<span>RSS <strong>${w.rssMib.toLocaleString()} MiB</strong></span>` : ''}
                       </div>
                     </div>
-                    <div class="perf-bar-nums">
-                      <span class="perf-val-pair">
-                        <span class="muted" title="scale=5">${esc(fmtMs(s5, true))}</span>
-                        <span class="sep">/</span>
-                        <strong title="scale=20">${esc(fmtMs(s20, true))}</strong>
-                      </span>
-                      ${renderDeltaBadge(s20 ?? s5, b?.s20 ?? b?.s5)}
+                    <div class="bm-wiki-bars">
+                      ${phases
+                        .map((ph) => {
+                          const med = w[ph.med];
+                          const p95 = w[ph.p95];
+                          const bMed = bw?.[ph.med] ?? null;
+                          const medPct = rulerPct(med, maxMs);
+                          const p95Pct = rulerPct(p95, maxMs);
+                          const bPct = bMed != null ? rulerPct(bMed, maxMs) : null;
+                          return `
+                            <div class="bm-wiki-row">
+                              <div class="bm-wiki-row-head">
+                                <span class="bm-wiki-ph">${esc(isZh ? ph.zh : ph.en)}</span>
+                                <span class="bm-wiki-nums">
+                                  <strong>${esc(fmt(med))}</strong>
+                                  <span class="bm-p95-txt">P95 ${esc(fmt(p95))}</span>
+                                  ${deltaPill(med, bMed, base?.tag)}
+                                </span>
+                              </div>
+                              <div class="bm-track-canvas is-sm">
+                                <span class="bm-whisker" style="width:${Math.max(p95Pct, medPct).toFixed(2)}%" title="P95: ${esc(fmt(p95))}"></span>
+                                <span class="bm-fill-solid" style="width:${Math.max(medPct, 0.8).toFixed(2)}%"></span>
+                                ${
+                                  bPct != null
+                                    ? `<span class="bm-base-tick" style="left:${bPct.toFixed(2)}%" title="${esc(base?.tag)}: ${esc(fmt(bMed))}"></span>`
+                                    : ''
+                                }
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
                     </div>
                   </div>
                 `;
@@ -1931,892 +879,910 @@ const payloadJson = JSON.stringify({
         `;
       }
 
+      // 4. Render Core Engine 4x Scaling Chart
+      function renderCore(curr: any, base: any | null) {
+        if (!curr.core) {
+          coreBox.innerHTML = `<div class="bm-empty is-flat">${esc(
+            isZh
+              ? '该历史版本未单独归档无 UI 核心引擎分档快照（请切换至 v1.2.0 或 v1.2.0-rc.1 查看）。'
+              : 'Headless core scaling snapshots were archived starting in v1.2.0-rc.1 (select v1.2.0 or v1.2.0-rc.1).'
+          )}</div>`;
+          return;
+        }
+
+        const showBase = state.compare !== 'none' && state.compare !== state.version && base?.core != null;
+        let maxMs = 950;
+        coreRows.forEach((r: any) => {
+          const c = curr.core?.[r.key];
+          const b = showBase ? base?.core?.[r.key] : null;
+          if (c?.s20) maxMs = Math.max(maxMs, c.s20);
+          if (b?.s20) maxMs = Math.max(maxMs, b.s20);
+        });
+        maxMs *= 1.08;
+
+        const ticks = [0.5, 5, 25, 150, 900].filter((t) => t <= maxMs * 0.98);
+        const gridLines = ticks
+          .map((t) => `<i class="bm-gridline" style="left:${rulerPct(t, maxMs).toFixed(2)}%"></i>`)
+          .join('');
+
+        coreBox.innerHTML = `
+          <div class="bm-ruler-head">
+            <div class="bm-col-label">${isZh ? '引擎阶段' : 'Engine Operation'}</div>
+            <div class="bm-col-track bm-ruler-ticks">
+              ${ticks
+                .map((t) => `<span class="bm-tick-lbl" style="left:${rulerPct(t, maxMs).toFixed(2)}%">${t}ms</span>`)
+                .join('')}
+            </div>
+            <div class="bm-col-num">1× → 4×</div>
+          </div>
+          ${coreRows
+            .map((row: any) => {
+              const c = curr.core?.[row.key];
+              if (!c) return '';
+              const b = showBase ? base?.core?.[row.key] : null;
+              const p5 = rulerPct(c.s5, maxMs);
+              const p20 = rulerPct(c.s20, maxMs);
+              const pb20 = b?.s20 != null ? rulerPct(b.s20, maxMs) : null;
+              const memNote = c.noteS20 || c.noteS5 || (isZh ? row.subZh : row.subEn);
+              return `
+                <div class="bm-row">
+                  <div class="bm-col-label">
+                    <span class="bm-row-name">${esc(isZh ? row.zh : row.en)}</span>
+                    <span class="bm-row-note">${esc(memNote)}</span>
+                  </div>
+                  <div class="bm-col-track">
+                    <div class="bm-paired-tracks">
+                      <div class="bm-track-canvas is-xs">
+                        ${gridLines}
+                        ${c.s5 != null ? `<span class="bm-fill-s5" style="width:${Math.max(p5, 0.8).toFixed(2)}%"></span>` : ''}
+                      </div>
+                      <div class="bm-track-canvas is-xs">
+                        ${gridLines}
+                        ${c.s20 != null ? `<span class="bm-fill-solid" style="width:${Math.max(p20, 0.8).toFixed(2)}%"></span>` : ''}
+                        ${
+                          pb20 != null
+                            ? `<span class="bm-base-tick" style="left:${pb20.toFixed(2)}%" title="${esc(base.tag)} (4×): ${esc(fmt(b.s20))}"></span>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bm-col-num">
+                    <span class="bm-pair-num">
+                      <span class="bm-muted">${esc(fmt(c.s5))}</span>
+                      <span class="bm-muted">→</span>
+                      <strong>${esc(fmt(c.s20))}</strong>
+                    </span>
+                    ${deltaPill(c.s20 ?? c.s5, b?.s20 ?? b?.s5, base?.tag)}
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        `;
+      }
+
       function renderAll() {
-        const curr = byVersion.get(state.version) || releases[0];
+        const curr = byVer.get(state.version) || releases[0];
         const base =
           state.compare !== 'none' && state.compare !== state.version
-            ? byVersion.get(state.compare) || null
+            ? byVer.get(state.compare) || null
             : null;
 
-        updateControlsUI();
-        renderBannerAndKpis(curr, base);
-        renderTrendChart();
-        renderAppSuite(curr, base);
-        renderExtSuite(curr, base);
-        renderWikiSuite(curr, base);
-        renderCoreSuite(curr, base);
+        commitEl.textContent = curr.commit;
+        summaryEl.textContent = curr.summary?.[langKey] ?? '';
+
+        const showBaseLeg = base != null;
+        root.querySelectorAll<HTMLElement>('[data-bm-leg-base]').forEach((el) => {
+          el.style.display = showBaseLeg ? '' : 'none';
+        });
+
+        renderTrajectories();
+        renderDesktop(curr, base);
+        renderWiki(curr, base);
+        renderCore(curr, base);
         syncUrl();
       }
 
-      versionSelect.addEventListener('change', () => {
-        state.version = versionSelect.value;
+      verSel.addEventListener('change', () => {
+        state.version = verSel.value;
         if (state.compare === state.version) {
           const idx = releases.findIndex((r: any) => r.version === state.version);
-          const fallback = releases[idx + 1]?.version ?? 'none';
-          state.compare = fallback;
-          compareSelect.value = fallback;
+          const fb = releases[idx + 1]?.version ?? 'none';
+          state.compare = fb;
+          cmpSel.value = fb;
         }
         renderAll();
       });
 
-      compareSelect.addEventListener('change', () => {
-        state.compare = compareSelect.value;
+      cmpSel.addEventListener('change', () => {
+        state.compare = cmpSel.value;
         renderAll();
-      });
-
-      scaleBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.scale = (btn.dataset.perfScale as 'log' | 'linear') || 'log';
-          renderAll();
-        });
-      });
-
-      viewBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.view = (btn.dataset.perfView as 'chart' | 'table') || 'chart';
-          renderAll();
-        });
-      });
-
-      suiteBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.suite = btn.dataset.suiteFilter || 'all';
-          updateControlsUI();
-          syncUrl();
-        });
-      });
-
-      trendPills.forEach((pill) => {
-        pill.addEventListener('click', () => {
-          state.trendMetric = pill.dataset.trendMetric || trendMetrics[0].id;
-          trendPills.forEach((p) => {
-            const active = p === pill;
-            p.classList.toggle('is-active', active);
-            p.setAttribute('aria-selected', active ? 'true' : 'false');
-          });
-          renderTrendChart();
-        });
       });
 
       renderAll();
     });
   }
 
-  initPerfDashboards();
-  document.addEventListener('astro:page-load', initPerfDashboards);
+  initBenchmarks();
+  document.addEventListener('astro:page-load', initBenchmarks);
 </script>
 
 <style is:global>
-  .perf-dashboard {
-    --perf-surface: var(--sl-color-bg-sidebar);
-    --perf-surface-elev: var(--sl-color-bg);
-    --perf-border: var(--sl-color-hairline-shade);
-    --perf-text: var(--flowie-nav-text);
-    --perf-muted: var(--flowie-nav-muted);
-    --perf-accent: var(--sl-color-accent);
-    --perf-accent-soft: var(--sl-color-accent-low);
-    --perf-render: #5b9aa9;
-    --perf-s5: #7c98a6;
-    --perf-better-bg: rgba(20, 133, 96, 0.13);
-    --perf-better-fg: #117a58;
-    --perf-slower-bg: rgba(196, 118, 22, 0.14);
-    --perf-slower-fg: #9c5b0b;
-    --perf-fps: #d27d2d;
+  .bm-root {
+    --bm-surface: var(--sl-color-bg-sidebar);
+    --bm-bg: var(--sl-color-bg);
+    --bm-track: var(--sl-color-bg-inline-code);
+    --bm-line: var(--sl-color-hairline-shade);
+    --bm-ink: var(--flowie-nav-text);
+    --bm-muted: var(--flowie-nav-muted);
+    --bm-accent: var(--sl-color-accent);
+    --bm-accent-low: var(--sl-color-accent-low);
+    --bm-s5: #7d96a3;
+    --bm-fps: #c87a28;
+    --bm-better-bg: rgba(21, 127, 92, 0.12);
+    --bm-better-fg: #127353;
+    --bm-slower-bg: rgba(188, 112, 20, 0.13);
+    --bm-slower-fg: #94550a;
 
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    margin: 1.25rem 0 1.75rem;
-    color: var(--perf-text);
+    gap: 32px;
+    margin: 1.25rem 0 2rem;
+    color: var(--bm-ink);
     font-family: var(--sl-font);
+    font-variant-numeric: tabular-nums;
   }
 
-  :root[data-theme='dark'] .perf-dashboard {
-    --perf-render: #2f7285;
-    --perf-s5: #5e7f8f;
-    --perf-better-bg: rgba(56, 189, 140, 0.16);
-    --perf-better-fg: #6ee7b7;
-    --perf-slower-bg: rgba(245, 158, 11, 0.16);
-    --perf-slower-fg: #fcd34d;
-    --perf-fps: #f59e0b;
+  :root[data-theme='dark'] .bm-root {
+    --bm-s5: #5a7887;
+    --bm-fps: #e59a3c;
+    --bm-better-bg: rgba(62, 196, 147, 0.15);
+    --bm-better-fg: #6ee7b7;
+    --bm-slower-bg: rgba(245, 158, 11, 0.15);
+    --bm-slower-fg: #fcd34d;
   }
 
-  .perf-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px 16px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    background: var(--perf-surface);
-    border: 1px solid var(--perf-border);
-  }
-
-  .perf-selectors,
-  .perf-toggles {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px;
-  }
-
-  .perf-field,
-  .perf-seg-group {
+  /* Single Sticky Top Strip */
+  .bm-bar {
+    position: sticky;
+    top: calc(var(--sl-nav-height, 60px) + 8px);
+    z-index: 8;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--bm-surface);
+    border: 1px solid var(--bm-line);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
   }
 
-  .perf-field-label {
-    font-size: 11.5px;
+  @media (max-width: 640px) {
+    .bm-bar {
+      position: static;
+    }
+  }
+
+  .bm-bar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+  }
+
+  .bm-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bm-ctl-label {
+    font-size: 12.5px;
     font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--perf-muted);
-    text-transform: uppercase;
+    color: var(--bm-muted);
+    white-space: nowrap;
   }
 
-  .perf-select {
+  .bm-select {
     appearance: none;
     -webkit-appearance: none;
     height: 34px;
     padding: 0 30px 0 11px;
     border-radius: 8px;
-    border: 1px solid var(--perf-border);
-    background-color: var(--perf-surface-elev);
-    background-image: linear-gradient(45deg, transparent 50%, var(--perf-muted) 50%),
-      linear-gradient(135deg, var(--perf-muted) 50%, transparent 50%);
-    background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
+    border: 1px solid var(--bm-line);
+    background-color: var(--bm-bg);
+    background-image: linear-gradient(45deg, transparent 50%, var(--bm-muted) 50%),
+      linear-gradient(135deg, var(--bm-muted) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 14px, calc(100% - 9px) 14px;
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
-    color: var(--perf-text);
+    color: var(--bm-ink);
     font: 600 13px/1 var(--sl-font);
     cursor: pointer;
+    transition: border-color 0.15s ease;
   }
 
-  .perf-select:focus-visible,
-  .perf-seg-btn:focus-visible,
-  .perf-pill:focus-visible,
-  .perf-suite-btn:focus-visible {
-    outline: 2px solid var(--perf-accent);
-    outline-offset: 1px;
+  .bm-select:hover,
+  .bm-select:focus-visible {
+    border-color: var(--bm-accent);
+    outline: none;
   }
 
-  .perf-seg {
-    display: inline-flex;
-    padding: 2px;
-    height: 34px;
-    border-radius: 8px;
-    background: var(--perf-surface-elev);
-    border: 1px solid var(--perf-border);
-  }
-
-  .perf-seg-btn {
-    border: 0;
-    background: transparent;
-    color: var(--perf-muted);
-    padding: 0 11px;
-    border-radius: 6px;
-    font: 600 12.5px/1 var(--sl-font);
-    cursor: pointer;
-    transition: background-color 0.14s, color 0.14s;
-  }
-
-  .perf-seg-btn.is-active {
-    background: var(--perf-accent);
-    color: #fff;
-  }
-
-  :root[data-theme='dark'] .perf-seg-btn.is-active {
-    color: #0e171c;
-  }
-
-  .perf-banner {
-    padding: 12px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--perf-border);
-    background: var(--perf-surface-elev);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .perf-banner-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    font-size: 12.5px;
-  }
-
-  .perf-tag-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--perf-accent-soft);
-    color: var(--perf-accent);
-    font: 700 12.5px/1.2 var(--sl-font-mono);
-  }
-
-  .perf-meta-item,
-  .perf-meta-hw {
-    color: var(--perf-muted);
-  }
-
-  .perf-meta-hw {
+  .bm-env-meta {
     margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 12px;
+    color: var(--bm-muted);
   }
 
-  @media (max-width: 640px) {
-    .perf-meta-hw {
+  .bm-env-meta code {
+    font: 600 11.5px/1.2 var(--sl-font-mono);
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--bm-track);
+    border: 1px solid var(--bm-line);
+  }
+
+  @media (max-width: 780px) {
+    .bm-env-meta {
       margin-left: 0;
       width: 100%;
     }
   }
 
-  .perf-commit {
-    font: 500 12px/1.2 var(--sl-font-mono);
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: var(--sl-color-bg-inline-code);
-    border: 1px solid var(--perf-border);
-    color: var(--perf-muted);
-  }
-
-  .perf-banner-summary {
+  .bm-summary {
     margin: 0;
     font-size: 13.5px;
     line-height: 1.5;
-    color: var(--perf-text);
+    color: var(--bm-ink);
+    opacity: 0.88;
   }
 
-  .perf-kpis {
+  /* Section Headers */
+  .bm-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bm-sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .bm-sec-title {
+    margin: 0;
+    font: 600 17px/1.3 var(--sl-font-display);
+    letter-spacing: -0.01em;
+    color: var(--bm-ink);
+  }
+
+  .bm-sec-sub {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--bm-muted);
+    max-width: 70ch;
+  }
+
+  .bm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    font-size: 12px;
+    color: var(--bm-muted);
+  }
+
+  .bm-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .bm-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .bm-dot.is-sync {
+    background: var(--bm-accent);
+  }
+
+  .bm-dot.is-async {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--bm-accent),
+      var(--bm-accent) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+    border: 1px solid var(--bm-accent);
+    opacity: 0.7;
+  }
+
+  .bm-dot.is-s5 {
+    background: var(--bm-s5);
+    opacity: 0.78;
+  }
+
+  .bm-dot.is-base {
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--bm-ink);
+    opacity: 0.65;
+  }
+
+  .bm-dot.is-fps {
+    width: 0;
+    height: 12px;
+    border-radius: 0;
+    border-left: 1.5px dashed var(--bm-fps);
+  }
+
+  /* 1. 2x2 Small-Multiples Trajectory Grid (One card level only, full rows) */
+  .bm-traj-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  @media (max-width: 900px) {
-    .perf-kpis {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 500px) {
-    .perf-kpis {
+  @media (max-width: 720px) {
+    .bm-traj-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .perf-kpi-card {
-    padding: 13px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--perf-border);
-    background: var(--perf-surface);
+  .bm-traj-card {
+    padding: 16px 18px 12px;
+    border-radius: 14px;
+    background: var(--bm-surface);
+    border: 1px solid var(--bm-line);
     display: flex;
     flex-direction: column;
-    gap: 5px;
-  }
-
-  .perf-kpi-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 6px;
-    min-height: 20px;
   }
 
-  .perf-kpi-label {
-    font-size: 12px;
+  .bm-traj-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .bm-traj-title {
+    font-size: 13.5px;
     font-weight: 600;
-    color: var(--perf-muted);
+    color: var(--bm-ink);
   }
 
-  .perf-kpi-value {
-    font: 700 21px/1.2 var(--sl-font-mono);
-    letter-spacing: -0.02em;
-    color: var(--perf-text);
-  }
-
-  .perf-kpi-sub {
-    font-size: 11.5px;
-    line-height: 1.35;
-    color: var(--perf-muted);
-  }
-
-  .perf-delta {
+  .bm-traj-stat {
     display: inline-flex;
     align-items: center;
-    padding: 2px 7px;
+    gap: 6px;
+    font: 700 14.5px/1.2 var(--sl-font-mono);
+  }
+
+  .bm-traj-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .bm-svg-base {
+    stroke: var(--bm-line);
+    stroke-width: 1;
+  }
+
+  .bm-svg-fps {
+    stroke: var(--bm-fps);
+    stroke-width: 1.1;
+    stroke-dasharray: 4 3;
+    opacity: 0.72;
+  }
+
+  .bm-svg-fps-lbl {
+    font: 600 9.5px/1 var(--sl-font-mono);
+    fill: var(--bm-fps);
+  }
+
+  .bm-svg-line {
+    stroke: var(--bm-accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bm-svg-p95 {
+    stroke: var(--bm-accent);
+    stroke-width: 1.2;
+    stroke-opacity: 0.45;
+  }
+
+  .bm-svg-x {
+    font: 500 10.5px/1 var(--sl-font-mono);
+    fill: var(--bm-muted);
+  }
+
+  .bm-svg-x.is-curr {
+    fill: var(--bm-accent);
+    font-weight: 700;
+  }
+
+  .bm-svg-pt {
+    cursor: pointer;
+  }
+
+  .bm-svg-dot {
+    fill: var(--bm-bg);
+    stroke: var(--bm-accent);
+    stroke-width: 2.2;
+  }
+
+  .bm-svg-pt.is-curr .bm-svg-dot {
+    fill: var(--bm-accent);
+  }
+
+  .bm-svg-halo {
+    fill: var(--bm-accent);
+    opacity: 0.18;
+  }
+
+  .bm-svg-ring {
+    fill: none;
+    stroke: var(--bm-ink);
+    stroke-opacity: 0.55;
+    stroke-width: 1.4;
+    stroke-dasharray: 2.5 2;
+  }
+
+  .bm-svg-val {
+    font: 600 10px/1 var(--sl-font-mono);
+    fill: var(--bm-muted);
+  }
+
+  .bm-svg-pt.is-curr .bm-svg-val {
+    fill: var(--bm-ink);
+    font-weight: 700;
+  }
+
+  /* 2 & 4. Flat Surface Ruler Table-Charts (Zero box-in-box!) */
+  .bm-surface {
+    border-radius: 14px;
+    background: var(--bm-surface);
+    border: 1px solid var(--bm-line);
+    overflow: hidden;
+  }
+
+  .bm-ruler-head,
+  .bm-row {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.15fr) minmax(200px, 1.6fr) minmax(118px, auto);
+    align-items: center;
+    gap: 14px;
+    padding: 9px 18px;
+  }
+
+  .bm-ruler-head {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--bm-line);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--bm-muted);
+  }
+
+  .bm-ruler-head .bm-col-num {
+    font-family: var(--sl-font-mono);
+  }
+
+  .bm-ruler-ticks {
+    position: relative;
+    height: 14px;
+  }
+
+  .bm-tick-lbl {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font: 500 10.5px/1.2 var(--sl-font-mono);
+    color: var(--bm-muted);
+    white-space: nowrap;
+  }
+
+  .bm-tick-lbl.is-fps {
+    color: var(--bm-fps);
+    font-weight: 700;
+  }
+
+  .bm-group + .bm-group {
+    border-top: 1px solid var(--bm-line);
+  }
+
+  .bm-group-title {
+    padding: 10px 18px 4px;
+    font: 700 11.5px/1.3 var(--sl-font);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--bm-muted);
+  }
+
+  .bm-row {
+    border-top: 1px solid rgba(127, 135, 148, 0.11);
+    transition: background-color 0.12s ease;
+  }
+
+  .bm-group > .bm-group-title + .bm-row {
+    border-top-color: transparent;
+  }
+
+  .bm-row:hover {
+    background: var(--flowie-nav-hover);
+  }
+
+  @media (max-width: 760px) {
+    .bm-ruler-head {
+      display: none;
+    }
+    .bm-row {
+      grid-template-columns: 1fr auto;
+      gap: 6px 10px;
+      padding: 11px 16px;
+    }
+    .bm-row .bm-col-track {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+
+  .bm-col-label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .bm-row-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--bm-ink);
+  }
+
+  .bm-row-note {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--bm-muted);
+  }
+
+  .bm-track-canvas {
+    position: relative;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--bm-track);
+    overflow: visible;
+  }
+
+  .bm-track-canvas.is-sm {
+    height: 11px;
+  }
+
+  .bm-track-canvas.is-xs {
+    height: 8px;
+  }
+
+  .bm-paired-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bm-gridline {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 0;
+    border-left: 1px dotted var(--bm-line);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bm-gridline.is-fps {
+    border-left: 1.5px dashed var(--bm-fps);
+    opacity: 0.72;
+    z-index: 3;
+  }
+
+  .bm-bar-stack {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: width 0.2s ease;
+  }
+
+  .bm-bar-sync,
+  .bm-fill-solid {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--bm-accent);
+    transition: width 0.2s ease;
+  }
+
+  .bm-bar-stack .bm-bar-sync {
+    border-radius: 0;
+  }
+
+  .bm-bar-async {
+    display: block;
+    height: 100%;
+    background-color: var(--bm-accent-low);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--bm-accent),
+      var(--bm-accent) 1.5px,
+      transparent 1.5px,
+      transparent 4.5px
+    );
+    opacity: 0.65;
+  }
+
+  .bm-fill-s5 {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--bm-s5);
+    opacity: 0.78;
+    transition: width 0.2s ease;
+  }
+
+  .bm-shaved-line {
+    position: absolute;
+    top: 50%;
+    height: 0;
+    border-top: 1.5px dotted var(--bm-muted);
+    opacity: 0.55;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .bm-base-tick {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2.5px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--bm-ink);
+    opacity: 0.68;
+    z-index: 4;
+  }
+
+  .bm-whisker {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--bm-accent);
+    opacity: 0.38;
+    z-index: 1;
+  }
+
+  .bm-whisker::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -3.5px;
+    width: 2px;
+    height: 9px;
+    border-radius: 1px;
+    background: var(--bm-accent);
+  }
+
+  .bm-fill-solid {
+    position: relative;
+    z-index: 2;
+  }
+
+  .bm-col-num {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .bm-num-main {
+    font: 700 13px/1.2 var(--sl-font-mono);
+    color: var(--bm-ink);
+  }
+
+  .bm-pair-num {
+    font: 500 12px/1.2 var(--sl-font-mono);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bm-muted {
+    color: var(--bm-muted);
+  }
+
+  .bm-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6.5px;
     border-radius: 999px;
     font: 700 11px/1.25 var(--sl-font-mono);
     white-space: nowrap;
   }
 
-  .perf-delta.is-better {
-    background: var(--perf-better-bg);
-    color: var(--perf-better-fg);
+  .bm-pill.is-better {
+    background: var(--bm-better-bg);
+    color: var(--bm-better-fg);
   }
 
-  .perf-delta.is-slower {
-    background: var(--perf-slower-bg);
-    color: var(--perf-slower-fg);
+  .bm-pill.is-slower {
+    background: var(--bm-slower-bg);
+    color: var(--bm-slower-fg);
   }
 
-  .perf-delta.is-neutral {
-    background: var(--sl-color-bg-inline-code);
-    color: var(--perf-muted);
+  .bm-pill.is-same {
+    background: var(--bm-track);
+    color: var(--bm-muted);
   }
 
-  .perf-card {
-    padding: 16px 18px;
-    border-radius: 12px;
-    border: 1px solid var(--perf-border);
-    background: var(--perf-surface);
+  /* 3. ~100 MiB Wikipedia 2x2 Cards (Direct on page bg, never nested inside another card!) */
+  .bm-wiki-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 760px) {
+    .bm-wiki-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bm-wiki-card {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--bm-surface);
+    border: 1px solid var(--bm-line);
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  .perf-card-head {
+  .bm-wiki-top {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px 16px;
-  }
-
-  .perf-card-title {
-    margin: 0;
-    font: 700 15.5px/1.3 var(--sl-font-display);
-    color: var(--perf-text);
-  }
-
-  .perf-card-desc {
-    margin: 4px 0 0;
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--perf-muted);
-    max-width: 68ch;
-  }
-
-  .perf-pill-bar,
-  .perf-suite-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .perf-pill,
-  .perf-suite-btn {
-    border: 1px solid var(--perf-border);
-    background: var(--perf-surface-elev);
-    color: var(--perf-muted);
-    padding: 6px 11px;
-    border-radius: 999px;
-    font: 600 12px/1.1 var(--sl-font);
-    cursor: pointer;
-    transition: border-color 0.14s, background-color 0.14s, color 0.14s;
-  }
-
-  .perf-pill:hover,
-  .perf-suite-btn:hover {
-    color: var(--perf-text);
-    border-color: var(--perf-accent);
-  }
-
-  .perf-pill.is-active,
-  .perf-suite-btn.is-active {
-    background: var(--perf-accent-soft);
-    border-color: var(--perf-accent);
-    color: var(--perf-accent);
-  }
-
-  .perf-trend-stage {
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .perf-trend-svg {
-    width: 100%;
-    min-width: 480px;
-    height: auto;
-    display: block;
-  }
-
-  .perf-svg-axis {
-    stroke: var(--perf-border);
-    stroke-width: 1.2;
-  }
-
-  .perf-svg-grid {
-    stroke: var(--perf-border);
-    stroke-width: 1;
-    stroke-dasharray: 2 3;
-  }
-
-  .perf-svg-fps {
-    stroke: var(--perf-fps);
-    stroke-width: 1.15;
-    stroke-dasharray: 5 4;
-    opacity: 0.78;
-  }
-
-  .perf-svg-tick {
-    font: 500 10.5px/1 var(--sl-font-mono);
-    fill: var(--perf-muted);
-  }
-
-  .perf-svg-tick.is-fps {
-    fill: var(--perf-fps);
-    font-weight: 700;
-  }
-
-  .perf-svg-line {
-    stroke: var(--perf-accent);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .perf-svg-xlabel {
-    font: 600 11.5px/1 var(--sl-font-mono);
-    fill: var(--perf-muted);
-  }
-
-  .perf-svg-xlabel.is-curr {
-    fill: var(--perf-accent);
-    font-weight: 700;
-  }
-
-  .perf-svg-node {
-    cursor: pointer;
-  }
-
-  .perf-svg-hit {
-    fill: transparent;
-  }
-
-  .perf-svg-dot {
-    fill: var(--perf-surface-elev);
-    stroke: var(--perf-accent);
-    stroke-width: 2.4;
-    transition: transform 0.14s;
-  }
-
-  .perf-svg-node.is-curr .perf-svg-dot {
-    fill: var(--perf-accent);
-  }
-
-  .perf-svg-halo {
-    fill: var(--perf-accent);
-    opacity: 0.18;
-  }
-
-  .perf-svg-base-ring {
-    fill: none;
-    stroke: var(--perf-muted);
-    stroke-width: 1.5;
-    stroke-dasharray: 3 2;
-  }
-
-  .perf-svg-val {
-    font: 700 11px/1 var(--sl-font-mono);
-    fill: var(--perf-text);
-  }
-
-  .perf-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 8px 12px;
-    font-size: 11.5px;
-    color: var(--perf-muted);
   }
 
-  .perf-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-  }
-
-  .perf-swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    display: inline-block;
-  }
-
-  .perf-swatch.sw-engine {
-    background: var(--perf-accent);
-  }
-
-  .perf-swatch.sw-render {
-    background: var(--perf-render);
-    opacity: 0.72;
-  }
-
-  .perf-swatch.sw-s5 {
-    background: var(--perf-s5);
-    opacity: 0.7;
-  }
-
-  .perf-swatch.sw-p95 {
-    background: var(--perf-accent);
-    opacity: 0.25;
-    border: 1px solid var(--perf-accent);
-  }
-
-  .perf-swatch.sw-compare {
-    background: transparent;
-    border: 1.5px dashed var(--perf-muted);
-  }
-
-  .perf-swatch.sw-fps {
-    width: 0;
-    height: 11px;
-    border-radius: 0;
-    border-left: 2px dashed var(--perf-fps);
-  }
-
-  .perf-bar-list {
+  .bm-wiki-title-row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 8px;
   }
 
-  .perf-bar-row {
-    display: grid;
-    grid-template-columns: minmax(210px, 1.15fr) minmax(180px, 1.45fr) minmax(135px, auto);
-    align-items: center;
-    gap: 12px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--perf-surface-elev);
-    border: 1px solid var(--perf-border);
+  .bm-wiki-file {
+    font: 700 13.5px/1.2 var(--sl-font-mono);
+    color: var(--bm-ink);
   }
 
-  .perf-bar-row.is-missing {
-    opacity: 0.58;
-  }
-
-  @media (max-width: 780px) {
-    .perf-bar-row {
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-  }
-
-  .perf-bar-title {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--perf-text);
-  }
-
-  .perf-bar-sub {
+  .bm-wiki-kind {
     font-size: 11.5px;
-    line-height: 1.35;
-    color: var(--perf-muted);
-    margin-top: 1px;
+    font-weight: 600;
+    color: var(--bm-muted);
   }
 
-  .perf-bar-track-col {
+  .bm-wiki-spec {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--bm-muted);
+  }
+
+  .bm-wiki-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font: 500 11.5px/1.3 var(--sl-font-mono);
+    color: var(--bm-muted);
+  }
+
+  .bm-wiki-chips strong {
+    color: var(--bm-ink);
+  }
+
+  .bm-wiki-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bm-wiki-row {
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .perf-bar-track {
-    position: relative;
-    height: 16px;
-    border-radius: 5px;
-    background: var(--sl-color-bg-inline-code);
-    overflow: hidden;
-  }
-
-  .perf-bar-track.is-mini {
-    height: 10px;
-  }
-
-  .perf-bar-track.is-compact {
-    height: 13px;
-  }
-
-  .perf-fps-line {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    border-left: 1.5px dashed var(--perf-fps);
-    opacity: 0.72;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  .perf-bar-fill {
-    position: relative;
-    z-index: 2;
-    height: 100%;
+  .bm-wiki-row-head {
     display: flex;
-    border-radius: 4px;
-    overflow: hidden;
-    transition: width 0.22s ease;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    font-size: 12px;
   }
 
-  .perf-seg-engine {
-    height: 100%;
-    background: var(--perf-accent);
+  .bm-wiki-ph {
+    color: var(--bm-muted);
+    font-family: var(--sl-font-mono);
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .perf-seg-render {
-    height: 100%;
-    background: var(--perf-render);
-    opacity: 0.72;
-  }
-
-  .perf-seg-s5 {
-    height: 100%;
-    background: var(--perf-s5);
-    opacity: 0.72;
-  }
-
-  .perf-bar-p95 {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 0;
-    z-index: 1;
-    border-radius: 4px;
-    background: var(--perf-accent);
-    opacity: 0.24;
-    border-right: 2px solid var(--perf-accent);
-  }
-
-  .perf-bar-ghost {
-    position: absolute;
-    inset: 1px auto 1px 0;
-    z-index: 2;
-    border-radius: 4px;
-    border: 1.5px dashed var(--perf-muted);
-    background: rgba(127, 135, 148, 0.1);
-    pointer-events: auto;
-  }
-
-  .perf-bar-nums {
-    display: flex;
+  .bm-wiki-nums {
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
-    font-family: var(--sl-font-mono);
-  }
-
-  @media (max-width: 780px) {
-    .perf-bar-nums {
-      justify-content: flex-start;
-    }
-  }
-
-  .perf-val-main {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--perf-text);
-  }
-
-  .perf-val-base {
-    font-size: 11px;
-    color: var(--perf-muted);
-  }
-
-  .perf-val-pair {
-    font-size: 12.5px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .perf-val-pair .sep,
-  .muted {
-    color: var(--perf-muted);
-  }
-
-  .perf-subblock {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .perf-subblock + .perf-subblock {
-    margin-top: 6px;
-    padding-top: 12px;
-    border-top: 1px solid var(--perf-border);
-  }
-
-  .perf-subtitle {
-    margin: 0;
-    font: 600 13.5px/1.35 var(--sl-font);
-    color: var(--perf-text);
-  }
-
-  .perf-wiki-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  @media (max-width: 820px) {
-    .perf-wiki-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .perf-wiki-box {
-    padding: 12px 13px;
-    border-radius: 10px;
-    background: var(--perf-surface-elev);
-    border: 1px solid var(--perf-border);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .perf-wiki-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 10px;
-  }
-
-  .perf-wiki-name {
-    font: 700 13px/1.2 var(--sl-font-mono);
-    color: var(--perf-text);
-  }
-
-  .perf-wiki-meta {
-    display: block;
-    font-size: 11.5px;
-    color: var(--perf-muted);
-    margin-top: 2px;
-  }
-
-  .perf-wiki-badges {
-    display: flex;
-    flex-wrap: wrap;
     gap: 5px;
-  }
-
-  .perf-stat-chip {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--sl-color-bg-inline-code);
-    border: 1px solid var(--perf-border);
-    font: 600 11px/1.3 var(--sl-font-mono);
-    color: var(--perf-muted);
-  }
-
-  .perf-wiki-phases {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .perf-wiki-phase {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .perf-wiki-phase-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 12px;
-  }
-
-  .perf-wiki-phase-label {
-    color: var(--perf-muted);
-    font-weight: 500;
-  }
-
-  .perf-wiki-phase-nums {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     font-family: var(--sl-font-mono);
     font-size: 12px;
   }
 
-  .perf-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border-radius: 8px;
-    border: 1px solid var(--perf-border);
-    background: var(--perf-surface-elev);
-  }
-
-  .perf-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
-  .perf-table th,
-  .perf-table td {
-    padding: 8px 11px;
-    border-bottom: 1px solid var(--perf-border);
-    text-align: left;
-    vertical-align: middle;
-  }
-
-  .perf-table thead th {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--perf-muted);
-    background: var(--sl-color-bg-inline-code);
+  .bm-wiki-nums strong,
+  .bm-p95-txt {
     white-space: nowrap;
   }
 
-  .perf-table tbody tr:last-child td {
-    border-bottom: 0;
+  .bm-p95-txt {
+    color: var(--bm-muted);
+    font-size: 11px;
   }
 
-  .perf-table th.num,
-  .perf-table td.num {
-    text-align: right;
-    font-family: var(--sl-font-mono);
-    white-space: nowrap;
+  .bm-empty {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--bm-surface);
+    border: 1px dashed var(--bm-line);
+    color: var(--bm-muted);
+    font-size: 13.5px;
   }
 
-  .perf-table td.strong {
-    font-weight: 700;
+  .bm-empty.is-flat {
+    border: 0;
+    border-radius: 0;
   }
 
-  .perf-td-title {
-    font-weight: 600;
-    color: var(--perf-text);
-  }
-
-  .perf-td-sub,
-  .perf-td-note {
-    font-size: 11.5px;
-    color: var(--perf-muted);
-    margin-top: 1px;
-  }
-
-  .perf-empty {
-    padding: 16px;
-    border-radius: 8px;
-    border: 1px dashed var(--perf-border);
-    background: var(--perf-surface-elev);
-    color: var(--perf-muted);
-    font-size: 13px;
-    line-height: 1.5;
+  @media (prefers-reduced-motion: reduce) {
+    .bm-bar-stack,
+    .bm-bar-sync,
+    .bm-fill-solid,
+    .bm-fill-s5,
+    .bm-row {
+      transition: none;
+    }
   }
 </style>

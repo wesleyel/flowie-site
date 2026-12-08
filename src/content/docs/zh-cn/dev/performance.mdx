@@ -1,65 +1,35 @@
 ---
-title: 性能架构与基准测试
-description: 了解 Flowie 在 GPUI 上如何让数十万级节点大纲保持流畅，并通过多版本交互式图表对比核心引擎、桌面端交互与百兆维基百科语料的实测数据。
+title: 性能基准测试
+description: Flowie 在 Apple M4 上的多版本交互式实测基准：涵盖 247,001 节点 GPUI 桌面交互、100 MiB（74 万节点）维基百科真实语料以及核心引擎 4 倍规模扩展性。
 ---
 
 import PerformanceDashboard from '../../../../components/PerformanceDashboard.astro';
 
-Flowie 从底层设计上就面向超大规模单一知识库：即使单个大纲累积到数十万条目，缩放进入任意子树、全局折叠展开与实时搜索依然保持即时响应，无需拆分文件。
+本页汇总各发版周期在同一台基准机器上的端到端实测数据。关于支撑这些指标的底层数据结构与 16.7 ms 帧预算设计（`scrollmap`、`midrank`、`treeloom`、`outlinemd`、`mathglyph` 及 GPUI 视口虚拟化），请参阅[性能架构](/zh-cn/dev/architecture/)。
 
-## 为什么超大规模大纲依然流畅
+## 测试环境与口径
 
-### 基于 GPUI 的视口级 GPU 渲染
+- **基准硬件与工具链**：Apple M4（10 核 CPU，16 GB 统一内存），macOS，`rustc 1.98.1 --release --locked`，`hyperfine 2.0.0`。
+- **内存统计口径**：**Rust 活跃堆内存**通过 `CountingAllocator` 仅统计 `Tree` / `Workspace` 的实时堆分配；**峰值 RSS**（`memory_peak_resident`）统计整进程常驻内存（含 Metal/GPU 缓冲区、字体缓存与 SQLite 页缓存）。
+- **端到端计时口径**：冷启动从打开磁盘 SQLite 数据库（或原始 Markdown 文件）一直计至首帧 GPUI 窗口上屏；百兆维基百科套件对每组语料独立冷启进程采样 **20 次正式运行 + 2 次预热**（背景详见 [Discussion #34](https://github.com/wesleyel/flowie/discussions/34)）。
 
-Flowie 通过 [GPUI](https://gpui.rs)（经由 [gpui-kit](https://crates.io/crates/gpui-kit)）原生调用 GPU 渲染。无论主编辑区还是 1.9 万项以上的侧边栏，每一帧都只对当前视口内可见行做排版与绘制，而不会遍历整棵文档树。多行复杂 LaTeX 公式通过 [`mathglyph`](https://crates.io/crates/mathglyph) 直接编译为矢量字形并支持输入期容错预览；无论页面有 50 行还是 24.7 万行，稳态视口渲染耗时均保持在约 2–6 ms。
-
-### 基于 Fenwick 树的精确虚拟列表高度映射（`scrollmap`）
-
-大纲条目高度各不相同（自动换行段落、标题、代码块、跨行 LaTeX 公式与图片）。Flowie 使用 [`scrollmap`](https://crates.io/crates/scrollmap)（`HeightMap`）以整数毫像素（milli-pixel）记录每一行高度，并借助树状数组（Fenwick Tree）维护前缀和：
-
-- 前缀和查询与滚动偏移定位复杂度均为 `O(log N)`，彻底消除 `f32` 浮点累加漂移，即便在 25 万～74 万行深层滚动与跨级缩放还原时依然零漂移。
-- 初始排版遵循首屏优先帧预算，先用快速估算高度出首帧，再在空闲帧渐进细化真实行高，避免冷启动或整页展开卡顿。
-
-### 扁平 Arena + 分数索引（`treeloom` + `midrank`）与后台 SQLite 持久化
-
-文档核心模型使用 [`treeloom`](https://crates.io/crates/treeloom) 的扁平内存 Arena 存储节点，并用 [`midrank`](https://crates.io/crates/midrank) 分数索引维护兄弟节点顺序：
-
-- 创建、移动、缩进与删除等结构性编辑直接原地修改内存 Arena，无需重排兄弟节点索引。
-- 撤销与重做采用紧凑增量快照（1.3 万～5.4 万行批量操作仅占约 0.6–2.6 MB）配合 UI 增量拓扑同步，避免整树深拷贝或全量重建。
-- 变更脏页在后台按批次异步写入 SQLite WAL 数据库，打字与导航完全不阻塞于磁盘 I/O。
-
-### 线性流式编解码（`outlinemd`）与非阻塞检索 / 查询索引
-
-Markdown、制表符缩进文本与 OPML 2.0 导入导出由 [`outlinemd`](https://crates.io/crates/outlinemd) 单遍 `O(N)` 流式完成，并支持容器作用域左对齐 `$$` 跨行公式围栏。页内过滤（<kbd>⌘F</kbd>）、快速跳转（<kbd>⌘K</kbd>）、`[[` 双链补全与内联 `{{query}}` 查询块结合后台异步分批扫描与增量分词索引，在 24.7 万条中英文混排节点下按键同步耗时仅 `0.3–3.6 ms`。
-
-## 测试环境与方法
-
-以下全部版本快照均在同一台机器与统一口径下采集：
-
-- **硬件与系统**：Apple M4（10 核 CPU，16 GB 统一内存），macOS
-- **工具链与测量器**：`rustc 1.98.1`、`hyperfine 2.0.0`、Release 构建（`--locked`）
-- **内存统计口径**：区分 **Rust 活跃堆内存**（通过 `CountingAllocator` 仅统计 `Tree` / `Workspace` 的实时堆分配）与 **操作系统整进程峰值常驻内存**（`memory_peak_resident`，包含 GPU/Metal 缓冲区、字体缓存与 SQLite 页缓存）。
-- **冷启动耗时**：从磁盘打开 SQLite 数据库（或读取 Markdown）一直计至绘制出第一帧 GPUI 窗口画面。
-
-## 交互式实测基准
-
-可在下方切换任意发版快照或选择历史基线并排对比（包括 [Discussion #34](https://github.com/wesleyel/flowie/discussions/34) 优化前的 `v1.1.8` 同机基线），也可切换 **对数 / 线性** 坐标轴或 **数据表格** 视图。
+## 实测数据
 
 <PerformanceDashboard locale="zh-cn" />
 
 ## 在本地复现与更新发版快照
 
-请先参考[从源码编译](/zh-cn/dev/building/)配置好 Rust 工具链。若需运行端到端维基百科大纲基准与发版采集脚本，请额外安装 Python 3、[`just`](https://github.com/casey/just) 与 [`hyperfine`](https://github.com/sharkdp/hyperfine)。
+请先参考[从源码编译](/zh-cn/dev/building/)配置好 Rust 工具链；运行维基百科套件与发版快照采集脚本需额外安装 Python 3、[`just`](https://github.com/casey/just) 与 [`hyperfine`](https://github.com/sharkdp/hyperfine)。
 
 ```bash
-# 1. 核心引擎与 SQLite 基准（默认 scale=5：13,505 行）
+# 1. 无 UI 核心引擎与 SQLite 分档扩展基准（13,505 行 vs 54,020 行）
 just bench-core
-FLOWIE_BENCH_SCALE=20 just bench-core   # scale=20：54,020 行
+FLOWIE_BENCH_SCALE=20 just bench-core
 
-# 2. GPUI 桌面端交互基准（247,001 个中英文节点，含 Discussion #34 扩展套件）
+# 2. 247,001 节点 GPUI 桌面端全链路交互基准（super_outline）
 just bench-app
 
-# 3. 端到端 ~100 MiB Wikimedia 公共语料基准（自动拉取固定的 2023 年 11 月语料）
+# 3. ~100 MiB Wikimedia 公共语料端到端基准（hyperfine 20 次冷进程）
 just bench-wiki
 
 # 4. 使用自定义的中文 / 英文 Markdown 语料运行维基百科基准
@@ -69,4 +39,4 @@ python3 scripts/bench/wikipedia.py <zh.md> <en.md>
 just bench-record 1.2.0
 ```
 
-每次维基百科基准运行都会将输入文件 SHA-256 哈希、节点统计、`wall-clock.json` 与各阶段中位数 / P95 指标写入 `target/bench-data/results/`。提交至主仓 `docs/dev/benchmarks.json` 的版本快照会在官网构建时通过 `scripts/sync-upstream.mjs` 自动同步至本页图表。
+每次维基百科基准运行都会将输入文件 SHA-256 哈希、节点统计、`wall-clock.json` 与各阶段中位数 / P95 指标写入 `target/bench-data/results/`。提交至主仓 `docs/dev/benchmarks.json` 的版本快照会在官网构建时自动同步至上方图表。

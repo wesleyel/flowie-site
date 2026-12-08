@@ -74,9 +74,9 @@ scripts/release/build-web.sh      # builds WASM pkg + static site in web/dist
 
 Serve `web/dist` over HTTPS or `localhost` (or `flowie-server serve --web web/dist`). For live frontend development, `cd web && npm run dev` proxies `/v1/` to a local `flowie-server`.
 
-## Benchmarks
+## Architecture & benchmarks
 
-For architecture details, measured core/UI/100 MiB Wikipedia benchmark numbers, and local benchmark commands (`just bench-core`, `just bench-app`, `just bench-wiki`), see [Performance & Benchmarks](/dev/performance/).
+For Flowie's 16.7 ms GPUI frame-budget design and standalone crates, see [Performance Architecture](/dev/architecture/). For interactive multi-release Apple M4 measurements and local benchmark commands (`just bench-core`, `just bench-app`, `just bench-wiki`, `just bench-record`), see [Benchmarks](/dev/performance/).
 
 ## Local CI checks
 
@@ -89,10 +89,10 @@ RUSTFLAGS="-D warnings" cargo test --workspace --locked
 scripts/ci/check-formats.sh
 scripts/ci/check-crates.sh
 scripts/release/release-notes.sh --check
-cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
+cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p outlinemd -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
 scripts/ci/wasm-check.sh
 ```
 
-`scripts/ci/check-crates.sh` validates the four standalone crates (`midrank`, `mathglyph`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
+`scripts/ci/check-crates.sh` validates the five standalone crates (`midrank`, `mathglyph`, `outlinemd`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
 
 After a `gpui-kit` bump, `scripts/ci/check-gpui-patches.sh --check` diffs `third_party/gpui-pre-*` against upstream. Also useful: `cargo run -p mathglyph --features gpui --example math_demo` (math playground) and `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` (translation coverage).
