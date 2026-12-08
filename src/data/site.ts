@@ -3,6 +3,7 @@ export type LocaleKey = 'en' | 'zh';
 export const SITE = {
   url: 'https://flowie.org',
   appStoreUrl: 'https://apps.apple.com/app/id6835913837',
+  appStoreUrlZh: 'https://apps.apple.com/cn/app/id6835913837',
   githubUrl: 'https://github.com/wesleyel/flowie',
   githubRepo: 'wesleyel/flowie',
   discussionsUrl: 'https://github.com/wesleyel/flowie/discussions',
@@ -10,6 +11,10 @@ export const SITE = {
   email: 'wesleyel@icloud.com',
   copyright: '© 2026 Wesley Yang',
 } as const;
+
+export function appStoreUrl(locale: LocaleKey): string {
+  return locale === 'zh' ? SITE.appStoreUrlZh : SITE.appStoreUrl;
+}
 
 export function localePrefix(locale: LocaleKey): string {
   return locale === 'zh' ? '/zh-cn' : '';
@@ -519,7 +524,7 @@ export const SUPPORT = {
       },
       {
         q: 'Flowie 支持哪些平台？',
-        a: 'Mac、iPhone 与 iPad（<a href="https://apps.apple.com/app/id6835913837">App Store</a> 通用买断版，内置 iCloud 同步），macOS 开源版（Homebrew / GitHub），Windows、Linux 和<a href="/app/">浏览器</a>预览版，以及用于自建同步的 Docker 镜像。详见<a href="/zh-cn/download/">下载页</a>。',
+        a: 'Mac、iPhone 与 iPad（<a href="https://apps.apple.com/cn/app/id6835913837">App Store</a> 通用买断版，内置 iCloud 同步），macOS 开源版（Homebrew / GitHub），Windows、Linux 和<a href="/app/">浏览器</a>预览版，以及用于自建同步的 Docker 镜像。详见<a href="/zh-cn/download/">下载页</a>。',
       },
       {
         q: '笔记保存在哪里？怎么备份？',
@@ -543,7 +548,7 @@ export const SUPPORT = {
       },
       {
         q: 'Flowie 是免费开源的吗？',
-        a: '是的，以 GPL-3.0-or-later 协议开源，可从<a href="/zh-cn/download/">下载页</a>、Homebrew（<code>brew install --cask wesleyel/tap/flowie</code>）、<a href="/app/">浏览器预览版</a>或<a href="/zh-cn/dev/building/">源码编译</a>免费使用。<a href="https://apps.apple.com/app/id6835913837">App Store</a> 版为一次买断（无订阅，Mac、iPhone 与 iPad 通用），包含 iCloud 同步并支持后续开发。',
+        a: '是的，以 GPL-3.0-or-later 协议开源，可从<a href="/zh-cn/download/">下载页</a>、Homebrew（<code>brew install --cask wesleyel/tap/flowie</code>）、<a href="/app/">浏览器预览版</a>或<a href="/zh-cn/dev/building/">源码编译</a>免费使用。<a href="https://apps.apple.com/cn/app/id6835913837">App Store</a> 版为一次买断（无订阅，Mac、iPhone 与 iPad 通用），包含 iCloud 同步并支持后续开发。',
       },
     ],
   },

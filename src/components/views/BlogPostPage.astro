@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
-import { SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { SITE, appStoreUrl, localizedPath, type LocaleKey } from '../../data/site';
 import { formatPostDate, type ResolvedBlogPost } from '../../lib/blog';
 
 interface Props {
@@ -108,7 +108,7 @@ const jsonLd = {
     <div class="blog-colophon-actions">
       <a
         class="btn btn-primary btn-sm"
-        href={SITE.appStoreUrl}
+        href={appStoreUrl(locale)}
         data-umami-event="appstore-download"
         data-umami-event-source={`blog-${post.slugId}`}
       >

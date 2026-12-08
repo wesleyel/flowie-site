@@ -2,7 +2,7 @@
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
 import TerminalFrame from '../TerminalFrame.astro';
-import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { I18N, SITE, appStoreUrl, localizedPath, type LocaleKey } from '../../data/site';
 import { listPostsForLocale } from '../../lib/blog';
 
 interface Props {
@@ -238,7 +238,7 @@ const jsonLd = {
           </a>
           <a
             class="btn btn-secondary"
-            href={SITE.appStoreUrl}
+            href={appStoreUrl(locale)}
             data-umami-event="appstore-download"
             data-umami-event-source="home-hero"
           >
@@ -353,7 +353,7 @@ const jsonLd = {
         ))}
 
         <div class="platform-pills" aria-label={isZh ? '支持平台' : 'Supported platforms'}>
-          <a class="plat-pill" href={SITE.appStoreUrl} data-umami-event="appstore-download" data-umami-event-source="home-pills">
+          <a class="plat-pill" href={appStoreUrl(locale)} data-umami-event="appstore-download" data-umami-event-source="home-pills">
             <Icon name="apple" />
             <span>{isZh ? 'App Store（Mac · iPhone · iPad）' : 'App Store (Mac · iPhone · iPad)'}</span>
           </a>

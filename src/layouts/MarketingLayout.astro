@@ -1,7 +1,7 @@
 ---
 import '../styles/marketing.css';
 import Icon from '../components/Icon.astro';
-import { I18N, SITE, localizedPath, type LocaleKey } from '../data/site';
+import { I18N, SITE, appStoreUrl, localizedPath, type LocaleKey } from '../data/site';
 
 interface Props {
   locale: LocaleKey;
@@ -141,7 +141,7 @@ const isBlogRoute = routePath === '/blog/' || routePath.startsWith('/blog/');
               <li><a href="/app/">{t.web_app}</a></li>
               <li><a href={SITE.ghcrUrl}>{t.docker_ghcr}</a></li>
               <li><a href={`${SITE.githubUrl}/releases`}>{t.github_releases}</a></li>
-              <li><a href={SITE.appStoreUrl}>{t.app_store}</a></li>
+              <li><a href={appStoreUrl(locale)}>{t.app_store}</a></li>
             </ul>
           </div>
           <div>

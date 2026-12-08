@@ -2,7 +2,7 @@
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
 import TerminalFrame from '../TerminalFrame.astro';
-import { I18N, SITE, localizedPath, type LocaleKey } from '../../data/site';
+import { I18N, SITE, appStoreUrl, localizedPath, type LocaleKey } from '../../data/site';
 import { loadStaticReleases } from '../../lib/changelog';
 
 interface Props {
@@ -87,7 +87,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
         <div class="dl-track-actions">
           <a
             class="btn btn-primary btn-sm"
-            href={SITE.appStoreUrl}
+            href={appStoreUrl(locale)}
             data-umami-event="appstore-download"
             data-umami-event-source="download-page"
           >
@@ -308,14 +308,14 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
       {isZh ? (
         <p>
           支持 macOS 13 或更高版本（Apple 芯片与 Intel 通用二进制）。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
-          <a href={SITE.appStoreUrl}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装：
+          <a href={appStoreUrl(locale)}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装：
           <code>brew install --cask wesleyel/tap/flowie</code>（升级运行{' '}
           <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方表格下载已签名公证的 zip（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
         </p>
       ) : (
         <p>
           macOS 13 or later, Universal binary for Apple silicon and Intel. For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
-          <a href={SITE.appStoreUrl}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (
+          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (
           <code>brew install --cask wesleyel/tap/flowie</code>) or the zip archive above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
         </p>
       )}
@@ -329,7 +329,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
           : 'iOS and iPadOS 26 or later, syncing automatically via your private iCloud database — included with Mac in a single one-time Universal Purchase.'}
       </p>
       <p>
-        <a class="btn btn-secondary store-btn" href={SITE.appStoreUrl} aria-label={t.store_label}>
+        <a class="btn btn-secondary store-btn" href={appStoreUrl(locale)} aria-label={t.store_label}>
           <Icon name="apple" />
           <span class="store-btn-text">
             <small>{t.store_pre}</small>
