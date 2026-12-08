@@ -2,7 +2,8 @@
 // Syncs upstream single-source-of-truth data from wesleyel/flowie at build time:
 //   1. CHANGELOG.md & CHANGELOG.zh-CN.md -> .upstream/
 //   2. GitHub Releases metadata          -> src/generated/releases.json (statically compiled into /download/)
-//   3. Prebuilt browser app (web/dist)   -> public/app/
+//   3. Benchmark snapshots               -> src/generated/benchmarks.json (statically compiled into /dev/performance/)
+//   4. Prebuilt browser app (web/dist)   -> public/app/
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -176,6 +177,46 @@ async function syncWebApp() {
   );
 }
 
+async function syncBenchmarks() {
+  const relPath = 'docs/dev/benchmarks.json';
+  const targetPath = resolve(GENERATED_DIR, 'benchmarks.json');
+  const localPath = LOCAL_REPO ? resolve(LOCAL_REPO, relPath) : null;
+
+  if (localPath && existsSync(localPath)) {
+    const parsed = JSON.parse(readFileSync(localPath, 'utf8'));
+    if (!parsed || !Array.isArray(parsed.releases) || parsed.releases.length === 0) {
+      throw new Error(`Invalid benchmark store at ${localPath}`);
+    }
+    writeFileSync(targetPath, JSON.stringify(parsed, null, 2) + '\n');
+    console.log(
+      `[sync-upstream] copied ${parsed.releases.length} benchmark snapshots from ${localPath}`
+    );
+    return;
+  }
+
+  const rawUrl = `https://raw.githubusercontent.com/${REPO}/main/${relPath}`;
+  try {
+    const content = await fetchText(rawUrl);
+    const parsed = JSON.parse(content);
+    if (!parsed || !Array.isArray(parsed.releases) || parsed.releases.length === 0) {
+      throw new Error(`Invalid benchmark store from ${rawUrl}`);
+    }
+    writeFileSync(targetPath, JSON.stringify(parsed, null, 2) + '\n');
+    console.log(
+      `[sync-upstream] fetched ${parsed.releases.length} benchmark snapshots from ${rawUrl}`
+    );
+  } catch (err) {
+    if (existsSync(targetPath)) {
+      console.warn(
+        `[sync-upstream] benchmarks fetch unavailable (${err.message}); using committed src/generated/benchmarks.json`
+      );
+      return;
+    }
+    throw err;
+  }
+}
+
 await syncChangelogs();
 await syncReleasesStatic();
+await syncBenchmarks();
 await syncWebApp();
