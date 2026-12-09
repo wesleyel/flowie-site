@@ -175,7 +175,7 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
       (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
     );
     if (!asset) {
-      throw new Error(`Missing ${suffix} asset in GitHub release ${tag}`);
+      continue;
     }
     const shaAsset = (release.assets || []).find((a) => a && a.name === `${asset.name}.sha256`);
 
@@ -224,6 +224,8 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
     if (isLatestStable) {
       r2Put(`releases/latest/Flowie${item.suffix}`, item.filePath, item.contentType, 'public, max-age=300, s-maxage=300');
     }
+    rmSync(item.filePath, { force: true });
+    rmSync(item.shaPath, { force: true });
   }
 
   const manifest = {
@@ -244,13 +246,35 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
   return manifestPath;
 }
 
+async function urlExists(url) {
+  try {
+    const res = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'flowie-site-r2-sync' }, redirect: 'follow' });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function releaseAlreadyMirrored(release) {
+  const tag = release.tag_name;
+  for (const [, suffix] of ASSETS) {
+    const asset = (release.assets || []).find(
+      (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
+    );
+    if (asset) {
+      return await urlExists(`${PUBLIC_URL}/releases/${tag}/${asset.name}`);
+    }
+  }
+  return true;
+}
+
 async function main() {
   if (!process.env.CLOUDFLARE_API_TOKEN) {
     console.log('[sync-r2] CLOUDFLARE_API_TOKEN not set; skipping R2 mirror.');
     return;
   }
 
-  const releases = await fetchJson(`https://api.github.com/repos/${REPO}/releases?per_page=30`, ghHeaders);
+  const releases = await fetchJson(`https://api.github.com/repos/${REPO}/releases?per_page=100`, ghHeaders);
   if (!Array.isArray(releases)) {
     throw new Error('Failed to list GitHub releases');
   }
@@ -259,6 +283,9 @@ async function main() {
   const latestAny = valid[0] || null;
   const latestStable =
     valid.find((r) => !r.prerelease && !/-rc\.\d+$/i.test(String(r.tag_name || ''))) || null;
+
+  const stableTag = latestStable?.tag_name || null;
+  const anyTag = latestAny?.tag_name || null;
 
   const [r2Latest, r2Candidate, changelogEn, changelogZh] = await Promise.all([
     fetchJson(`${PUBLIC_URL}/updates/latest.json`),
@@ -272,22 +299,39 @@ async function main() {
   try {
     const mirrored = new Map();
 
-    if (latestStable && r2Latest?.tag !== latestStable.tag) {
+    const needsLatest =
+      Boolean(latestStable) &&
+      (r2Latest?.tag !== stableTag || !Array.isArray(r2Latest?.history) || r2Latest.history.length === 0);
+    if (latestStable && needsLatest) {
       const manifestPath = await mirrorRelease(latestStable, changelogEn, changelogZh, workdir, true);
       r2Put('updates/latest.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
-      mirrored.set(latestStable.tag, manifestPath);
+      mirrored.set(stableTag, manifestPath);
     } else if (latestStable) {
-      console.log(`[sync-r2] updates/latest.json already at ${latestStable.tag}`);
+      console.log(`[sync-r2] updates/latest.json already at ${stableTag}`);
     }
 
-    if (latestAny && r2Candidate?.tag !== latestAny.tag) {
-      let manifestPath = mirrored.get(latestAny.tag);
+    const needsCandidate =
+      Boolean(latestAny) &&
+      (r2Candidate?.tag !== anyTag || !Array.isArray(r2Candidate?.history) || r2Candidate.history.length === 0);
+    if (latestAny && needsCandidate) {
+      let manifestPath = mirrored.get(anyTag);
       if (!manifestPath) {
         manifestPath = await mirrorRelease(latestAny, changelogEn, changelogZh, workdir, false);
       }
       r2Put('updates/candidate.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
+      mirrored.set(anyTag, manifestPath);
     } else if (latestAny) {
-      console.log(`[sync-r2] updates/candidate.json already at ${latestAny.tag}`);
+      console.log(`[sync-r2] updates/candidate.json already at ${anyTag}`);
+    }
+
+    // Backfill older releases not yet mirrored in R2 so historical download links also use CDN.
+    const checkList = valid.filter((r) => !mirrored.has(r.tag_name));
+    const existsFlags = await Promise.all(checkList.map((r) => releaseAlreadyMirrored(r)));
+    for (let i = 0; i < checkList.length; i++) {
+      if (existsFlags[i]) continue;
+      const rel = checkList[i];
+      console.log(`[sync-r2] backfilling ${rel.tag_name} to R2...`);
+      await mirrorRelease(rel, changelogEn, changelogZh, workdir, false);
     }
   } finally {
     rmSync(workdir, { recursive: true, force: true });

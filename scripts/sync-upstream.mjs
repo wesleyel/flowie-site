@@ -244,6 +244,26 @@ function attachCdnUrls(release, r2Manifest) {
   }
 }
 
+async function attachR2AssetsIfMirrored(release) {
+  if (!release || !release.tag) return;
+  const fields = ['macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz'];
+  const probe = fields.map((f) => release[f]).find((a) => a && a.name);
+  if (!probe) return;
+  const probeUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${probe.name}`;
+  try {
+    const res = await fetch(probeUrl, { method: 'HEAD', headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+    if (!res.ok) return;
+  } catch {
+    return;
+  }
+  for (const field of fields) {
+    const asset = release[field];
+    if (asset && asset.name && !asset.cdnUrl) {
+      asset.cdnUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${asset.name}`;
+    }
+  }
+}
+
 function stripInternalAssetFields(release) {
   for (const field of ['macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz']) {
     if (release[field]) {
@@ -303,6 +323,10 @@ async function syncReleasesStatic() {
       console.warn(`[sync-upstream] releases API unavailable (${err.message}); writing empty src/generated/releases.json`);
       normalized = [];
     }
+  }
+
+  if (Array.isArray(normalized)) {
+    await Promise.all(normalized.map((item) => attachR2AssetsIfMirrored(item)));
   }
 
   const latestStable = normalized.find((r) => !r.isCandidate) ?? normalized[0] ?? null;
