@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import type { LocaleKey } from '../data/site';
 
 export interface RoadmapSubtask {
+  id?: number;
   title: string;
   done: boolean;
   tags: string[];
@@ -11,6 +12,7 @@ export interface RoadmapSubtask {
 }
 
 export interface RoadmapTask {
+  id?: number;
   title: string;
   done: boolean;
   scope: string;
@@ -31,45 +33,102 @@ const SCOPE_LABELS: Record<string, { en: string; zh: string }> = {
   i18n: { zh: '多语言', en: 'Localization' },
   agent: { zh: 'Agent 与 MCP', en: 'AI & MCP' },
   platform: { zh: '平台与基础库', en: 'Platform & Crates' },
+  perf: { zh: '性能与渲染', en: 'Performance' },
+  sync: { zh: '同步与存储', en: 'Sync & Storage' },
+  docs: { zh: '文档与基准', en: 'Docs & Benchmarks' },
+  release: { zh: '发布与打包', en: 'Release & Packaging' },
   website: { zh: '官网与文档', en: 'Website & Docs' },
   arch: { zh: '架构', en: 'Architecture' },
 };
 
-function parseTaskLine(raw: string) {
-  const done = raw.startsWith('x ');
-  let body = raw.slice(2).trim();
+function parseTaskPrefix(trimmed: string): { done: boolean; rest: string } | null {
+  if (trimmed.startsWith('- [x] ') || trimmed.startsWith('- [X] ')) {
+    return { done: true, rest: trimmed.slice(6).trim() };
+  }
+  if (trimmed.startsWith('- [ ] ')) {
+    return { done: false, rest: trimmed.slice(6).trim() };
+  }
+  if (trimmed.startsWith('- ')) {
+    return { done: false, rest: trimmed.slice(2).trim() };
+  }
+  if (trimmed.startsWith('x ')) {
+    return { done: true, rest: trimmed.slice(2).trim() };
+  }
+  return null;
+}
 
+function parseTaskLine(done: boolean, rest: string) {
+  const words = rest.split(/\s+/).filter(Boolean);
+
+  let id: number | undefined;
   let added = '';
   let doneAt = '';
   let horizon: 'now' | 'later' = 'later';
   let scope = 'general';
   const tags: string[] = [];
 
-  body = body
-    .replace(/@added\((\d{4}-\d{2}-\d{2})\)/g, (_, d) => {
-      added = d;
-      return '';
-    })
-    .replace(/@done\((\d{4}-\d{2}-\d{2})\)/g, (_, d) => {
-      doneAt = d;
-      return '';
-    })
-    .replace(/@(now|later)\b/g, (_, h) => {
-      horizon = h === 'now' ? 'now' : 'later';
-      return '';
-    })
-    .replace(/(?:^|\s)\+([A-Za-z0-9_-]+)/g, (_, s) => {
-      scope = s;
-      return '';
-    })
-    .replace(/(?:^|\s)#([A-Za-z0-9_-]+)/g, (_, t) => {
-      if (t !== 'manual') tags.push(t);
-      return '';
-    })
-    .replace(/\s+/g, ' ')
-    .trim();
+  // Mirror `to` metadata parsing: strip trailing +scope, #tag, @now|@later, @added(...), @done(...), @id(...).
+  while (words.length > 0) {
+    const last = words[words.length - 1];
 
-  return { title: body, done, scope, tags, horizon, added, doneAt };
+    if (last.startsWith('+') && last.length > 1) {
+      scope = last.slice(1);
+      words.pop();
+      continue;
+    }
+
+    if (last.startsWith('#') && /^#[A-Za-z_.-][A-Za-z0-9_.-]*$/.test(last)) {
+      const tag = last.slice(1);
+      if (tag.toLowerCase() !== 'manual' && !tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+        tags.push(tag);
+      }
+      words.pop();
+      continue;
+    }
+
+    const idMatch = last.match(/^@id\((\d+)\)$/);
+    if (idMatch) {
+      const parsedId = Number(idMatch[1]);
+      if (parsedId > 0) id = parsedId;
+      words.pop();
+      continue;
+    }
+
+    const addedMatch = last.match(/^@added\((\d{4}-\d{2}-\d{2})\)$/);
+    if (addedMatch) {
+      added = addedMatch[1];
+      words.pop();
+      continue;
+    }
+
+    const doneMatch = last.match(/^@done\((\d{4}-\d{2}-\d{2})\)$/);
+    if (doneMatch) {
+      doneAt = doneMatch[1];
+      words.pop();
+      continue;
+    }
+
+    if (last === '@now' || last === '@later') {
+      horizon = last === '@now' ? 'now' : 'later';
+      words.pop();
+      continue;
+    }
+
+    break;
+  }
+
+  tags.reverse();
+
+  return {
+    ...(id !== undefined ? { id } : {}),
+    title: words.join(' '),
+    done,
+    scope,
+    tags,
+    horizon,
+    added,
+    doneAt,
+  };
 }
 
 function cleanNoteLine(note: string): string {
@@ -96,11 +155,16 @@ export function loadRoadmap(locale: LocaleKey) {
     if (!line.trim()) continue;
     const indent = line.match(/^(\s*)/)?.[1].length ?? 0;
     const trimmed = line.trim();
-    const isItem = trimmed.startsWith('- ') || trimmed.startsWith('x ');
 
-    if (indent === 0 && isItem) {
-      const parsed = parseTaskLine(trimmed);
-      if (parsed.title.startsWith('[废弃]')) {
+    if (tasks.length === 0 && current === null && (trimmed.startsWith('#') || trimmed.startsWith('//'))) {
+      continue;
+    }
+
+    const item = parseTaskPrefix(trimmed);
+
+    if (indent === 0 && item) {
+      const parsed = parseTaskLine(item.done, item.rest);
+      if (!parsed.title || parsed.title.startsWith('[废弃]')) {
         current = null;
         continue;
       }
@@ -113,16 +177,18 @@ export function loadRoadmap(locale: LocaleKey) {
         subtasks: [],
       };
       tasks.push(current);
-    } else if (current && indent === 2 && isItem) {
-      const sub = parseTaskLine(trimmed);
+    } else if (current && indent === 2 && item) {
+      const sub = parseTaskLine(item.done, item.rest);
+      if (!sub.title) continue;
       current.subtasks.push({
+        ...(sub.id !== undefined ? { id: sub.id } : {}),
         title: sub.title,
         done: sub.done,
         tags: sub.tags,
         added: sub.added,
         doneAt: sub.doneAt,
       });
-    } else if (current && indent === 2 && !isItem) {
+    } else if (current && indent === 2 && !item) {
       current.rawNotes.push(cleanNoteLine(trimmed));
     }
   }
