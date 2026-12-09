@@ -137,31 +137,72 @@ function buildChangelogHistory(changelogEn, changelogZh, targetVersion, includeP
   return entries.slice(0, 25);
 }
 
-function r2Put(key, filePath, contentType, cacheControl) {
-  const target = `${BUCKET}/${key.replace(/^\/+/, '')}`;
-  console.log(`[sync-r2] uploading ${key} -> r2://${target}`);
-  execFileSync(
-    'npx',
-    [
-      '--yes',
-      'wrangler@4',
-      'r2',
-      'object',
-      'put',
-      target,
-      '--file',
-      filePath,
-      '--content-type',
-      contentType,
-      '--cache-control',
-      cacheControl,
-      '--remote',
-    ],
-    { stdio: 'inherit' }
-  );
+async function sleep(ms) {
+  await new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
-async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLatestStable) {
+async function fetchWithRetry(url, options = {}, attempts = 3) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
+        return res;
+      }
+      lastErr = new Error(`HTTP ${res.status} for ${url}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (i < attempts) await sleep(1500 * i);
+  }
+  throw lastErr;
+}
+
+const USE_OAUTH = process.env.FLOWIE_R2_USE_OAUTH === '1' || process.argv.includes('--use-oauth');
+const R2_API_TOKEN = process.env.CLOUDFLARE_R2_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || '';
+
+async function r2Put(key, filePath, contentType, cacheControl, attempts = 3) {
+  const target = `${BUCKET}/${key.replace(/^\/+/, '')}`;
+  const env = { ...process.env };
+  if (USE_OAUTH) {
+    delete env.CLOUDFLARE_API_TOKEN;
+  } else if (R2_API_TOKEN) {
+    env.CLOUDFLARE_API_TOKEN = R2_API_TOKEN;
+  }
+  const args = [
+    '--yes',
+    'wrangler@4',
+    'r2',
+    'object',
+    'put',
+    target,
+    '--file',
+    filePath,
+    '--content-type',
+    contentType,
+    '--cache-control',
+    cacheControl,
+    '--remote',
+  ];
+  for (let i = 1; i <= attempts; i++) {
+    console.log(`[sync-r2] uploading ${key} -> r2://${target}${i > 1 ? ` (attempt ${i}/${attempts})` : ''}`);
+    try {
+      execFileSync('npx', args, { stdio: 'inherit', env });
+      return;
+    } catch (err) {
+      if (i >= attempts) throw err;
+      await sleep(2000 * i);
+    }
+  }
+}
+
+async function mirrorRelease(
+  release,
+  changelogEn,
+  changelogZh,
+  workdir,
+  { isLatestStable = false, skipExistingAssets = false } = {}
+) {
   const tag = release.tag_name;
   const version = tag.replace(/^v/, '');
   const isCandidate = Boolean(release.prerelease || /-rc\.\d+$/i.test(tag));
@@ -177,10 +218,15 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
     if (!asset) {
       continue;
     }
+    const r2Key = `releases/${tag}/${asset.name}`;
+    if (skipExistingAssets && (await urlExists(`${PUBLIC_URL}/${r2Key}`))) {
+      console.log(`[sync-r2] ${r2Key} already in R2, skipping`);
+      continue;
+    }
     const shaAsset = (release.assets || []).find((a) => a && a.name === `${asset.name}.sha256`);
 
     console.log(`[sync-r2] downloading ${asset.name} (${tag})...`);
-    const res = await fetch(asset.browser_download_url, {
+    const res = await fetchWithRetry(asset.browser_download_url, {
       headers: { 'User-Agent': 'flowie-site-r2-sync' },
       redirect: 'follow',
     });
@@ -207,7 +253,6 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
     writeFileSync(filePath, buf);
     writeFileSync(shaPath, shaText);
 
-    const r2Key = `releases/${tag}/${asset.name}`;
     assetsMeta[key] = {
       name: asset.name,
       url: `${PUBLIC_URL}/${r2Key}`,
@@ -219,10 +264,10 @@ async function mirrorRelease(release, changelogEn, changelogZh, workdir, isLates
   }
 
   for (const item of downloaded) {
-    r2Put(item.r2Key, item.filePath, item.contentType, 'public, max-age=31536000, immutable');
-    r2Put(`${item.r2Key}.sha256`, item.shaPath, 'text/plain; charset=utf-8', 'public, max-age=31536000, immutable');
+    await r2Put(item.r2Key, item.filePath, item.contentType, 'public, max-age=31536000, immutable');
+    await r2Put(`${item.r2Key}.sha256`, item.shaPath, 'text/plain; charset=utf-8', 'public, max-age=31536000, immutable');
     if (isLatestStable) {
-      r2Put(`releases/latest/Flowie${item.suffix}`, item.filePath, item.contentType, 'public, max-age=300, s-maxage=300');
+      await r2Put(`releases/latest/Flowie${item.suffix}`, item.filePath, item.contentType, 'public, max-age=300, s-maxage=300');
     }
     rmSync(item.filePath, { force: true });
     rmSync(item.shaPath, { force: true });
@@ -257,19 +302,22 @@ async function urlExists(url) {
 
 async function releaseAlreadyMirrored(release) {
   const tag = release.tag_name;
+  const urls = [];
   for (const [, suffix] of ASSETS) {
     const asset = (release.assets || []).find(
       (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
     );
     if (asset) {
-      return await urlExists(`${PUBLIC_URL}/releases/${tag}/${asset.name}`);
+      urls.push(`${PUBLIC_URL}/releases/${tag}/${asset.name}`);
     }
   }
-  return true;
+  if (urls.length === 0) return true;
+  const results = await Promise.all(urls.map((u) => urlExists(u)));
+  return results.every(Boolean);
 }
 
 async function main() {
-  if (!process.env.CLOUDFLARE_API_TOKEN) {
+  if (!R2_API_TOKEN && !USE_OAUTH) {
     console.log('[sync-r2] CLOUDFLARE_API_TOKEN not set; skipping R2 mirror.');
     return;
   }
@@ -303,8 +351,10 @@ async function main() {
       Boolean(latestStable) &&
       (r2Latest?.tag !== stableTag || !Array.isArray(r2Latest?.history) || r2Latest.history.length === 0);
     if (latestStable && needsLatest) {
-      const manifestPath = await mirrorRelease(latestStable, changelogEn, changelogZh, workdir, true);
-      r2Put('updates/latest.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
+      const manifestPath = await mirrorRelease(latestStable, changelogEn, changelogZh, workdir, {
+        isLatestStable: true,
+      });
+      await r2Put('updates/latest.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
       mirrored.set(stableTag, manifestPath);
     } else if (latestStable) {
       console.log(`[sync-r2] updates/latest.json already at ${stableTag}`);
@@ -316,9 +366,11 @@ async function main() {
     if (latestAny && needsCandidate) {
       let manifestPath = mirrored.get(anyTag);
       if (!manifestPath) {
-        manifestPath = await mirrorRelease(latestAny, changelogEn, changelogZh, workdir, false);
+        manifestPath = await mirrorRelease(latestAny, changelogEn, changelogZh, workdir, {
+          isLatestStable: false,
+        });
       }
-      r2Put('updates/candidate.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
+      await r2Put('updates/candidate.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
       mirrored.set(anyTag, manifestPath);
     } else if (latestAny) {
       console.log(`[sync-r2] updates/candidate.json already at ${anyTag}`);
@@ -331,7 +383,10 @@ async function main() {
       if (existsFlags[i]) continue;
       const rel = checkList[i];
       console.log(`[sync-r2] backfilling ${rel.tag_name} to R2...`);
-      await mirrorRelease(rel, changelogEn, changelogZh, workdir, false);
+      await mirrorRelease(rel, changelogEn, changelogZh, workdir, {
+        isLatestStable: false,
+        skipExistingAssets: true,
+      });
     }
   } finally {
     rmSync(workdir, { recursive: true, force: true });
