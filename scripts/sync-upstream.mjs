@@ -14,7 +14,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UPSTREAM_OUT = resolve(ROOT, '.upstream');
 const GENERATED_DIR = resolve(ROOT, 'src/generated');
 const PUBLIC_APP = resolve(ROOT, 'public/app');
+const PUBLIC_UPDATES = resolve(ROOT, 'public/updates');
 const REPO = process.env.FLOWIE_GITHUB_REPO || 'wesleyel/flowie';
+const R2_PUBLIC_URL = (process.env.FLOWIE_R2_PUBLIC_URL || 'https://media.flowie.org').replace(/\/+$/, '');
+const SITE_URL = (process.env.FLOWIE_SITE_URL || 'https://flowie.org').replace(/\/+$/, '');
 const LOCAL_REPO_ENV = process.env.FLOWIE_REPO || process.env.FLOWIE_UPSTREAM_DIR;
 const LOCAL_REPO = LOCAL_REPO_ENV ? resolve(LOCAL_REPO_ENV) : null;
 
@@ -61,11 +64,203 @@ function pickAsset(assets, suffix) {
   const hit = (assets || []).find(
     (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
   );
-  return hit ? { name: hit.name, url: hit.browser_download_url, size: hit.size ?? 0 } : null;
+  if (!hit) return null;
+  const shaHit = (assets || []).find((a) => a && a.name === `${hit.name}.sha256`);
+  return {
+    name: hit.name,
+    url: hit.browser_download_url,
+    sha256Url: shaHit ? shaHit.browser_download_url : null,
+    size: hit.size ?? 0,
+  };
+}
+
+function extractChangelogSection(filename, version) {
+  const filePath = resolve(UPSTREAM_OUT, filename);
+  if (!existsSync(filePath)) return '';
+  const lines = readFileSync(filePath, 'utf8').split(/\r?\n/);
+  const prefix = `## [${version}]`;
+  let found = false;
+  const body = [];
+  for (const line of lines) {
+    if (line.startsWith('## [')) {
+      if (found) break;
+      if (line.startsWith(prefix)) {
+        found = true;
+        continue;
+      }
+    }
+    if (!found) continue;
+    if (line.startsWith('[') && line.includes(']: ')) continue;
+    body.push(line);
+  }
+  return body.join('\n').trim();
+}
+
+async function fetchJsonSafe(url) {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSha256Text(url) {
+  if (!url) return '';
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+    if (!res.ok) return '';
+    const text = (await res.text()).trim();
+    const token = text.split(/\s+/)[0] || '';
+    return /^[a-f0-9]{64}$/i.test(token) ? token.toLowerCase() : '';
+  } catch {
+    return '';
+  }
+}
+
+function parseAllChangelogSections(filePath) {
+  const out = new Map();
+  if (!existsSync(filePath)) return out;
+  let cur = null;
+  for (const line of readFileSync(filePath, 'utf8').split(/\r?\n/)) {
+    if (line.startsWith('## [')) {
+      const m = line.match(/^## \[([^\]]+)\](?:\s*-\s*(.+))?/);
+      if (m && m[1] !== 'Unreleased') {
+        cur = { version: m[1].trim(), date: (m[2] || '').trim(), lines: [] };
+        out.set(cur.version, cur);
+        continue;
+      }
+      cur = null;
+      continue;
+    }
+    if (!cur) continue;
+    if (line.startsWith('[') && line.includes(']: ')) continue;
+    cur.lines.push(line);
+  }
+  return out;
+}
+
+function parseSemverParts(v) {
+  const m = String(v || '')
+    .trim()
+    .replace(/^v/, '')
+    .match(/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity];
+}
+
+function compareSemver(a, b) {
+  const pa = parseSemverParts(a);
+  const pb = parseSemverParts(b);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < 4; i++) {
+    if (pa[i] !== pb[i]) return pa[i] - pb[i];
+  }
+  return 0;
+}
+
+function buildChangelogHistory(targetVersion, includePrereleases) {
+  const enMap = parseAllChangelogSections(resolve(UPSTREAM_OUT, 'CHANGELOG.md'));
+  const zhMap = parseAllChangelogSections(resolve(UPSTREAM_OUT, 'CHANGELOG.zh-CN.md'));
+  const entries = [];
+  for (const [version, sec] of enMap) {
+    if (!parseSemverParts(version)) continue;
+    const isPre = version.includes('-');
+    if (!includePrereleases && isPre) continue;
+    if (compareSemver(version, targetVersion) > 0) continue;
+    const en = sec.lines.join('\n').trim();
+    const zh = zhMap.get(version)?.lines.join('\n').trim() || '';
+    if (!en && !zh) continue;
+    entries.push({
+      version,
+      date: sec.date,
+      prerelease: isPre,
+      notes: { en, 'zh-CN': zh },
+    });
+  }
+  entries.sort((a, b) => compareSemver(b.version, a.version));
+  return entries.slice(0, 25);
+}
+
+async function buildUpdateManifest(release, r2Manifest) {
+  if (!release) return null;
+  const history = buildChangelogHistory(release.version, release.isCandidate);
+  if (r2Manifest && r2Manifest.tag === release.tag && r2Manifest.assets) {
+    return {
+      ...r2Manifest,
+      history: Array.isArray(r2Manifest.history) && r2Manifest.history.length > 0 ? r2Manifest.history : history,
+    };
+  }
+  const mappings = [
+    ['macos', release.macosZip],
+    ['windows_x64', release.windowsZip],
+    ['linux_appimage', release.linuxAppImage],
+    ['linux_tar_gz', release.linuxTarGz],
+  ];
+  const assets = {};
+  await Promise.all(
+    mappings.map(async ([key, asset]) => {
+      if (!asset) return;
+      const sha256 = await fetchSha256Text(asset.sha256Url);
+      assets[key] = {
+        name: asset.name,
+        url: asset.cdnUrl || asset.url,
+        github_url: asset.url,
+        sha256,
+        size: asset.size ?? 0,
+      };
+    })
+  );
+  return {
+    version: release.version,
+    tag: release.tag,
+    date: release.date,
+    prerelease: release.isCandidate,
+    url: `${SITE_URL}/changelog/#${release.tag}`,
+    notes: {
+      en: extractChangelogSection('CHANGELOG.md', release.version),
+      'zh-CN': extractChangelogSection('CHANGELOG.zh-CN.md', release.version),
+    },
+    history,
+    assets,
+  };
+}
+
+function attachCdnUrls(release, r2Manifest) {
+  if (!release || !r2Manifest || r2Manifest.tag !== release.tag || !r2Manifest.assets) return;
+  const pairs = [
+    ['macosZip', 'macos'],
+    ['windowsZip', 'windows_x64'],
+    ['linuxAppImage', 'linux_appimage'],
+    ['linuxTarGz', 'linux_tar_gz'],
+  ];
+  for (const [field, key] of pairs) {
+    const asset = release[field];
+    const cdn = r2Manifest.assets[key];
+    if (asset && cdn && typeof cdn.url === 'string' && cdn.url) {
+      asset.cdnUrl = cdn.url;
+    }
+  }
+}
+
+function stripInternalAssetFields(release) {
+  for (const field of ['macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz']) {
+    if (release[field]) {
+      delete release[field].sha256Url;
+    }
+  }
+  return release;
 }
 
 async function syncReleasesStatic() {
   const targetPath = resolve(GENERATED_DIR, 'releases.json');
+  const [r2Latest, r2Candidate] = await Promise.all([
+    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/latest.json`),
+    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/candidate.json`),
+  ]);
+
+  let normalized = null;
   try {
     const all = [];
     for (let page = 1; page <= 3; page++) {
@@ -80,12 +275,12 @@ async function syncReleasesStatic() {
       if (batch.length < 100) break;
     }
 
-    const normalized = all
+    normalized = all
       .filter((r) => r && !r.draft && /^v\d+\.\d+\.\d+/.test(String(r.tag_name || '')))
       .map((r) => {
         const version = String(r.tag_name || '').replace(/^v/, '');
         const isCandidate = Boolean(r.prerelease || /-rc\.\d+$/i.test(r.tag_name || ''));
-        return {
+        const item = {
           tag: r.tag_name,
           version,
           date: String(r.published_at || '').slice(0, 10),
@@ -96,19 +291,36 @@ async function syncReleasesStatic() {
           linuxAppImage: pickAsset(r.assets, '-linux-x86_64.AppImage'),
           linuxTarGz: pickAsset(r.assets, '-linux-x86_64.tar.gz'),
         };
+        attachCdnUrls(item, r2Latest);
+        attachCdnUrls(item, r2Candidate);
+        return item;
       });
-
-    writeFileSync(targetPath, JSON.stringify(normalized, null, 2) + '\n');
-    console.log(`[sync-upstream] saved ${normalized.length} static releases to src/generated/releases.json`);
-    return;
   } catch (err) {
     if (existsSync(targetPath)) {
       console.warn(`[sync-upstream] releases API unavailable (${err.message}); using committed src/generated/releases.json`);
-      return;
+      normalized = JSON.parse(readFileSync(targetPath, 'utf8'));
+    } else {
+      console.warn(`[sync-upstream] releases API unavailable (${err.message}); writing empty src/generated/releases.json`);
+      normalized = [];
     }
-    console.warn(`[sync-upstream] releases API unavailable (${err.message}); writing empty src/generated/releases.json`);
-    writeFileSync(targetPath, '[]\n');
   }
+
+  const latestStable = normalized.find((r) => !r.isCandidate) ?? normalized[0] ?? null;
+  const latestAny = normalized[0] ?? null;
+
+  mkdirSync(PUBLIC_UPDATES, { recursive: true });
+  const latestManifest = await buildUpdateManifest(latestStable, r2Latest);
+  if (latestManifest) {
+    writeFileSync(resolve(PUBLIC_UPDATES, 'latest.json'), JSON.stringify(latestManifest, null, 2) + '\n');
+  }
+  const candidateManifest = await buildUpdateManifest(latestAny, r2Candidate);
+  if (candidateManifest) {
+    writeFileSync(resolve(PUBLIC_UPDATES, 'candidate.json'), JSON.stringify(candidateManifest, null, 2) + '\n');
+  }
+
+  const sanitized = normalized.map(stripInternalAssetFields);
+  writeFileSync(targetPath, JSON.stringify(sanitized, null, 2) + '\n');
+  console.log(`[sync-upstream] saved ${sanitized.length} static releases and update manifests`);
 }
 
 async function syncWebApp() {

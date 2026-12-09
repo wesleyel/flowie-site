@@ -3,6 +3,7 @@ dist/
 node_modules/
 .upstream/
 public/app/
+public/updates/
 .wrangler/
 .env
 .env.*

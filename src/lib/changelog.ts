@@ -135,6 +135,7 @@ export function loadChangelog(locale: LocaleKey): ChangelogRelease[] {
 export interface StaticReleaseAsset {
   name: string;
   url: string;
+  cdnUrl?: string;
   size: number;
 }
 

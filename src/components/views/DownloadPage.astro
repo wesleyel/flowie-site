@@ -16,6 +16,7 @@ const releases = loadStaticReleases();
 const VISIBLE_LIMIT = 6;
 const latestStable = releases.find((r) => !r.isCandidate) ?? releases[0] ?? null;
 const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
+const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) => asset?.cdnUrl || asset?.url || '';
 ---
 
 <MarketingLayout
@@ -41,9 +42,9 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
       class="dl-tracks"
       id="smart-dl"
       data-ver={latestStable?.version || ''}
-      data-macos={latestStable?.macosZip?.url || ''}
-      data-windows={latestStable?.windowsZip?.url || ''}
-      data-linux={latestStable?.linuxAppImage?.url || latestStable?.linuxTarGz?.url || ''}
+      data-macos={assetHref(latestStable?.macosZip)}
+      data-windows={assetHref(latestStable?.windowsZip)}
+      data-linux={assetHref(latestStable?.linuxAppImage) || assetHref(latestStable?.linuxTarGz)}
     >
       <article class="dl-track dl-track-store">
         <div class="dl-track-top">
@@ -145,7 +146,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
             <a
               id="smart-dl-btn"
               class="btn btn-secondary btn-sm"
-              href={latestStable.macosZip.url}
+              href={assetHref(latestStable.macosZip)}
               data-umami-event="download"
               data-umami-event-version={latestStable.version}
             >
@@ -191,7 +192,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
                   <td>
                     {r.macosZip ? (
                       <a
-                        href={r.macosZip.url}
+                        href={assetHref(r.macosZip)}
                         data-umami-event="download"
                         data-umami-event-version={r.version}
                         data-umami-event-asset={r.macosZip.name}
@@ -205,7 +206,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
                   <td>
                     {r.windowsZip ? (
                       <a
-                        href={r.windowsZip.url}
+                        href={assetHref(r.windowsZip)}
                         data-umami-event="download"
                         data-umami-event-version={r.version}
                         data-umami-event-asset={r.windowsZip.name}
@@ -221,7 +222,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
                       <>
                         {r.linuxAppImage && (
                           <a
-                            href={r.linuxAppImage.url}
+                            href={assetHref(r.linuxAppImage)}
                             data-umami-event="download"
                             data-umami-event-version={r.version}
                             data-umami-event-asset={r.linuxAppImage.name}
@@ -232,7 +233,7 @@ const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
                         {r.linuxAppImage && r.linuxTarGz && ' · '}
                         {r.linuxTarGz && (
                           <a
-                            href={r.linuxTarGz.url}
+                            href={assetHref(r.linuxTarGz)}
                             data-umami-event="download"
                             data-umami-event-version={r.version}
                             data-umami-event-asset={r.linuxTarGz.name}
