@@ -44,6 +44,9 @@ const ui = isZh
       rssLabel: '峰值 RSS',
       nodesLabel: '节点',
       rootsLabel: '根',
+      syncHeading: '同步引擎（flowie-doc · sync_outline · 2 万节点）',
+      syncSub:
+        '两份大纲经内存服务器互相同步：完整首次同步、1,000 条编辑的追赶同步，以及单条编辑往返。堆内存对比同步前的单份大纲与同步后（含同步基线）的大纲。',
     }
   : {
       versionLabel: 'Snapshot',
@@ -72,6 +75,9 @@ const ui = isZh
       rssLabel: 'Peak RSS',
       nodesLabel: 'nodes',
       rootsLabel: 'roots',
+      syncHeading: 'Sync Engine (flowie-doc · sync_outline · 20k bullets)',
+      syncSub:
+        'Two outlines syncing through an in-memory server: a full first sync, a 1,000-edit catch-up, and single-edit rounds. Heap compares one outline before syncing with one synced outline, sync bases included.',
     };
 
 const trajectoryCards = [
@@ -153,6 +159,11 @@ const desktopGroups = [
       { src: 'app', key: 'create_node', en: 'Create sibling bullet on 247k outline', zh: '在 24.7 万行大纲中新建兄弟节点', noteEn: 'Arena insert + midrank key', noteZh: 'Arena 原地插入 + midrank' },
       { src: 'app', key: 'move_down_node', en: 'Move bullet down on 247k outline', zh: '在 24.7 万行大纲中下移节点', noteEn: 'O(1) fractional re-key', noteZh: 'O(1) 分数索引换位' },
       { src: 'app', key: 'delete_node', en: 'Delete bullet to Trash on 247k outline', zh: '在 24.7 万行大纲中删除节点至废纸篓', noteEn: 'Soft-delete + Fenwick update', noteZh: '软删除 + 高度树局部更新' },
+      { src: 'ext', key: 'wide_parent_create', en: 'Create bullet under a 19k-child parent', zh: '在含 1.9 万子项的父节点下新建节点', noteEn: 'Wide sibling list', noteZh: '超宽兄弟列表' },
+      { src: 'ext', key: 'wide_parent_move_down', en: 'Move bullet down among 19k siblings', zh: '在 1.9 万个兄弟节点间下移', noteEn: 'Wide sibling list', noteZh: '超宽兄弟列表' },
+      { src: 'ext', key: 'wide_parent_delete', en: 'Delete bullet among 19k siblings', zh: '在 1.9 万个兄弟节点间删除', noteEn: 'Wide sibling list', noteZh: '超宽兄弟列表' },
+      { src: 'ext', key: 'mirror_50_create', en: 'Mirror one bullet into 50 places', zh: '将一个节点镜像到 50 处', noteEn: '50 mirrors + render', noteZh: '50 个镜像同屏绘制' },
+      { src: 'ext', key: 'mirror_50_typing', en: 'Type in a bullet with 50 mirrors', zh: '在含 50 个镜像的节点中打字', noteEn: 'Every mirror updates', noteZh: '所有镜像同步更新' },
     ],
   },
   {
@@ -171,6 +182,8 @@ const desktopGroups = [
       { src: 'app', key: 'edit_in_search', en: 'Type inside active search results', zh: '在实时搜索过滤结果中直接打字', noteEn: 'Updates live projection in-place', noteZh: '原地增量更新搜索投影' },
       { src: 'app', key: 'create_in_search', en: 'Press Enter to create inside active search', zh: '在实时搜索过滤结果中回车新建', noteEn: 'No full search re-run', noteZh: '无需重跑全库搜索' },
       { src: 'app', key: 'clear_search', en: 'Clear search → restore 247k rows', zh: '清空搜索 → 恢复 24.7 万可见行', noteEn: 'Restores pre-search caret', noteZh: '还原搜索前视口与光标' },
+      { src: 'ext', key: 'outside_edit_1_in_search', en: 'Outside edit to 1 row during search', zh: '搜索期间外部修改 1 行', noteEn: 'Results update row by row', noteZh: '按行增量更新结果' },
+      { src: 'ext', key: 'outside_edit_200_in_search', en: 'Outside edit to 200 scattered rows during search', zh: '搜索期间外部修改 200 个分散行', noteEn: 'No full rescan', noteZh: '无需全库重扫' },
     ],
   },
 ];
@@ -187,6 +200,18 @@ const coreRows = [
   { key: 'reclaim_pages', en: 'Incremental SQLite page vacuum', zh: '增量回收 SQLite 空闲页', subEn: 'Shrinks DB file on disk', subZh: '收缩磁盘数据库体积' },
 ];
 
+const syncRows = [
+  { key: 'first_sync_send', en: 'First sync: upload every record', zh: '首次同步：上传全部记录', subEn: 'Device A → server', subZh: '设备 A → 服务器' },
+  { key: 'first_sync_receive', en: 'First sync: download on a new device', zh: '首次同步：新设备下载全部记录', subEn: 'Server → empty device B', subZh: '服务器 → 空白设备 B' },
+  { key: 'save_received', en: 'Save the received outline', zh: '保存收到的大纲', subEn: 'SQLite flush', subZh: '写入 SQLite' },
+  { key: 'open_synced', en: 'Open the synced outline', zh: '打开同步后的大纲', subEn: 'Cold open from SQLite', subZh: '从 SQLite 冷启动' },
+  { key: 'send_1k', en: 'Send 1,000 edited bullets', zh: '上传 1,000 条已编辑节点', subEn: 'Spread across the outline', subZh: '分散在整个大纲中' },
+  { key: 'receive_1k', en: 'Receive 1,000 remote edits', zh: '接收 1,000 条远端编辑', subEn: 'One catch-up round', subZh: '一轮追赶同步' },
+  { key: 'send_one', en: 'Send one edit', zh: '上传单条编辑', subEn: 'Single-edit round', subZh: '单条编辑同步轮次' },
+  { key: 'receive_one', en: 'Receive one remote edit', zh: '接收单条远端编辑', subEn: 'Single-edit round', subZh: '单条编辑同步轮次' },
+  { key: 'idle_round', en: 'Idle sync round', zh: '空闲同步轮次', subEn: 'Nothing changed', subZh: '无任何变更' },
+];
+
 const payloadJson = JSON.stringify({
   locale,
   isZh,
@@ -197,6 +222,7 @@ const payloadJson = JSON.stringify({
   trajectoryCards,
   desktopGroups,
   coreRows,
+  syncRows,
 }).replace(/</g, '\\u003c');
 ---
 
@@ -297,6 +323,21 @@ const payloadJson = JSON.stringify({
     <div class="bm-surface" data-bm-core></div>
   </section>
 
+  <!-- 5. Sync engine (only for snapshots that recorded it) -->
+  <section class="bm-section" data-bm-sync-section hidden>
+    <div class="bm-sec-head">
+      <div>
+        <h3 class="bm-sec-title">{ui.syncHeading}</h3>
+        <p class="bm-sec-sub">{ui.syncSub}</p>
+      </div>
+      <div class="bm-legend">
+        <span><i class="bm-dot is-sync"></i>{isZh ? '同步耗时' : 'Sync Time'}</span>
+        <span data-bm-leg-base><i class="bm-dot is-base"></i>{ui.legendBase}</span>
+      </div>
+    </div>
+    <div class="bm-surface" data-bm-sync></div>
+  </section>
+
   <noscript>
     <p class="bm-empty">
       {
@@ -317,7 +358,7 @@ const payloadJson = JSON.stringify({
       const payloadEl = root.querySelector('[data-bm-payload]');
       if (!payloadEl?.textContent) return;
       const cfg = JSON.parse(payloadEl.textContent);
-      const { isZh, langKey, releases, defaultCompare, trajectoryCards, desktopGroups, coreRows } = cfg;
+      const { isZh, langKey, releases, defaultCompare, trajectoryCards, desktopGroups, coreRows, syncRows } = cfg;
 
       const byVer = new Map<string, any>(releases.map((r: any) => [r.version, r]));
       const verSel = root.querySelector<HTMLSelectElement>('[data-bm-version]')!;
@@ -328,6 +369,8 @@ const payloadJson = JSON.stringify({
       const desktopBox = root.querySelector<HTMLElement>('[data-bm-desktop]')!;
       const wikiBox = root.querySelector<HTMLElement>('[data-bm-wiki]')!;
       const coreBox = root.querySelector<HTMLElement>('[data-bm-core]')!;
+      const syncSection = root.querySelector<HTMLElement>('[data-bm-sync-section]')!;
+      const syncBox = root.querySelector<HTMLElement>('[data-bm-sync]')!;
 
       const params = new URLSearchParams(window.location.search);
       const qV = params.get('v');
@@ -962,6 +1005,85 @@ const payloadJson = JSON.stringify({
         `;
       }
 
+      // 5. Render Sync Engine Chart (hidden for snapshots recorded before the sync benchmark)
+      function renderSync(curr: any, base: any | null) {
+        const s = curr.sync;
+        if (!s) {
+          syncSection.hidden = true;
+          syncBox.innerHTML = '';
+          return;
+        }
+        syncSection.hidden = false;
+
+        const b = state.compare !== 'none' && state.compare !== state.version ? base?.sync ?? null : null;
+        let maxMs = 100;
+        syncRows.forEach((row: any) => {
+          if (s[row.key] != null) maxMs = Math.max(maxMs, s[row.key]);
+          if (b?.[row.key] != null) maxMs = Math.max(maxMs, b[row.key]);
+        });
+        maxMs *= 1.08;
+
+        const ticks = [1, 10, 100, 1000, 5000].filter((t) => t <= maxMs * 0.98);
+        const gridLines = ticks
+          .map((t) => `<i class="bm-gridline" style="left:${rulerPct(t, maxMs).toFixed(2)}%"></i>`)
+          .join('');
+
+        const mb = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)} MB`);
+        const chips = [
+          s.records != null
+            ? `<span>${isZh ? '记录' : 'Records'} <strong>${Number(s.records).toLocaleString()}</strong></span>`
+            : '',
+          s.heapUnsyncedMb != null || s.heapSyncedMb != null
+            ? `<span>${isZh ? '堆内存' : 'Heap'} <strong>${esc(mb(s.heapUnsyncedMb))} → ${esc(mb(s.heapSyncedMb))}</strong> <span class="bm-muted">${isZh ? '未同步 → 已同步' : 'unsynced → synced'}</span></span>`
+            : '',
+        ].join('');
+
+        syncBox.innerHTML = `
+          ${chips ? `<div class="bm-wiki-chips bm-sync-chips">${chips}</div>` : ''}
+          <div class="bm-ruler-head">
+            <div class="bm-col-label">${isZh ? '同步阶段' : 'Sync Step'}</div>
+            <div class="bm-col-track bm-ruler-ticks">
+              ${ticks
+                .map((t) => `<span class="bm-tick-lbl" style="left:${rulerPct(t, maxMs).toFixed(2)}%">${t >= 1000 ? `${t / 1000}s` : `${t}ms`}</span>`)
+                .join('')}
+            </div>
+            <div class="bm-col-num">${esc(curr.tag)}</div>
+          </div>
+          ${syncRows
+            .map((row: any) => {
+              const v = s[row.key];
+              if (v == null) return '';
+              const bv = b?.[row.key] ?? null;
+              const p = rulerPct(v, maxMs);
+              const pb = bv != null ? rulerPct(bv, maxMs) : null;
+              return `
+                <div class="bm-row">
+                  <div class="bm-col-label">
+                    <span class="bm-row-name">${esc(isZh ? row.zh : row.en)}</span>
+                    <span class="bm-row-note">${esc(isZh ? row.subZh : row.subEn)}</span>
+                  </div>
+                  <div class="bm-col-track">
+                    <div class="bm-track-canvas">
+                      ${gridLines}
+                      <span class="bm-fill-solid" style="width:${Math.max(p, 0.8).toFixed(2)}%"></span>
+                      ${
+                        pb != null
+                          ? `<span class="bm-base-tick" style="left:${pb.toFixed(2)}%" title="${esc(base.tag)}: ${esc(fmt(bv))}"></span>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                  <div class="bm-col-num">
+                    <span class="bm-num-main">${esc(fmt(v))}</span>
+                    ${deltaPill(v, bv, base?.tag)}
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        `;
+      }
+
       function renderAll() {
         const curr = byVer.get(state.version) || releases[0];
         const base =
@@ -981,6 +1103,7 @@ const payloadJson = JSON.stringify({
         renderDesktop(curr, base);
         renderWiki(curr, base);
         renderCore(curr, base);
+        renderSync(curr, base);
         syncUrl();
       }
 
@@ -1147,6 +1270,10 @@ const payloadJson = JSON.stringify({
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .bm-section[hidden] {
+    display: none;
   }
 
   .bm-sec-head {
@@ -1708,6 +1835,11 @@ const payloadJson = JSON.stringify({
     gap: 8px;
     font: 500 11.5px/1.3 var(--sl-font-mono);
     color: var(--bm-muted);
+  }
+
+  .bm-sync-chips {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--bm-line);
   }
 
   .bm-wiki-chips strong {
