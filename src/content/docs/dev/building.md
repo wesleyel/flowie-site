@@ -76,11 +76,11 @@ Serve `web/dist` over HTTPS or `localhost` (or `flowie-server serve --web web/di
 
 ## Architecture & benchmarks
 
-For Flowie's 16.7 ms GPUI frame-budget design and standalone crates, see [Performance Architecture](/dev/architecture/). For interactive multi-release Apple M4 measurements and local benchmark commands (`just bench-core`, `just bench-app`, `just bench-wiki`, `just bench-record`), see [Benchmarks](/dev/performance/).
+For Flowie's 16.7 ms GPUI frame-budget design and standalone crates, see [Performance Architecture](/dev/architecture/). For interactive multi-release Apple M4 measurements and local benchmark commands, see [Benchmarks](/dev/performance/).
 
 ## Local CI checks
 
-Before opening a pull request, verify the checks run by `.github/workflows/ci.yml` (also wrapped in the [`justfile`](https://github.com/wesleyel/flowie/blob/main/justfile)):
+Before opening a pull request, verify the checks run by `.github/workflows/ci.yml`:
 
 ```bash
 cargo fmt --all -- --check

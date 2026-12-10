@@ -19,24 +19,25 @@ import PerformanceDashboard from '../../../../components/PerformanceDashboard.as
 
 ## 在本地复现与更新发版快照
 
-请先参考[从源码编译](/zh-cn/dev/building/)配置好 Rust 工具链；运行维基百科套件与发版快照采集脚本需额外安装 Python 3、[`just`](https://github.com/casey/just) 与 [`hyperfine`](https://github.com/sharkdp/hyperfine)。
+请先参考[从源码编译](/zh-cn/dev/building/)配置好 Rust 工具链；运行维基百科套件与发版快照采集脚本需额外安装 Python 3 与 [`hyperfine`](https://github.com/sharkdp/hyperfine)。
 
 ```bash
 # 1. 无 UI 核心引擎与 SQLite 分档扩展基准（13,505 行 vs 54,020 行）
-just bench-core
-FLOWIE_BENCH_SCALE=20 just bench-core
+python3 scripts/bench/fetch.py moby-dick && cargo bench -p flowie-core --bench large_outline
+FLOWIE_BENCH_SCALE=20 cargo bench -p flowie-core --bench large_outline
 
 # 2. 247,001 节点 GPUI 桌面端全链路交互基准（super_outline）
-just bench-app
+cargo bench -p flowie-app --bench super_outline
 
 # 3. ~100 MiB Wikimedia 公共语料端到端基准（hyperfine 20 次冷进程）
-just bench-wiki
+python3 scripts/bench/fetch.py wikipedia
+python3 scripts/bench/wikipedia.py target/bench-data/public-wiki/wiki-zh.md target/bench-data/public-wiki/wiki-en.md
 
 # 4. 使用自定义的中文 / 英文 Markdown 语料运行维基百科基准
 python3 scripts/bench/wikipedia.py <zh.md> <en.md>
 
 # 5. 发版后一键重跑全部套件并将版本快照写入 docs/dev/benchmarks.json
-just bench-record 1.2.0
+python3 scripts/bench/record.py --version 1.2.0
 ```
 
 每次维基百科基准运行都会将输入文件 SHA-256 哈希、节点统计、`wall-clock.json` 与各阶段中位数 / P95 指标写入 `target/bench-data/results/`。提交至主仓 `docs/dev/benchmarks.json` 的版本快照会在官网构建时自动同步至上方图表。

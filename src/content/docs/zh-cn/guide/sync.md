@@ -20,11 +20,11 @@ Flowie 的大纲始终优先保存在本地设备。需要跨设备同步时，�
 
 多架构镜像（`linux/amd64` 与 `linux/arm64`）发布于 GitHub Container Registry：`ghcr.io/wesleyel/flowie-server`。
 
-配合仓库根目录的 [`docker-compose.yml`](https://github.com/wesleyel/flowie/blob/main/docker-compose.yml)：
+配合仓库的 [`docker/docker-compose.yml`](https://github.com/wesleyel/flowie/blob/main/docker/docker-compose.yml)：
 
 ```bash
-docker compose up -d
-docker compose exec flowie-server flowie-server token add laptop   # 每台设备签发一个独立令牌，仅明文展示一次
+docker compose -f docker/docker-compose.yml up -d
+docker compose -f docker/docker-compose.yml exec flowie-server flowie-server token add laptop   # 每台设备签发一个独立令牌，仅明文展示一次
 ```
 
 或直接通过 `docker run` 启动：

@@ -76,11 +76,11 @@ cargo xtask web build             # 编译 WASM 并输出静态站点至 web/dis
 
 ## 性能架构与基准测试
 
-关于 16.7 ms GPUI 帧预算管线与独立底层库设计，请查看[性能架构](/zh-cn/dev/architecture/)；关于多版本交互式实测数据与本地复现命令（`just bench-core`、`just bench-app`、`just bench-wiki`、`just bench-record`），请查看[性能基准测试](/zh-cn/dev/performance/)。
+关于 16.7 ms GPUI 帧预算管线与独立底层库设计，请查看[性能架构](/zh-cn/dev/architecture/)；关于多版本交互式实测数据与本地复现命令，请查看[性能基准测试](/zh-cn/dev/performance/)。
 
 ## 本地 CI 检查清单
 
-提交 PR 前建议在本地跑通与 `.github/workflows/ci.yml` 一致的检查（也可直接用仓库根目录的 [`justfile`](https://github.com/wesleyel/flowie/blob/main/justfile)）：
+提交 PR 前建议在本地跑通与 `.github/workflows/ci.yml` 一致的检查：
 
 ```bash
 cargo fmt --all -- --check

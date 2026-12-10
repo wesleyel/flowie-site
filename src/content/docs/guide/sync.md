@@ -20,11 +20,11 @@ Open **Settings → Sync** and pick a backend:
 
 Multi-arch images (`linux/amd64` and `linux/arm64`) are published to GitHub Container Registry at `ghcr.io/wesleyel/flowie-server`.
 
-With the repository's [`docker-compose.yml`](https://github.com/wesleyel/flowie/blob/main/docker-compose.yml):
+With the repository's [`docker/docker-compose.yml`](https://github.com/wesleyel/flowie/blob/main/docker/docker-compose.yml):
 
 ```bash
-docker compose up -d
-docker compose exec flowie-server flowie-server token add laptop   # one token per device, shown once
+docker compose -f docker/docker-compose.yml up -d
+docker compose -f docker/docker-compose.yml exec flowie-server flowie-server token add laptop   # one token per device, shown once
 ```
 
 Or directly with `docker run`:
