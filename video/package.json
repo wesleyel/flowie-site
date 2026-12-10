@@ -1,0 +1,16 @@
+{
+  "name": "flowie-promo-video",
+  "private": true,
+  "type": "module",
+  "description": "Studio-staged promo video project for Flowie, recorded from the real web build",
+  "scripts": {
+    "record": "node src/cli.mjs",
+    "record:en": "node src/cli.mjs --locale en",
+    "record:zh": "node src/cli.mjs --locale zh-CN",
+    "record:hero:en": "node src/cli.mjs --locale en --scenes hero",
+    "record:hero:zh": "node src/cli.mjs --locale zh-CN --scenes hero",
+    "record:all": "node src/cli.mjs --locale zh-CN && node src/cli.mjs --locale en",
+    "upload": "node src/upload-r2.mjs",
+    "scenes": "node src/cli.mjs --list"
+  }
+}

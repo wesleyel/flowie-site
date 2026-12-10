@@ -1,0 +1,103 @@
+{
+  "app": { "language": "en", "browserLocale": "en-US" },
+  "seed": [
+    "- Flowie Outliner",
+    "  - ## Editing & Math",
+    "    - Inline **reveal-at-caret**, ==highlight==, {green}seven colors{/}, #launch @Alex",
+    "    - Native math: $R = e^{-t/S}$, tolerant check: $\\frac{1}{\\sqrt{x+1$, price $5 stays plain",
+    "    - $$\\int_0^T e^{-t/S}\\,dt = S\\bigl(1 - e^{-T/S}\\bigr)$$",
+    "    - > Great tools stay quiet until the moment you need them",
+    "  - ## Live Query & Mirror",
+    "    - [ ] Review release checklist #launch",
+    "    - [ ] Publish bilingual website #launch",
+    "    - {{query is:todo is:open}}",
+    "    - Key milestone — edit here, mirror updates live",
+    "- Spring Launch",
+    "  - [x] Ship 12 light, eye-care & dark themes #design",
+    "  - [ ] Publish promo walkthrough @Alex #launch",
+    "  - Keep the first five minutes calm, obvious, and local-first",
+    "- Reading & Ideas",
+    "  - [x] *Make It Stick* — spaced repetition & active recall #reading",
+    "  - [ ] *The Design of Everyday Things* — natural mapping #reading"
+  ],
+  "rows": {
+    "heroPage": "Flowie Outliner",
+    "secEdit": "Editing & Math",
+    "richLine": "Inline **reveal-at-caret**",
+    "mathLine": "Native math:",
+    "quoteLine": "Great tools stay quiet",
+    "secQuery": "Live Query & Mirror",
+    "todo1": "Review release checklist",
+    "todo2": "Publish bilingual website",
+    "mirrorSrc": "Key milestone",
+    "launchPage": "Spring Launch",
+    "readingPage": "Reading & Ideas"
+  },
+  "typed": {
+    "code": "fn main() {\n    println!(\"Hello, Flowie!\");\n}",
+    "svgCaption": "Spaced repetition curve · native vector SVG",
+    "mirrorQuery": "Key milestone",
+    "mirrorAppend": " ✓",
+    "newTag": "#ship",
+    "mathLeftSteps": 26,
+    "linkHoverOffset": 42,
+    "linkPrefix": "Connected to ",
+    "linkQuery": "Spring",
+    "searchQuery": "is:todo @Alex",
+    "jumpQuery": "Outliner"
+  },
+  "chapters": {
+    "hero": { "eyebrow": "01 · ONE-SHOT HERO · ALL BLOCKS" },
+    "structure": { "eyebrow": "02 · SIDEBAR, FOLDING & ZOOM" },
+    "links": { "eyebrow": "03 · LINKS, BACKLINKS & SEARCH" },
+    "keyboard": { "eyebrow": "04 · QUICK JUMP & COMMANDS" },
+    "themes": { "eyebrow": "05 · 12 THEMES & PLATFORMS" }
+  },
+  "captions": {
+    "heroOverview": "Headings, to-dos, math, quotes, code, queries — every block is an outline node",
+    "heroMarkdown": "Markdown expands only at the caret, with zero layout jump",
+    "heroMath": "Native live LaTeX with tolerant ParseError diagnostics",
+    "heroBlocks": "Quotes, multi-line code cards, and vector SVGs fit right in",
+    "heroQuery": "Live /query embeds real-time to-dos you can tick off in place",
+    "heroMirror": "Live Mirror keeps the same bullet synced everywhere",
+    "heroCapsule": "Press F2 to edit capsules and rename #tags everywhere at once",
+    "structSidebar": "Outline sidebar keeps the full tree one keystroke away",
+    "structFold": "⌃1 / ⌃0 folds and expands the entire outline by depth",
+    "structZoom": "Every bullet is its own page — zoom in and back cleanly",
+    "linksCreate": "Type [[ to link any page, hover for an instant context preview",
+    "linksBacklink": "Click to jump straight in, with grouped backlinks below",
+    "linksFind": "⌘F filters by status, #tags, @people, and dates",
+    "keyJump": "⌘K jumps to any page in milliseconds",
+    "keyPalette": "⌘⇧K Command Palette puts every action at your fingertips",
+    "themeWall": "12 built-in light, eye-care, and dark themes",
+    "themeDark": "Calm dark mode with the outline sidebar"
+  },
+  "keys": {
+    "code": "Code card",
+    "mirror": "Live Mirror",
+    "f2": "Edit capsule",
+    "sidebar": "Sidebar",
+    "fold1": "Fold level 1",
+    "fold0": "Expand all",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "link": "Link page",
+    "find": "Find & filter",
+    "jump": "Quick Jump",
+    "palette": "Command Palette",
+    "settings": "Themes",
+    "back": "Back to outline"
+  },
+  "outro": {
+    "title": "Flowie",
+    "subtitle": "Keyboard-first native outliner",
+    "chips": [
+      "Local SQLite",
+      "250k+ Bullets",
+      "Quick Capture ⌘⇧Space",
+      "MCP AI Ready",
+      "macOS · iOS · Web"
+    ],
+    "url": "flowie.org"
+  }
+}

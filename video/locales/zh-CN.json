@@ -1,0 +1,103 @@
+{
+  "app": { "language": "zh-CN", "browserLocale": "zh-CN" },
+  "seed": [
+    "- Flowie 大纲笔记",
+    "  - ## 编辑与公式",
+    "    - 支持 **只展开光标处标记**、==重点高亮==、{green}七色文字{/} 与 #上线 @Alex",
+    "    - 原生公式：$R = e^{-t/S}$，容错提示：$\\frac{1}{\\sqrt{x+1$，价格 $5 保持纯文本",
+    "    - $$\\int_0^T e^{-t/S}\\,dt = S\\bigl(1 - e^{-T/S}\\bigr)$$",
+    "    - > 好的工具应当安静、顺手，在需要时立刻出现",
+    "  - ## 实时查询与镜像",
+    "    - [ ] 核对发布清单 #上线",
+    "    - [ ] 更新中英文官网 #上线",
+    "    - {{query is:todo is:open}}",
+    "    - 核心里程碑 — 修改这里，镜像同步更新",
+    "- 发布计划",
+    "  - [x] 完成 12 套浅色、护眼与深色主题 #设计",
+    "  - [ ] 发布中英文宣传视频 @Alex #上线",
+    "  - 保持前五分钟平静、清晰、本地优先",
+    "- 阅读与灵感",
+    "  - [x] 《精进》— 间隔重复与主动回忆 #阅读",
+    "  - [ ] 《设计心理学》— 关注自然映射 #阅读"
+  ],
+  "rows": {
+    "heroPage": "Flowie 大纲笔记",
+    "secEdit": "编辑与公式",
+    "richLine": "支持 **只展开光标处标记**",
+    "mathLine": "原生公式：",
+    "quoteLine": "好的工具应当安静",
+    "secQuery": "实时查询与镜像",
+    "todo1": "核对发布清单",
+    "todo2": "更新中英文官网",
+    "mirrorSrc": "核心里程碑",
+    "launchPage": "发布计划",
+    "readingPage": "阅读与灵感"
+  },
+  "typed": {
+    "code": "fn main() {\n    println!(\"Hello, Flowie!\");\n}",
+    "svgCaption": "间隔重复遗忘曲线 · 原生 SVG 矢量图",
+    "mirrorQuery": "核心里程碑",
+    "mirrorAppend": " ✓",
+    "newTag": "#发布",
+    "mathLeftSteps": 16,
+    "linkHoverOffset": 26,
+    "linkPrefix": "关联页面 ",
+    "linkQuery": "发布",
+    "searchQuery": "is:todo @Alex",
+    "jumpQuery": "大纲"
+  },
+  "chapters": {
+    "hero": { "eyebrow": "01 · 首屏一镜到底 · 全部功能块" },
+    "structure": { "eyebrow": "02 · 侧栏、折叠与无限缩放" },
+    "links": { "eyebrow": "03 · 双向链接、反链与搜索" },
+    "keyboard": { "eyebrow": "04 · 快速跳转与命令面板" },
+    "themes": { "eyebrow": "05 · 12 套主题与全平台" }
+  },
+  "captions": {
+    "heroOverview": "标题、待办、公式、引用、代码、查询，都是大纲里的条目",
+    "heroMarkdown": "只展开光标处的标记，行内排版不跳动",
+    "heroMath": "原生实时 LaTeX，写错也不坍塌，点击告警查看原因",
+    "heroBlocks": "引用、多行代码卡片与矢量 SVG，直接嵌入大纲",
+    "heroQuery": "/query 嵌入实时待办列表，原地就能勾选",
+    "heroMirror": "实时镜像，改一处、另一处同步更新",
+    "heroCapsule": "按 F2 打开胶囊面板，修改标签全库同步改名",
+    "structSidebar": "大纲侧栏独立展开与折叠，随时看清全局结构",
+    "structFold": "⌃1 / ⌃0 按层级折叠与展开整页大纲",
+    "structZoom": "每个条目都是独立页面，随时聚焦进入和返回",
+    "linksCreate": "输入 [[ 快速双链，悬停直接预览目标内容",
+    "linksBacklink": "单击进入目标页，底部自动汇总反向链接",
+    "linksFind": "⌘F 结构化筛选，支持待办状态、标签与提及",
+    "keyJump": "⌘K 快速跳转到任意页面",
+    "keyPalette": "⌘⇧K 命令面板，双手不离键盘完成所有操作",
+    "themeWall": "内置 12 套浅色、护眼与深色主题，点击卡片切换",
+    "themeDark": "深色外观配合大纲侧栏，专注写作"
+  },
+  "keys": {
+    "code": "代码卡片",
+    "mirror": "实时镜像",
+    "f2": "编辑胶囊",
+    "sidebar": "大纲侧栏",
+    "fold1": "折叠至 1 层",
+    "fold0": "全部展开",
+    "zoomIn": "聚焦进入",
+    "zoomOut": "返回上级",
+    "link": "双向链接",
+    "find": "结构化搜索",
+    "jump": "快速跳转",
+    "palette": "命令面板",
+    "settings": "外观主题",
+    "back": "返回大纲"
+  },
+  "outro": {
+    "title": "Flowie",
+    "subtitle": "键盘优先的原生大纲笔记",
+    "chips": [
+      "本地 SQLite",
+      "25 万条目流畅运行",
+      "全局速记 ⌘⇧Space",
+      "MCP AI 协作",
+      "macOS · iOS · Web"
+    ],
+    "url": "flowie.org"
+  }
+}
