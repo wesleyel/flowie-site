@@ -44,8 +44,8 @@ Build optimized release binaries and platform bundles:
 
 ```bash
 cargo build --release -p flowie-app
-scripts/release/bundle-macos.sh target/release/flowie Flowie flowie.spokey.cn   # macOS: build/Flowie.app (ad-hoc signed)
-scripts/release/bundle-linux.sh target/release/flowie                           # Linux: tar.gz + AppImage (if appimagetool is installed)
+cargo xtask bundle-macos target/release/flowie Flowie flowie.spokey.cn   # macOS: build/Flowie.app (ad-hoc signed)
+cargo xtask bundle-linux target/release/flowie                           # Linux: tar.gz + AppImage (if appimagetool is installed)
 ```
 
 On Windows, run `.\target\release\flowie.exe`.
@@ -69,7 +69,7 @@ Requires Node 22+, the `wasm32-unknown-unknown` target, and `llvm-tools` (plus `
 
 ```bash
 rustup target add wasm32-unknown-unknown && rustup component add llvm-tools
-scripts/release/build-web.sh      # builds WASM pkg + static site in web/dist
+cargo xtask web build             # builds WASM pkg + static site in web/dist
 ```
 
 Serve `web/dist` over HTTPS or `localhost` (or `flowie-server serve --web web/dist`). For live frontend development, `cd web && npm run dev` proxies `/v1/` to a local `flowie-server`.
@@ -86,13 +86,13 @@ Before opening a pull request, verify the checks run by `.github/workflows/ci.ym
 cargo fmt --all -- --check
 RUSTFLAGS="-D warnings" cargo clippy --workspace --all-targets --locked
 RUSTFLAGS="-D warnings" cargo test --workspace --locked
-scripts/ci/check-formats.sh
-scripts/ci/check-crates.sh
-scripts/release/release-notes.sh --check
+cargo xtask check-formats
+cargo xtask crate check
+cargo xtask check-notes --check
 cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p outlinemd -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
-scripts/ci/wasm-check.sh
+cargo xtask web check
 ```
 
-`scripts/ci/check-crates.sh` validates the five standalone crates (`midrank`, `mathglyph`, `outlinemd`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
+`cargo xtask crate check` validates the five standalone crates (`midrank`, `mathglyph`, `outlinemd`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
 
 After a `gpui-kit` bump, `scripts/ci/check-gpui-patches.sh --check` diffs `third_party/gpui-pre-*` against upstream. Also useful: `cargo run -p mathglyph --features gpui --example math_demo` (math playground) and `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` (translation coverage).

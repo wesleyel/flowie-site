@@ -76,7 +76,7 @@ cargo build --release -p flowie-server
 
 打开 [https://flowie.org/app/](/app/) 无需任何后端即可直接使用，大纲与图片保存在浏览器的源私有文件系统（**OPFS**）中，支持离线运行与安装为独立 PWA 应用。同样可在 **「设置 → 同步」** 中接入自建 `flowie-server`。
 
-你也可以运行 `scripts/release/build-web.sh` 构建 `web/dist` 后托管在自己的任意 HTTPS 静态站点，或通过 `flowie-server serve --web web/dist` 一并托管。
+你也可以运行 `cargo xtask web build` 构建 `web/dist` 后托管在自己的任意 HTTPS 静态站点，或通过 `flowie-server serve --web web/dist` 一并托管。
 
 > **提示**：部分浏览器（如未安装为桌面/主屏应用的 Safari 在连续 7 天未访问后）可能会自动清理站点本地存储。建议将其安装为 PWA、开启自建服务器同步，或定期导出备份。在无痕浏览等不支持 OPFS 的环境下，**「设置 → 关于」** 会提示 *仅内存（不保存）*。
 

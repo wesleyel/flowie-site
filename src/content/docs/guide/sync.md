@@ -76,7 +76,7 @@ In **Settings → Sync**, select **My own server** and enter your `https://` ser
 
 [https://flowie.org/app/](/app/) runs in your browser with no server required, storing your outline and images inside the browser's Origin Private File System (**OPFS**). It works offline and can be installed as a standalone PWA. Enable **Settings → Sync** as above to sync it with your `flowie-server`.
 
-You can also self-host the web app by building `web/dist` (`scripts/release/build-web.sh`) and serving it from any HTTPS static host or via `flowie-server serve --web web/dist`.
+You can also self-host the web app by building `web/dist` (`cargo xtask web build`) and serving it from any HTTPS static host or via `flowie-server serve --web web/dist`.
 
 > **Tip**: Some browsers evict site storage after extended inactivity unless installed as a PWA (for example Safari after 7 days unused). Install the PWA, connect a sync server, or export periodic backups. In private/incognito windows where OPFS is unavailable, **Settings → About** displays *In memory (not saved)*.
 
