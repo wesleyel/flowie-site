@@ -1,10 +1,45 @@
 [
   {
+    "tag": "v1.2.3",
+    "version": "1.2.3",
+    "date": "2026-12-10",
+    "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.3",
+    "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
+    "macosZip": {
+      "name": "Flowie-1.2.3-macos.zip",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.3/Flowie-1.2.3-macos.zip",
+      "size": 20400737,
+      "cdnUrl": "https://media.flowie.org/releases/v1.2.3/Flowie-1.2.3-macos.zip"
+    },
+    "windowsZip": {
+      "name": "Flowie-1.2.3-windows-x64.zip",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.3/Flowie-1.2.3-windows-x64.zip",
+      "size": 10716144,
+      "cdnUrl": "https://media.flowie.org/releases/v1.2.3/Flowie-1.2.3-windows-x64.zip"
+    },
+    "linuxAppImage": {
+      "name": "Flowie-1.2.3-linux-x86_64.AppImage",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.3/Flowie-1.2.3-linux-x86_64.AppImage",
+      "size": 18815480,
+      "cdnUrl": "https://media.flowie.org/releases/v1.2.3/Flowie-1.2.3-linux-x86_64.AppImage"
+    },
+    "linuxTarGz": {
+      "name": "Flowie-1.2.3-linux-x86_64.tar.gz",
+      "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.3/Flowie-1.2.3-linux-x86_64.tar.gz",
+      "size": 19393328,
+      "cdnUrl": "https://media.flowie.org/releases/v1.2.3/Flowie-1.2.3-linux-x86_64.tar.gz"
+    }
+  },
+  {
     "tag": "v1.2.2",
     "version": "1.2.2",
     "date": "2026-12-09",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.2",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.2.2-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.2/Flowie-1.2.2-macos.zip",
@@ -36,6 +71,8 @@
     "date": "2026-12-08",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.1",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.2.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.1/Flowie-1.2.1-macos.zip",
@@ -67,6 +104,8 @@
     "date": "2026-12-08",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.0",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.2.0-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0/Flowie-1.2.0-macos.zip",
@@ -98,6 +137,8 @@
     "date": "2026-12-07",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.2.0-rc.1",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.2.0-rc.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.2.0-rc.1/Flowie-1.2.0-rc.1-macos.zip",
@@ -129,6 +170,8 @@
     "date": "2026-12-06",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.9",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.9-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.9/Flowie-1.1.9-macos.zip",
@@ -160,6 +203,8 @@
     "date": "2026-12-04",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.8",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.8-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.8/Flowie-1.1.8-macos.zip",
@@ -191,6 +236,8 @@
     "date": "2026-12-02",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.7",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.7-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.7/Flowie-1.1.7-macos.zip",
@@ -222,6 +269,8 @@
     "date": "2026-12-02",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.6",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.6-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.6/Flowie-1.1.6-macos.zip",
@@ -253,6 +302,8 @@
     "date": "2026-12-02",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.5",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.5-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.5/Flowie-1.1.5-macos.zip",
@@ -284,6 +335,8 @@
     "date": "2026-12-02",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.4",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.4-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.4/Flowie-1.1.4-macos.zip",
@@ -315,6 +368,8 @@
     "date": "2026-12-01",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.3",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.3-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.3/Flowie-1.1.3-macos.zip",
@@ -346,6 +401,8 @@
     "date": "2026-11-30",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.2",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.2-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.2/Flowie-1.1.2-macos.zip",
@@ -377,6 +434,8 @@
     "date": "2026-11-29",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.1",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.1/Flowie-1.1.1-macos.zip",
@@ -408,6 +467,8 @@
     "date": "2026-11-29",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.0",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.0-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.0/Flowie-1.1.0-macos.zip",
@@ -439,6 +500,8 @@
     "date": "2026-11-28",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.0-rc.2",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.0-rc.2-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.0-rc.2/Flowie-1.1.0-rc.2-macos.zip",
@@ -470,6 +533,8 @@
     "date": "2026-11-28",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.1.0-rc.1",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.1.0-rc.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.1.0-rc.1/Flowie-1.1.0-rc.1-macos.zip",
@@ -501,6 +566,8 @@
     "date": "2026-11-26",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.1",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.1/Flowie-1.0.1-macos.zip",
@@ -532,6 +599,8 @@
     "date": "2026-11-26",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0",
     "isCandidate": false,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0/Flowie-1.0.0-macos.zip",
@@ -563,6 +632,8 @@
     "date": "2026-11-25",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.6",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.6-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.6/Flowie-1.0.0-rc.6-macos.zip",
@@ -584,6 +655,8 @@
     "date": "2026-11-24",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.5",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.5-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.5/Flowie-1.0.0-rc.5-macos.zip",
@@ -605,6 +678,8 @@
     "date": "2026-11-24",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.4",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.4-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.4/Flowie-1.0.0-rc.4-macos.zip",
@@ -626,6 +701,8 @@
     "date": "2026-11-21",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.3",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.3-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.3/Flowie-1.0.0-rc.3-macos.zip",
@@ -647,6 +724,8 @@
     "date": "2026-11-19",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.2",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.2-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.2/Flowie-1.0.0-rc.2-macos.zip",
@@ -663,6 +742,8 @@
     "date": "2026-11-18",
     "url": "https://github.com/wesleyel/flowie/releases/tag/v1.0.0-rc.1",
     "isCandidate": true,
+    "macosArm64": null,
+    "macosX64": null,
     "macosZip": {
       "name": "Flowie-1.0.0-rc.1-macos.zip",
       "url": "https://github.com/wesleyel/flowie/releases/download/v1.0.0-rc.1/Flowie-1.0.0-rc.1-macos.zip",
