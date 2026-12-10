@@ -18,7 +18,7 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 | Indent / outdent | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> |
 | Move bullet up / down | <kbd>⌘⇧↑</kbd> / <kbd>⌘⇧↓</kbd> | <kbd>Ctrl+Shift+↑</kbd> / <kbd>Ctrl+Shift+↓</kbd> |
 | Collapse / expand bullet | <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> | <kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd> |
-| Show 1–3 levels / expand all | <kbd>⌘⌥1</kbd>–<kbd>3</kbd> / <kbd>⌘⌥0</kbd> | <kbd>Alt+1</kbd>–<kbd>3</kbd> / <kbd>Alt+0</kbd> |
+| Show 1–3 levels / expand all | <kbd>⌃1</kbd>–<kbd>3</kbd> / <kbd>⌃0</kbd> | <kbd>Alt+1</kbd>–<kbd>3</kbd> / <kbd>Alt+0</kbd> |
 | Duplicate subtree | <kbd>⌘D</kbd> | <kbd>Ctrl+D</kbd> |
 | Move to another page… | <kbd>⌘⇧M</kbd> | <kbd>Ctrl+Shift+M</kbd> |
 | Delete bullet (to Trash) | <kbd>⌘⇧⌫</kbd> | <kbd>Ctrl+Shift+Backspace</kbd> |

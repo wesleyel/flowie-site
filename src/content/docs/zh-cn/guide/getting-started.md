@@ -10,7 +10,7 @@ description: 五分钟掌握 Flowie 的键盘优先工作流，了解项目管�
 1. **书写与层级**：按 <kbd>Enter</kbd> 新建条目，<kbd>Tab</kbd> 向内缩进一级，<kbd>Shift+Tab</kbd> 向外退回一级。
 2. **备注与软换行**：按 <kbd>⌥Enter</kbd>（Windows / Linux 为 <kbd>Alt+Enter</kbd>）在条目下方编写长文备注。按 <kbd>Shift+Enter</kbd> 在正文或备注内换行；在备注末尾空行再按一次 <kbd>Enter</kbd> 即可新建下一条。
 3. **每个条目都是一页**：点击任意条目左侧的圆点，或按 <kbd>⌘]</kbd>（<kbd>Ctrl+]</kbd>）即可进入（Zoom in）该条目专注编辑；按 <kbd>⌘[</kbd>（<kbd>Ctrl+[</kbd>）或点击顶部面包屑路径即可返回上级。
-4. **折叠与浏览**：按 <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> 折叠或展开当前条目；按 <kbd>⌘⌥1</kbd>–<kbd>⌘⌥3</kbd>（<kbd>Alt+1</kbd>–<kbd>Alt+3</kbd>）将整页折叠为 1–3 层，<kbd>⌘⌥0</kbd>（<kbd>Alt+0</kbd>）全部展开。
+4. **折叠与浏览**：按 <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> 折叠或展开当前条目；按 <kbd>⌃1</kbd>–<kbd>⌃3</kbd>（<kbd>Alt+1</kbd>–<kbd>Alt+3</kbd>）将整页折叠为 1–3 层，<kbd>⌃0</kbd>（<kbd>Alt+0</kbd>）全部展开。
 5. **快速跳转与命令面板**：
    - <kbd>⌘K</kbd>（<kbd>Ctrl+K</kbd>）：**前往…** —— 秒跳任意页面或已保存的搜索；输入不存在的名称可直接在主页下新建页面。
    - <kbd>⌘⇧K</kbd>（<kbd>Ctrl+Shift+K</kbd>，或在 <kbd>⌘K</kbd> 中输入 `>`）：**命令面板** —— 搜索并执行 Flowie 的全部命令。

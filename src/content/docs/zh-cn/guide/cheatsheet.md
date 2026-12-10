@@ -18,7 +18,7 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 | 缩进 / 取消缩进 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> |
 | 上移 / 下移条目 | <kbd>⌘⇧↑</kbd> / <kbd>⌘⇧↓</kbd> | <kbd>Ctrl+Shift+↑</kbd> / <kbd>Ctrl+Shift+↓</kbd> |
 | 折叠 / 展开当前条目 | <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> | <kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd> |
-| 显示 1–3 层 / 全部展开 | <kbd>⌘⌥1</kbd>–<kbd>3</kbd> / <kbd>⌘⌥0</kbd> | <kbd>Alt+1</kbd>–<kbd>3</kbd> / <kbd>Alt+0</kbd> |
+| 显示 1–3 层 / 全部展开 | <kbd>⌃1</kbd>–<kbd>3</kbd> / <kbd>⌃0</kbd> | <kbd>Alt+1</kbd>–<kbd>3</kbd> / <kbd>Alt+0</kbd> |
 | 创建子树副本 | <kbd>⌘D</kbd> | <kbd>Ctrl+D</kbd> |
 | 移动到其他页面… | <kbd>⌘⇧M</kbd> | <kbd>Ctrl+Shift+M</kbd> |
 | 删除条目（移入废纸篓） | <kbd>⌘⇧⌫</kbd> | <kbd>Ctrl+Shift+Backspace</kbd> |

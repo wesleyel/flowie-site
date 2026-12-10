@@ -10,7 +10,7 @@ When you launch Flowie for the first time, it opens a built-in interactive tutor
 1. **Write and nest**: Press <kbd>Enter</kbd> to add a bullet, <kbd>Tab</kbd> to indent one level deeper, and <kbd>Shift+Tab</kbd> to outdent.
 2. **Notes and soft breaks**: Press <kbd>⌥Enter</kbd> (<kbd>Alt+Enter</kbd> on Windows/Linux) to write a multi-line note under a bullet. Press <kbd>Shift+Enter</kbd> for a line break inside a bullet or note; pressing <kbd>Enter</kbd> on an empty last line of a note starts the next bullet.
 3. **Every bullet is a page**: Click any bullet's dot — or press <kbd>⌘]</kbd> (<kbd>Ctrl+]</kbd>) — to zoom in and focus on that branch alone. Press <kbd>⌘[</kbd> (<kbd>Ctrl+[</kbd>) or click the breadcrumb path at the top to zoom back out.
-4. **Fold and scan**: Press <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> to collapse or expand a bullet, or <kbd>⌘⌥1</kbd>–<kbd>⌘⌥3</kbd> (<kbd>Alt+1</kbd>–<kbd>Alt+3</kbd>) to fold the entire page to 1–3 levels.
+4. **Fold and scan**: Press <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> to collapse or expand a bullet, or <kbd>⌃1</kbd>–<kbd>⌃3</kbd> (<kbd>Alt+1</kbd>–<kbd>Alt+3</kbd>) to fold the entire page to 1–3 levels.
 5. **Jump and run commands**:
    - <kbd>⌘K</kbd> (<kbd>Ctrl+K</kbd>): **Go to…** — jump to any page or saved search, or type a new title to create a page on Home.
    - <kbd>⌘⇧K</kbd> (<kbd>Ctrl+Shift+K</kbd>, or `>` inside <kbd>⌘K</kbd>): **Command Palette** — search and run every command in Flowie.
