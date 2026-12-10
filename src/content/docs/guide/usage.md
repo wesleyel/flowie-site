@@ -28,7 +28,12 @@ Flowie keeps raw Markdown syntax folded away while you write — delimiter chara
 - **Links, capsules & backlinks**: `[label](https://…)` (<kbd>⌘⌥K</kbd>), bare URLs, internal links via `[[` (including Chinese IME `【【` / `【【】`), `#tags`, `@mentions`, and clickable ISO dates like `2026-12-07` (overdue dates on open to-dos highlight automatically).
   - Internal `[[` links extract concise concept-stem labels (cap visually at 28 characters with `…` in read view while keeping the full title) and automatically update unaliased labels when the target bullet is renamed.
   - A click on a capsule opens the link or searches the `#tag`, `@mention`, or date, the same whether or not you're editing that line; a `#tag`, date, or link the caret is touching (one you're typing, or showing its source) stays editable. <kbd>⌥</kbd>-click / <kbd>Alt</kbd>-click selects an internal link as a whole instead (<kbd>⌘C</kbd> copies the link, <kbd>⌘⇧C</kbd> copies the plain display name, <kbd>Backspace</kbd>/<kbd>Delete</kbd> selects first then removes); hover shows its preview card while editing too.
-  - <kbd>⌥</kbd>-double-click / <kbd>Alt</kbd>-double-click, press <kbd>Enter</kbd>/<kbd>F2</kbd>/<kbd>⌘⌥K</kbd> on a selected link, or right-click any capsule (links, `#tags`, `@mentions`, dates, inline code) to open the **display-name editor** (with reset to target title, open, and unlink) or **capsule context menu**.
+  - **Capsule panel**: right-click any capsule (links, `#tags`, `@mentions`, dates, inline code) or press <kbd>F2</kbd> with the caret on it. <kbd>⌥</kbd>/<kbd>Alt</kbd>-double-click, or <kbd>Enter</kbd>/<kbd>⌘⌥K</kbd> on a selected link, also opens it.
+    - **Links**: edit the display text and the address; a page link can reset to the page title.
+    - **Dates and code**: pick a date on a month calendar, or edit inline code.
+    - **Tags**: editing a `#tag` or `@mention` renames it everywhere in the outline, as one undo step.
+    - **Actions**: copy, unlink, and unwrap sit below; <kbd>Enter</kbd> applies, <kbd>Esc</kbd> cancels.
+    - **Images**: right-click an image to edit its caption, replace it, copy it, or save it as a file.
   - Page-footer **Backlinks** wrap rich formatting across up to 4 lines with a **Show more** / **Show less** toggle and hover previews.
 - **Native LaTeX math**: Inline `$e^{i\pi}+1=0$` (<kbd>⌘⇧E</kbd>) and display `$$\int_0^1 x^2\,dx$$` (center or left alignment configurable in **Settings → Editor**). While editing a formula, Flowie shows a live rendered preview strip below the line; when the caret leaves a formula with a typo or missing brace, it renders in place with only the broken fragment in red instead of collapsing to raw source. Currency values like `$5 and $6` remain plain text.
 

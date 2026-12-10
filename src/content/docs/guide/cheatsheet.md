@@ -47,7 +47,7 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 |---|---|---|
 | Bold / italic | <kbd>⌘B</kbd> / <kbd>⌘I</kbd> | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> |
 | Inline code / inline math | <kbd>⌘E</kbd> / <kbd>⌘⇧E</kbd> | <kbd>Ctrl+E</kbd> / <kbd>Ctrl+Shift+E</kbd> |
-| External link / edit link display name | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
+| External link / edit capsule | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
 | Open internal link while editing | <kbd>⌘</kbd>-click | <kbd>Ctrl</kbd>-click |
 | Copy / Copy as plain text | <kbd>⌘C</kbd> / <kbd>⌘⇧C</kbd> | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+Shift+C</kbd> |
 | Slash menu / link / tag / mention | `/`, `[[`, `#`, `@` | `/`, `[[`, `#`, `@` |

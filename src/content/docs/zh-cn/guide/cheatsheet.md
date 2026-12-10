@@ -47,7 +47,7 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 |---|---|---|
 | 加粗 / 斜体 | <kbd>⌘B</kbd> / <kbd>⌘I</kbd> | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> |
 | 行内代码 / 行内数学公式 | <kbd>⌘E</kbd> / <kbd>⌘⇧E</kbd> | <kbd>Ctrl+E</kbd> / <kbd>Ctrl+Shift+E</kbd> |
-| 插入外部链接 / 编辑链接显示文字 | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
+| 插入外部链接 / 编辑胶囊 | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
 | 编辑态下直接打开内部链接 | <kbd>⌘</kbd>-点击 | <kbd>Ctrl</kbd>-点击 |
 | 拷贝 / 拷贝为纯文本 | <kbd>⌘C</kbd> / <kbd>⌘⇧C</kbd> | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+Shift+C</kbd> |
 | 斜杠命令 / 内部链接 / 标签 / 提及 | `/`（`、`）、`[[`（`【【`）、`#`、`@` | `/`（`、`）、`[[`（`【【`）、`#`、`@` |
