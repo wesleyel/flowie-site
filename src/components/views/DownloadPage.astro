@@ -1,3 +1,5 @@
+const latestMacPrimary = latestStable?.macosArm64 || latestStable?.macosZip || null;
+const latestMacSecondary = latestStable?.macosX64 || null;
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
@@ -17,6 +19,8 @@ const VISIBLE_LIMIT = 6;
 const latestStable = releases.find((r) => !r.isCandidate) ?? releases[0] ?? null;
 const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
 const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) => asset?.cdnUrl || asset?.url || '';
+const latestMacPrimary = latestStable?.macosArm64 || latestStable?.macosZip || null;
+const latestMacSecondary = latestStable?.macosX64 || null;
 ---
 
 <MarketingLayout
@@ -42,7 +46,10 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
       class="dl-tracks"
       id="smart-dl"
       data-ver={latestStable?.version || ''}
-      data-macos={assetHref(latestStable?.macosZip)}
+      data-macos={assetHref(latestMacPrimary)}
+      data-macos-arm64={assetHref(latestStable?.macosArm64)}
+      data-macos-x64={assetHref(latestStable?.macosX64)}
+      data-macos-has-dmg={latestStable?.macosArm64 ? '1' : ''}
       data-windows={assetHref(latestStable?.windowsZip)}
       data-linux={assetHref(latestStable?.linuxAppImage) || assetHref(latestStable?.linuxTarGz)}
     >
@@ -142,18 +149,31 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
           </li>
         </ul>
         <div class="dl-track-actions">
-          {latestStable?.macosZip && (
+          {latestMacPrimary && (
             <a
               id="smart-dl-btn"
               class="btn btn-secondary btn-sm"
-              href={assetHref(latestStable.macosZip)}
+              href={assetHref(latestMacPrimary)}
               data-umami-event="download"
-              data-umami-event-version={latestStable.version}
+              data-umami-event-version={latestStable?.version}
             >
               <Icon name="download" />
               <span id="smart-dl-label">
-                {isZh ? `下载 macOS 开源包 (${latestStable.version})` : `Download macOS zip (${latestStable.version})`}
+                {latestStable?.macosArm64
+                  ? (isZh ? `下载 macOS Apple 芯片版 (${latestStable.version})` : `Download macOS Apple Silicon (${latestStable.version})`)
+                  : (isZh ? `下载 macOS 开源包 (${latestStable?.version})` : `Download macOS zip (${latestStable?.version})`)}
               </span>
+            </a>
+          )}
+          {latestMacSecondary && (
+            <a
+              id="smart-dl-alt"
+              class="btn btn-secondary btn-sm"
+              href={assetHref(latestMacSecondary)}
+              data-umami-event="download"
+              data-umami-event-version={latestStable?.version}
+            >
+              {isZh ? 'Intel 芯片 (.dmg)' : 'Intel (.dmg)'}
             </a>
           )}
           {latestStable && (
@@ -190,7 +210,31 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
                   </td>
                   <td>{r.date || '—'}</td>
                   <td>
-                    {r.macosZip ? (
+                    {r.macosArm64 || r.macosX64 ? (
+                      <>
+                        {r.macosArm64 && (
+                          <a
+                            href={assetHref(r.macosArm64)}
+                            data-umami-event="download"
+                            data-umami-event-version={r.version}
+                            data-umami-event-asset={r.macosArm64.name}
+                          >
+                            arm64 dmg
+                          </a>
+                        )}
+                        {r.macosArm64 && r.macosX64 && ' · '}
+                        {r.macosX64 && (
+                          <a
+                            href={assetHref(r.macosX64)}
+                            data-umami-event="download"
+                            data-umami-event-version={r.version}
+                            data-umami-event-asset={r.macosX64.name}
+                          >
+                            x64 dmg
+                          </a>
+                        )}
+                      </>
+                    ) : r.macosZip ? (
                       <a
                         href={assetHref(r.macosZip)}
                         data-umami-event="download"
@@ -308,16 +352,16 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
       <summary>macOS</summary>
       {isZh ? (
         <p>
-          支持 macOS 13 或更高版本（Apple 芯片与 Intel 通用二进制）。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
-          <a href={appStoreUrl(locale)}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装：
+          支持 macOS 13 或更高版本，分别提供 Apple 芯片（arm64）与 Intel（x64）独立 <code>.dmg</code> 安装包。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
+          <a href={appStoreUrl(locale)}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装（会自动匹配芯片架构）：
           <code>brew install --cask wesleyel/tap/flowie</code>（升级运行{' '}
-          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方表格下载已签名公证的 zip（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
+          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方表格下载已签名公证的 <code>.dmg</code>（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
         </p>
       ) : (
         <p>
-          macOS 13 or later, Universal binary for Apple silicon and Intel. For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
-          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (
-          <code>brew install --cask wesleyel/tap/flowie</code>) or the zip archive above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
+          macOS 13 or later, with separate <code>.dmg</code> installers for Apple silicon (arm64) and Intel (x64). For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
+          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (automatically matching your Mac architecture:{' '}
+          <code>brew install --cask wesleyel/tap/flowie</code>) or the <code>.dmg</code> above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
         </p>
       )}
     </details>
@@ -416,9 +460,9 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
       <summary>{isZh ? '校验下载完整性 (SHA-256)' : 'Verify a download (SHA-256)'}</summary>
       <p>
         {isZh ? (
-          <>每个安装包在 GitHub Release 中均附带同名 <code>.sha256</code> 校验文件。在下载目录中，macOS 运行 <code>shasum -a 256 -c &lt;文件&gt;.sha256</code>，Linux 运行 <code>sha256sum -c &lt;文件&gt;.sha256</code>，Windows 运行 <code>Get-FileHash &lt;文件&gt; -Algorithm SHA256</code> 比对哈希值。</>
+          <>GitHub Release 附带统一的 <code>SHA256SUMS.txt</code> 校验文件（较早版本为同名 <code>.sha256</code>）。在下载目录中，macOS 运行 <code>shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code>，Linux 运行 <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code>，Windows 运行 <code>Get-FileHash &lt;文件&gt; -Algorithm SHA256</code> 比对哈希值。</>
         ) : (
-          <>Every GitHub Release package ships with a companion <code>.sha256</code> file. Run <code>shasum -a 256 -c &lt;file&gt;.sha256</code> on macOS, <code>sha256sum -c &lt;file&gt;.sha256</code> on Linux, or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> on Windows.</>
+          <>GitHub Releases ship with a unified <code>SHA256SUMS.txt</code> checksum file (older releases include per-file <code>.sha256</code> files). Run <code>shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code> on macOS, <code>sha256sum -c SHA256SUMS.txt --ignore-missing</code> on Linux, or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> on Windows.</>
         )}
       </p>
     </details>
@@ -461,12 +505,18 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
       function applySmartCta(os) {
         var card = document.getElementById('smart-dl');
         var btn = document.getElementById('smart-dl-btn');
+        var alt = document.getElementById('smart-dl-alt');
         var label = document.getElementById('smart-dl-label');
         if (!card || !btn || !label) return;
         var isZh = document.documentElement.lang === 'zh-CN';
         var ver = card.dataset.ver || '';
+        var hasDmg = Boolean(card.dataset.macosHasDmg);
         var map = {
-          macos: { url: card.dataset.macos, en: 'Download macOS zip (' + ver + ')', zh: '下载 macOS 开源包 (' + ver + ')' },
+          macos: {
+            url: card.dataset.macos,
+            en: hasDmg ? 'Download macOS Apple Silicon (' + ver + ')' : 'Download macOS zip (' + ver + ')',
+            zh: hasDmg ? '下载 macOS Apple 芯片版 (' + ver + ')' : '下载 macOS 开源包 (' + ver + ')',
+          },
           windows: { url: card.dataset.windows, en: 'Download Windows zip (' + ver + ')', zh: '下载 Windows 版 (' + ver + ')' },
           linux: { url: card.dataset.linux, en: 'Download Linux package (' + ver + ')', zh: '下载 Linux 版 (' + ver + ')' },
         };
@@ -474,6 +524,21 @@ const assetHref = (asset: { url: string; cdnUrl?: string } | null | undefined) =
         if (item && item.url) {
           btn.href = item.url;
           label.textContent = isZh ? item.zh : item.en;
+        }
+        if (alt) {
+          alt.hidden = os !== 'macos';
+        }
+        if (os === 'macos' && hasDmg && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (hints) {
+            if (hints && hints.architecture === 'x86' && card.dataset.macosX64) {
+              btn.href = card.dataset.macosX64;
+              label.textContent = isZh ? '下载 macOS Intel 芯片版 (' + ver + ')' : 'Download macOS Intel (' + ver + ')';
+              if (alt && card.dataset.macosArm64) {
+                alt.href = card.dataset.macosArm64;
+                alt.textContent = isZh ? 'Apple 芯片 (.dmg)' : 'Apple Silicon (.dmg)';
+              }
+            }
+          }).catch(function () {});
         }
       }
 

@@ -58,7 +58,7 @@ Flowie 采用**按光标展开**渲染：编辑条目时，加粗、颜色、外
 
 | 版本渠道 | 大纲数据库与配置文件目录 |
 |---|---|
-| **macOS**（GitHub 压缩包、Homebrew 或源码编译） | `~/Library/Application Support/Flowie/`（`flowie.sqlite`、`images/`、`settings.json`） |
+| **macOS**（GitHub `.dmg` 安装包、Homebrew 或源码编译） | `~/Library/Application Support/Flowie/`（`flowie.sqlite`、`images/`、`settings.json`） |
 | **Mac App Store / TestFlight** | `~/Library/Containers/flowie.spokey.cn/Data/Library/Application Support/Flowie/` |
 | **Windows** | `%LOCALAPPDATA%\Flowie\`（`flowie.sqlite`、`images/`、`settings.json`） |
 | **Linux** | `$XDG_DATA_HOME/flowie/` 或 `~/.local/share/flowie/` |

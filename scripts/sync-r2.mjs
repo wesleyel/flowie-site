@@ -19,11 +19,24 @@ const LOCAL_REPO_ENV = process.env.FLOWIE_REPO || process.env.FLOWIE_UPSTREAM_DI
 const LOCAL_REPO = LOCAL_REPO_ENV ? resolve(LOCAL_REPO_ENV) : null;
 
 const ASSETS = [
+  ['macos_arm64', '-macos-arm64.dmg', 'application/x-apple-diskimage'],
+  ['macos_x64', '-macos-x64.dmg', 'application/x-apple-diskimage'],
   ['macos', '-macos.zip', 'application/zip'],
   ['windows_x64', '-windows-x64.zip', 'application/zip'],
   ['linux_appimage', '-linux-x86_64.AppImage', 'application/octet-stream'],
   ['linux_tar_gz', '-linux-x86_64.tar.gz', 'application/gzip'],
 ];
+
+function parseSha256Sums(text) {
+  const map = new Map();
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const m = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+    if (m) {
+      map.set(m[2].trim(), m[1].toLowerCase());
+    }
+  }
+  return map;
+}
 
 const ghHeaders = {
   Accept: 'application/vnd.github+json',
@@ -210,6 +223,9 @@ async function mirrorRelease(
 
   const assetsMeta = {};
   const downloaded = [];
+  const sumsAsset = (release.assets || []).find((a) => a && a.name === 'SHA256SUMS.txt');
+  const sumsText = sumsAsset ? await fetchText(sumsAsset.browser_download_url) : '';
+  const upstreamSums = parseSha256Sums(sumsText);
 
   for (const [key, suffix, contentType] of ASSETS) {
     const asset = (release.assets || []).find(
@@ -236,8 +252,13 @@ async function mirrorRelease(
     const buf = Buffer.from(await res.arrayBuffer());
     const digest = createHash('sha256').update(buf).digest('hex');
 
-    let shaText = `${digest}  ${asset.name}\n`;
-    if (shaAsset) {
+    let shaText = null;
+    const expectedFromSums = upstreamSums.get(asset.name);
+    if (expectedFromSums) {
+      if (expectedFromSums !== digest) {
+        throw new Error(`SHA-256 mismatch for ${asset.name}: expected ${expectedFromSums}, got ${digest}`);
+      }
+    } else if (shaAsset) {
       const upstreamShaText = (await fetchText(shaAsset.browser_download_url)).trim();
       const upstreamToken = upstreamShaText.split(/\s+/)[0]?.toLowerCase() || '';
       if (/^[a-f0-9]{64}$/.test(upstreamToken)) {
@@ -249,9 +270,12 @@ async function mirrorRelease(
     }
 
     const filePath = join(workdir, asset.name);
-    const shaPath = join(workdir, `${asset.name}.sha256`);
     writeFileSync(filePath, buf);
-    writeFileSync(shaPath, shaText);
+    let shaPath = null;
+    if (shaText) {
+      shaPath = join(workdir, `${asset.name}.sha256`);
+      writeFileSync(shaPath, shaText);
+    }
 
     assetsMeta[key] = {
       name: asset.name,
@@ -265,12 +289,24 @@ async function mirrorRelease(
 
   for (const item of downloaded) {
     await r2Put(item.r2Key, item.filePath, item.contentType, 'public, max-age=31536000, immutable');
-    await r2Put(`${item.r2Key}.sha256`, item.shaPath, 'text/plain; charset=utf-8', 'public, max-age=31536000, immutable');
+    if (item.shaPath) {
+      await r2Put(`${item.r2Key}.sha256`, item.shaPath, 'text/plain; charset=utf-8', 'public, max-age=31536000, immutable');
+      rmSync(item.shaPath, { force: true });
+    }
     if (isLatestStable) {
       await r2Put(`releases/latest/Flowie${item.suffix}`, item.filePath, item.contentType, 'public, max-age=300, s-maxage=300');
     }
     rmSync(item.filePath, { force: true });
-    rmSync(item.shaPath, { force: true });
+  }
+
+  if (sumsText && downloaded.length > 0) {
+    const sumsPath = join(workdir, 'SHA256SUMS.txt');
+    writeFileSync(sumsPath, sumsText.endsWith('\n') ? sumsText : `${sumsText}\n`);
+    await r2Put(`releases/${tag}/SHA256SUMS.txt`, sumsPath, 'text/plain; charset=utf-8', 'public, max-age=31536000, immutable');
+    if (isLatestStable) {
+      await r2Put('releases/latest/SHA256SUMS.txt', sumsPath, 'text/plain; charset=utf-8', 'public, max-age=300, s-maxage=300');
+    }
+    rmSync(sumsPath, { force: true });
   }
 
   const manifest = {

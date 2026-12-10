@@ -106,6 +106,23 @@ async function fetchJsonSafe(url) {
   }
 }
 
+async function fetchSha256SumsMap(url) {
+  const map = new Map();
+  if (!url) return map;
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+    if (!res.ok) return map;
+    const text = await res.text();
+    for (const line of text.split(/\r?\n/)) {
+      const m = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+      if (m) {
+        map.set(m[2].trim(), m[1].toLowerCase());
+      }
+    }
+  } catch {}
+  return map;
+}
+
 async function fetchSha256Text(url) {
   if (!url) return '';
   try {
@@ -192,7 +209,10 @@ async function buildUpdateManifest(release, r2Manifest) {
       history: Array.isArray(r2Manifest.history) && r2Manifest.history.length > 0 ? r2Manifest.history : history,
     };
   }
+  const sumsMap = await fetchSha256SumsMap(release.sha256SumsUrl);
   const mappings = [
+    ['macos_arm64', release.macosArm64],
+    ['macos_x64', release.macosX64],
     ['macos', release.macosZip],
     ['windows_x64', release.windowsZip],
     ['linux_appimage', release.linuxAppImage],
@@ -202,7 +222,7 @@ async function buildUpdateManifest(release, r2Manifest) {
   await Promise.all(
     mappings.map(async ([key, asset]) => {
       if (!asset) return;
-      const sha256 = await fetchSha256Text(asset.sha256Url);
+      const sha256 = sumsMap.get(asset.name) || (await fetchSha256Text(asset.sha256Url));
       assets[key] = {
         name: asset.name,
         url: asset.cdnUrl || asset.url,
@@ -230,6 +250,8 @@ async function buildUpdateManifest(release, r2Manifest) {
 function attachCdnUrls(release, r2Manifest) {
   if (!release || !r2Manifest || r2Manifest.tag !== release.tag || !r2Manifest.assets) return;
   const pairs = [
+    ['macosArm64', 'macos_arm64'],
+    ['macosX64', 'macos_x64'],
     ['macosZip', 'macos'],
     ['windowsZip', 'windows_x64'],
     ['linuxAppImage', 'linux_appimage'],
@@ -246,7 +268,7 @@ function attachCdnUrls(release, r2Manifest) {
 
 async function attachR2AssetsIfMirrored(release) {
   if (!release || !release.tag) return;
-  const fields = ['macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz'];
+  const fields = ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz'];
   const probe = fields.map((f) => release[f]).find((a) => a && a.name);
   if (!probe) return;
   const probeUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${probe.name}`;
@@ -265,7 +287,8 @@ async function attachR2AssetsIfMirrored(release) {
 }
 
 function stripInternalAssetFields(release) {
-  for (const field of ['macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz']) {
+  delete release.sha256SumsUrl;
+  for (const field of ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz']) {
     if (release[field]) {
       delete release[field].sha256Url;
     }
@@ -300,12 +323,16 @@ async function syncReleasesStatic() {
       .map((r) => {
         const version = String(r.tag_name || '').replace(/^v/, '');
         const isCandidate = Boolean(r.prerelease || /-rc\.\d+$/i.test(r.tag_name || ''));
+        const sumsHit = (r.assets || []).find((a) => a && a.name === 'SHA256SUMS.txt');
         const item = {
           tag: r.tag_name,
           version,
           date: String(r.published_at || '').slice(0, 10),
           url: r.html_url,
           isCandidate,
+          sha256SumsUrl: sumsHit ? sumsHit.browser_download_url : null,
+          macosArm64: pickAsset(r.assets, '-macos-arm64.dmg'),
+          macosX64: pickAsset(r.assets, '-macos-x64.dmg'),
           macosZip: pickAsset(r.assets, '-macos.zip'),
           windowsZip: pickAsset(r.assets, '-windows-x64.zip'),
           linuxAppImage: pickAsset(r.assets, '-linux-x86_64.AppImage'),

@@ -58,7 +58,7 @@ Click the chevron beside any search hit or backlink to inspect its nested childr
 
 | Build | Local outline & settings location |
 |---|---|
-| **macOS** (GitHub release zip, Homebrew, or source) | `~/Library/Application Support/Flowie/` (`flowie.sqlite`, `images/`, `settings.json`) |
+| **macOS** (GitHub release `.dmg`, Homebrew, or source) | `~/Library/Application Support/Flowie/` (`flowie.sqlite`, `images/`, `settings.json`) |
 | **Mac App Store / TestFlight** | `~/Library/Containers/flowie.spokey.cn/Data/Library/Application Support/Flowie/` |
 | **Windows** | `%LOCALAPPDATA%\Flowie\` (`flowie.sqlite`, `images/`, `settings.json`) |
 | **Linux** | `$XDG_DATA_HOME/flowie/` or `~/.local/share/flowie/` |

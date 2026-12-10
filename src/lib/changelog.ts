@@ -145,6 +145,8 @@ export interface StaticReleaseItem {
   date: string;
   url: string;
   isCandidate: boolean;
+  macosArm64?: StaticReleaseAsset | null;
+  macosX64?: StaticReleaseAsset | null;
   macosZip: StaticReleaseAsset | null;
   windowsZip: StaticReleaseAsset | null;
   linuxAppImage: StaticReleaseAsset | null;
