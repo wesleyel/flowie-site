@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { serveDist } from './server.mjs';
+import { createRecorder } from './recorder.mjs';
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -24,10 +25,9 @@ export async function openStage({ repo, rootDir, locale, strings, config, rawDir
 
   const context = await browser.newContext({
     viewport: { width: config.stageWidth, height: config.stageHeight },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: config.dpr || 2,
     locale: strings.app.browserLocale,
     userAgent: UA,
-    recordVideo: { dir: rawDir, size: { width: config.stageWidth, height: config.stageHeight } },
   });
 
   const appConfig = {
@@ -45,8 +45,15 @@ export async function openStage({ repo, rootDir, locale, strings, config, rawDir
   await context.addInitScript((c) => localStorage.setItem('flowie.config', JSON.stringify(c)), appConfig);
 
   const page = await context.newPage();
-  const videoStart = Date.now();
   await page.route('https://**', (r) => r.abort());
+  const recorder = await createRecorder({
+    context,
+    page,
+    rawDir,
+    width: config.stageWidth,
+    height: config.stageHeight,
+    dpr: config.dpr || 2,
+  });
 
   await page.goto(`${srv.url}/__stage__.html`, { waitUntil: 'load' });
   const iframeEl = await page.waitForSelector('iframe#app', { timeout: 15000 });
@@ -178,7 +185,7 @@ export async function openStage({ repo, rootDir, locale, strings, config, rawDir
       async moveTo(appX, appY, durationMs = 300) {
         const [tx, ty] = toStage(appX, appY);
         const start = curVisible ? curPt : [tx + 90, ty + 65];
-        const steps = Math.max(8, Math.round(durationMs / 20));
+        const steps = Math.max(10, Math.round(durationMs / 16));
         const ctrlX = (start[0] + tx) / 2 - (ty - start[1]) * 0.12;
         const ctrlY = (start[1] + ty) / 2 + (tx - start[0]) * 0.08;
         curVisible = true;
@@ -188,7 +195,7 @@ export async function openStage({ repo, rootDir, locale, strings, config, rawDir
           const y = (1 - u) * (1 - u) * start[1] + 2 * (1 - u) * u * ctrlY + u * u * ty;
           curPt = [x, y];
           await page.evaluate(({ x, y }) => window.__stage.setCursor(x, y, true), { x, y });
-          await wait(16);
+          await wait(14);
         }
         await page.mouse.move(tx, ty);
       },
@@ -210,14 +217,13 @@ export async function openStage({ repo, rootDir, locale, strings, config, rawDir
     async showOutro(data) {
       await page.evaluate((d) => window.__stage.showOutro(d), data);
     },
-    markStart: () => (Date.now() - videoStart) / 1000,
+    startRecording: () => recorder.start(),
     async close() {
-      const video = page.video();
+      const rec = await recorder.stop();
       await context.close();
-      const raw = await video.path();
       await browser.close();
       srv.close();
-      return raw;
+      return rec;
     },
   };
 

@@ -1,13 +1,22 @@
 import { execFileSync } from 'node:child_process';
 
-export function encodeMp4({ raw, startSec, out, crf }) {
+/**
+ * Single-pass H.264 High encoder from lossless 2x PNG frame sequence.
+ * Supersamples 2880×1620 -> 1440×810 via Lanczos at constant 60fps.
+ */
+export function encodeMp4({ concatFile, out, width = 1440, height = 810, fps = 60, crf = 17 }) {
   execFileSync('ffmpeg', [
     '-y',
     '-v', 'error',
-    '-ss', String(startSec),
-    '-i', raw,
+    '-f', 'concat',
+    '-safe', '0',
+    '-i', concatFile,
+    '-vf', `scale=${width}:${height}:flags=lanczos`,
+    '-r', String(fps),
+    '-vsync', 'cfr',
     '-c:v', 'libx264',
-    '-preset', 'medium',
+    '-profile:v', 'high',
+    '-preset', 'slow',
     '-pix_fmt', 'yuv420p',
     '-crf', String(crf),
     '-movflags', '+faststart',

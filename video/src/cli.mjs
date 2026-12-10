@@ -49,7 +49,7 @@ const stage = await openStage({
   config: { ...config, theme },
   rawDir,
 });
-const startSec = stage.markStart();
+await stage.startRecording();
 let failed;
 try {
   for (const scene of picked) {
@@ -59,9 +59,17 @@ try {
 } catch (err) {
   failed = err;
 }
-const raw = await stage.close();
+const { concatFile, frameCount } = await stage.close();
 if (failed) throw failed;
 const mp4 = path.join(out, config.outputName);
-encodeMp4({ raw, startSec, out: mp4, crf: config.crf });
+console.log(`[${locale}] encoding ${frameCount} lossless 2x frames at ${config.fps}fps -> ${mp4}`);
+encodeMp4({
+  concatFile,
+  out: mp4,
+  width: config.stageWidth,
+  height: config.stageHeight,
+  fps: config.fps,
+  crf: config.crf,
+});
 fs.rmSync(rawDir, { recursive: true, force: true });
 console.log('wrote', mp4);

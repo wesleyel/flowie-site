@@ -14,12 +14,12 @@ export function renderStageHtml(cfg) {
   }
   body {
     position: relative;
-    background: radial-gradient(120% 110% at 50% 0%, #f7f4ec 0%, #ebe6da 100%);
+    background: #efece4;
     color: #1f2328;
-    transition: background 600ms ease, color 400ms ease;
+    transition: background 520ms ease, color 400ms ease;
   }
   body[data-theme="dark"] {
-    background: radial-gradient(120% 110% at 50% 0%, #1c212c 0%, #0e1117 100%);
+    background: #0d0f14;
     color: #e6e4df;
   }
 
