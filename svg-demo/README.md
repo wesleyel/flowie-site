@@ -1,0 +1,57 @@
+# Flowie SVG 动图
+
+用一个 Python 脚本生成 Flowie 的界面演示动图：纯 SVG + CSS `@keyframes`，没有 JS，可以直接用 `<img>` 嵌入（GitHub README 同样能播放）。
+
+成品：`public/images/demo/flowie-demo-zh-CN.svg`（1280×810，18 秒循环，约 32 KB）。
+
+## 生成
+
+```bash
+cd svg-demo
+python3 gen.py                  # 写入 ../public/images/demo/flowie-demo-zh-CN.svg
+python3 gen.py /tmp/x.svg       # 输出到别处
+```
+
+## 怎么改
+
+`gen.py` 里所有动作都写在同一条时间线上，单位是秒，最后统一换算成百分比关键帧：
+
+- **`timeline (seconds)`**：每一步发生的时刻（回车、打字、⇧Tab、点击勾选、折叠、复原）和底部字幕 `CAPS` / `CAP_TEXT`。
+- **`palette (Flowie Light)`**：颜色取自主仓 `crates/flowie-ui/themes/flowie-light.json`。
+- **布局**：窗口内坐标以 pt 为单位，量自 Mac App Store 截图 `01-outline`：行高 28、缩进 22.5、侧栏宽 222。
+- `anim(frames)` 接收 `[(秒, {CSS 属性: 值})]`，返回一个 class；所有动画共用 `.f` 的时长，保证同步。
+
+## 文字宽度
+
+胶囊、光标、删除线的位置依赖文字宽度。`measured.json` 保存的是在 Mac 浏览器里实测的宽度，脚本优先使用它；不在表里的文字才用 Pillow 读系统的 SF / 苹方估算（需要 `pip install pillow`）。
+
+改了文案后重新实测：
+
+1. `python3 gen.py`，脚本会把用到的文字写进 `wanted.json`。
+2. 在仓库根目录运行 `python3 -m http.server 4391`，用浏览器打开 `http://localhost:4391/public/images/demo/flowie-demo-zh-CN.svg`。
+3. 在控制台运行下面这段代码，把输出的 JSON 存为 `measured.json`，再生成一次：
+
+```js
+const wanted = await fetch('/svg-demo/wanted.json').then(r => r.json());
+const NS = 'http://www.w3.org/2000/svg', svg = document.documentElement, out = {};
+for (const k of wanted) {
+  const [size, weight, ...rest] = k.split('|');
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('font-size', size); t.setAttribute('font-weight', weight);
+  t.textContent = rest.join('|'); svg.appendChild(t);
+  out[k] = t.getComputedTextLength(); t.remove();
+}
+copy(JSON.stringify(out));
+```
+
+## 检查某一帧
+
+在浏览器控制台暂停到指定秒数：
+
+```js
+document.getAnimations().forEach(a => { a.pause(); a.currentTime = 9.8 * 1000; });
+```
+
+## 局限
+
+这是示意图，不是真实渲染：字体用系统字体（Windows / Linux 没有苹方和 SF 时会换字体，宽度会有偏差），图标是简化手绘的。
