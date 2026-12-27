@@ -149,6 +149,7 @@ export interface StaticReleaseItem {
   macosX64?: StaticReleaseAsset | null;
   macosZip: StaticReleaseAsset | null;
   windowsZip: StaticReleaseAsset | null;
+  windowsSetup?: StaticReleaseAsset | null;
   linuxAppImage: StaticReleaseAsset | null;
   linuxTarGz: StaticReleaseAsset | null;
 }

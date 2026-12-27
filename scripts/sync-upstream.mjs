@@ -215,6 +215,7 @@ async function buildUpdateManifest(release, r2Manifest) {
     ['macos_x64', release.macosX64],
     ['macos', release.macosZip],
     ['windows_x64', release.windowsZip],
+    ['windows_x64_setup', release.windowsSetup],
     ['linux_appimage', release.linuxAppImage],
     ['linux_tar_gz', release.linuxTarGz],
   ];
@@ -254,6 +255,7 @@ function attachCdnUrls(release, r2Manifest) {
     ['macosX64', 'macos_x64'],
     ['macosZip', 'macos'],
     ['windowsZip', 'windows_x64'],
+    ['windowsSetup', 'windows_x64_setup'],
     ['linuxAppImage', 'linux_appimage'],
     ['linuxTarGz', 'linux_tar_gz'],
   ];
@@ -268,7 +270,7 @@ function attachCdnUrls(release, r2Manifest) {
 
 async function attachR2AssetsIfMirrored(release) {
   if (!release || !release.tag) return;
-  const fields = ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz'];
+  const fields = ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'windowsSetup', 'linuxAppImage', 'linuxTarGz'];
   const probe = fields.map((f) => release[f]).find((a) => a && a.name);
   if (!probe) return;
   const probeUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${probe.name}`;
@@ -288,7 +290,7 @@ async function attachR2AssetsIfMirrored(release) {
 
 function stripInternalAssetFields(release) {
   delete release.sha256SumsUrl;
-  for (const field of ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'linuxAppImage', 'linuxTarGz']) {
+  for (const field of ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'windowsSetup', 'linuxAppImage', 'linuxTarGz']) {
     if (release[field]) {
       delete release[field].sha256Url;
     }
@@ -335,6 +337,7 @@ async function syncReleasesStatic() {
           macosX64: pickAsset(r.assets, '-macos-x64.dmg'),
           macosZip: pickAsset(r.assets, '-macos.zip'),
           windowsZip: pickAsset(r.assets, '-windows-x64.zip'),
+          windowsSetup: pickAsset(r.assets, '-windows-x64-setup.exe'),
           linuxAppImage: pickAsset(r.assets, '-linux-x86_64.AppImage'),
           linuxTarGz: pickAsset(r.assets, '-linux-x86_64.tar.gz'),
         };

@@ -23,6 +23,7 @@ const ASSETS = [
   ['macos_x64', '-macos-x64.dmg', 'application/x-apple-diskimage'],
   ['macos', '-macos.zip', 'application/zip'],
   ['windows_x64', '-windows-x64.zip', 'application/zip'],
+  ['windows_x64_setup', '-windows-x64-setup.exe', 'application/vnd.microsoft.portable-executable'],
   ['linux_appimage', '-linux-x86_64.AppImage', 'application/octet-stream'],
   ['linux_tar_gz', '-linux-x86_64.tar.gz', 'application/gzip'],
 ];

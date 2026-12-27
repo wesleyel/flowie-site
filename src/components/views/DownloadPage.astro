@@ -29,14 +29,17 @@ function packagesOf(r: StaticReleaseItem) {
   ];
   return {
     macos: macDmgs.length > 0 ? macDmgs : pick(isZh ? '通用' : 'Universal', '.zip', r.macosZip),
-    windows: pick('x64', '.zip', r.windowsZip),
+    windows: [
+      ...pick(isZh ? 'x64 安装包' : 'x64 installer', '.exe', r.windowsSetup),
+      ...pick(r.windowsSetup ? (isZh ? 'x64 便携版' : 'x64 portable') : 'x64', '.zip', r.windowsZip),
+    ],
     linux: [...pick('x86_64', 'AppImage', r.linuxAppImage), ...pick('x86_64', '.tar.gz', r.linuxTarGz)],
   };
 }
 
 const latest = latestStable ? packagesOf(latestStable) : { macos: [], windows: [], linux: [] };
 const DESKTOP_ROWS = [
-  { id: 'windows', icon: 'monitor', name: 'Windows', req: isZh ? 'Windows 10 / 11，免安装' : 'Windows 10 / 11, portable', packages: latest.windows },
+  { id: 'windows', icon: 'monitor', name: 'Windows', req: 'Windows 10 / 11', packages: latest.windows },
   { id: 'linux', icon: 'terminal', name: 'Linux', req: isZh ? 'glibc 2.35+（Ubuntu 22.04+）' : 'glibc 2.35+ (Ubuntu 22.04+)', packages: latest.linux },
 ];
 ---
@@ -236,9 +239,17 @@ const DESKTOP_ROWS = [
       </summary>
       <p>
         {isZh ? (
-          <>Windows 10 或 11（x64）。下载上方的 zip，解压后直接运行 <code>Flowie.exe</code>（便携免安装，暂未做代码签名，暂无 ARM64 构建）。</>
+          latestStable?.windowsSetup ? (
+            <>Windows 10 或 11（x64）。运行上方的 <code>.exe</code> 安装包即可，只为当前用户安装，不需要管理员权限。不想安装就下载 zip，解压后运行 <code>Flowie.exe</code>。两者都还没有代码签名，若出现 SmartScreen 提示，请点「更多信息 → 仍要运行」。暂无 ARM64 构建。</>
+          ) : (
+            <>Windows 10 或 11（x64）。下载上方的 zip，解压后直接运行 <code>Flowie.exe</code>（便携免安装，暂未做代码签名，暂无 ARM64 构建）。</>
+          )
         ) : (
-          <>Windows 10 or 11 (x64). Download the zip above, extract it, and run <code>Flowie.exe</code>. Portable and unsigned; no ARM64 build yet.</>
+          latestStable?.windowsSetup ? (
+            <>Windows 10 or 11 (x64). Run the <code>.exe</code> installer above; it installs for your account only and needs no administrator. To skip installing, extract the zip and run <code>Flowie.exe</code>. Neither is code-signed yet, so if SmartScreen appears, choose “More info”, then “Run anyway”. No ARM64 build yet.</>
+          ) : (
+            <>Windows 10 or 11 (x64). Download the zip above, extract it, and run <code>Flowie.exe</code>. Portable and unsigned; no ARM64 build yet.</>
+          )
         )}
       </p>
     </details>
