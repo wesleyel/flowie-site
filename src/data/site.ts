@@ -314,7 +314,7 @@ export const PLATFORMS = [
     kind: 'store' as const,
     url: '/download/#macos',
     en: { name: 'macOS', req: 'macOS 13+, Apple silicon & Intel (iCloud sync on App Store).', how: 'App Store · Homebrew' },
-    zh: { name: 'macOS', req: 'macOS 13+，通用二进制（App Store 版含 iCloud 同步）。', how: 'App Store · Homebrew' },
+    zh: { name: 'macOS', req: 'macOS 13+，支持 Apple 芯片与 Intel（App Store 版含 iCloud 同步）。', how: 'App Store · Homebrew' },
   },
   {
     icon: 'smartphone',
@@ -334,8 +334,8 @@ export const PLATFORMS = [
     icon: 'monitor',
     kind: 'preview' as const,
     url: '/download/#windows',
-    en: { name: 'Windows', req: 'Windows 10 or 11, x64 portable zip.', how: 'GitHub Releases' },
-    zh: { name: 'Windows', req: 'Windows 10 或 11，x64 便携压缩包。', how: 'GitHub Releases' },
+    en: { name: 'Windows', req: 'Windows 10 or 11, x64.', how: 'GitHub Releases' },
+    zh: { name: 'Windows', req: 'Windows 10 或 11，x64。', how: 'GitHub Releases' },
   },
   {
     icon: 'terminal',

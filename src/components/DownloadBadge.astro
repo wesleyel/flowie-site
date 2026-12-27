@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import type { StaticReleaseAsset } from '../lib/changelog';
+
+// A two-part download badge: what it is for on the left, the package format on the right.
+interface Props {
+  /** Left out where the format alone identifies the package. */
+  label?: string;
+  format?: string;
+  /** Release package; its CDN link and size are used. */
+  asset?: StaticReleaseAsset;
+  /** Destination when there is no release package. */
+  href?: string;
+  icon?: string;
+  version?: string;
+  event?: string;
+  /** The page script highlights this badge when the row matches the visitor's device. */
+  recommended?: boolean;
+  small?: boolean;
+}
+
+const { label, format, asset, href, icon, version, event, recommended, small } = Astro.props;
+const size = asset && asset.size > 0 && !small ? `${Math.round(asset.size / 1e6)} MB` : '';
+---
+
+<a
+  class:list={['dl-badge', small && 'is-small']}
+  href={asset ? asset.cdnUrl || asset.url : href}
+  title={asset?.name}
+  aria-label={label ? undefined : asset?.name}
+  data-recommended={recommended ? '' : undefined}
+  data-umami-event={event ?? (asset ? 'download' : undefined)}
+  data-umami-event-source={event ? 'download-page' : undefined}
+  data-umami-event-version={asset ? version : undefined}
+  data-umami-event-asset={asset?.name}
+>
+  {(label || icon) && <span class="dl-badge-label">{icon && <Icon name={icon} />}{label}</span>}
+  {format && <span class="dl-badge-format">{format}{size && <small>{size}</small>}</span>}
+</a>
