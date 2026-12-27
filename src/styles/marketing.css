@@ -1416,52 +1416,53 @@ html[lang="zh-CN"] .block-eyebrow {
   border-color: var(--hairline-strong);
 }
 
-/* Downloads: platform × edition table with two-part package badges */
-.dl-table-wrap { border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
-.dl-table { width: 100%; border-collapse: collapse; }
-.dl-table thead th:nth-child(1) { width: 27%; }
-.dl-table thead th:nth-child(2) { width: 20%; }
-.dl-table th, .dl-table td { padding: var(--space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--hairline); }
-.dl-table tbody tr:last-child > * { border-bottom: 0; }
-.dl-table small { display: block; margin-top: var(--space-1); font: 400 13px/1.4 var(--font-sans); color: var(--text-3); }
-.dl-table thead th { background: var(--bg-subtle); font: 600 15px/1.3 var(--font-display); color: var(--text); vertical-align: top; }
-.dl-table tr.is-own > * { background: color-mix(in oklab, var(--brand-soft) 45%, var(--surface)); }
-.dl-os { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font: 600 16px/1.3 var(--font-display); color: var(--text); }
-.dl-os > svg { width: 18px; height: 18px; flex: none; color: var(--text-3); }
-.dl-none { color: var(--text-3); }
-.dl-cmd { display: inline-block; margin-top: var(--space-2); font-size: 12.5px; overflow-wrap: anywhere; }
-
-.dl-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.dl-badge { display: inline-flex; height: var(--button-height-sm); border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); color: var(--text); font: 600 13.5px/1 var(--font-sans); white-space: nowrap; user-select: none; transition: background-color .15s, border-color .15s; }
-.dl-badge:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
-.dl-badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.dl-badge > span { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-3); }
-.dl-badge svg { width: 16px; height: 16px; flex: none; }
-.dl-badge-format { border-left: 1px solid var(--hairline); background: var(--bg-subtle); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.dl-badge-format:first-child { border-left: 0; }
-.dl-badge-format small, .dl-table .dl-badge-format small { display: inline; margin: 0; font-size: 12px; color: var(--text-3); }
-.dl-badge.is-primary { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
-.dl-badge.is-primary:hover { border-color: var(--brand-hover); background: var(--brand-hover); }
-.dl-badge.is-primary .dl-badge-format, .dl-table .dl-badge.is-primary .dl-badge-format small { background: none; color: inherit; border-left-color: color-mix(in oklab, var(--on-brand) 35%, transparent); }
-.dl-badge.is-small { height: 26px; font-size: 12px; }
-.dl-badge.is-small > span { padding: 0 var(--space-2); }
-
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Narrow screens read one platform at a time, so each row becomes a block and empty cells go away. */
+/* Downloads: one platform at a time, picked above its buttons */
+.dl-hero { display: flex; flex-direction: column; align-items: center; padding: 0 var(--space-5); text-align: center; }
+.page-main .dl-hero h1 { font-size: 52px; }
+
+.dl-picker { display: flex; justify-content: center; gap: var(--space-1); margin: var(--space-6) 0 0; padding: 0; border: 0; }
+.dl-picker label { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 120px; padding: var(--space-3) var(--space-3) 10px; border-radius: var(--radius-md); color: var(--text-3); font: 550 14px/1.2 var(--font-sans); cursor: pointer; transition: background-color .15s, color .15s; }
+.dl-picker label:hover { color: var(--text); }
+.dl-picker label:has(:checked) { background: var(--brand-soft); color: var(--brand-ink); }
+.dl-picker label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dl-picker svg { width: 26px; height: 26px; }
+/* Links such as /download/#windows target the input; the margin keeps the whole hero in view. */
+.dl-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; scroll-margin-top: 100vh; }
+
+/* Panels reserve the height of the tallest, so switching platforms does not move the page below. */
+.dl-hero { --panel-min: 184px; }
+.dl-panel { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 620px; min-height: var(--panel-min); margin-top: var(--space-6); }
+.dl-hero:has(#macos:checked) [data-panel="macos"],
+.dl-hero:has(#ios:checked) [data-panel="ios"],
+.dl-hero:has(#windows:checked) [data-panel="windows"],
+.dl-hero:has(#linux:checked) [data-panel="linux"],
+.dl-hero:has(#web:checked) [data-panel="web"] { display: flex; }
+.dl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.dl-actions .btn { height: 54px; padding: 0 var(--space-6); font-size: 17px; }
+.dl-actions .btn svg { width: 20px; height: 20px; }
+.dl-panel p { margin: var(--space-4) 0 0; font-size: 16px; line-height: 1.55; text-wrap: balance; }
+.dl-panel .dl-meta { margin-top: var(--space-1); font-size: 14px; color: var(--text-3); }
+.dl-brew { display: flex; align-items: center; max-width: 100%; margin-top: var(--space-4); padding-left: var(--space-4); border-radius: var(--radius-sm); background: var(--bg-subtle); }
+.dl-brew code { padding: 0; background: none; font-size: 13px; text-align: left; }
+.dl-brew button { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 0; background: none; color: var(--brand); font: 600 13px/1 var(--font-sans); cursor: pointer; }
+.dl-brew button:hover { color: var(--brand-hover); }
+.dl-brew button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-sm); }
+.page-main .dl-version { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-5); margin: var(--space-5) 0 0; font-size: 14px; }
+
+.versions-files { display: flex; gap: var(--space-4); }
+
 @media (max-width: 720px) {
-  .dl-table thead { display: none; }
-  .dl-table, .dl-table tbody, .dl-table tr, .dl-table tbody th, .dl-table td { display: block; }
-  .dl-table tbody th, .dl-table td { border-bottom: 0; padding: 0 var(--space-4); }
-  .dl-table tr { padding: var(--space-4) 0; border-bottom: 1px solid var(--hairline); }
-  .dl-table tbody tr:last-child { border-bottom: 0; }
-  .dl-table tr.is-own { background: color-mix(in oklab, var(--brand-soft) 45%, var(--surface)); }
-  .dl-table tr.is-own > * { background: none; }
-  .dl-table td { margin-top: var(--space-3); }
-  .dl-table td::before { content: attr(data-label); display: block; margin-bottom: var(--space-1); font: 600 12px/1.4 var(--font-sans); color: var(--text-3); }
-  .dl-table .dl-none { display: none; }
-  .dl-badge { height: var(--button-height); }
-  .dl-badge.is-small { height: var(--button-height-sm); }
+  .dl-hero { --panel-min: 0; padding: 0 var(--space-4); }
+  .page-main .dl-hero h1 { font-size: 38px; }
+  .dl-picker { width: 100%; gap: 0; margin-top: var(--space-5); }
+  .dl-picker label { flex: 1 1 0; width: auto; min-width: 0; padding: var(--space-3) 2px 10px; font-size: 12px; }
+  .dl-picker svg { width: 24px; height: 24px; }
+  .dl-panel { margin-top: var(--space-5); }
+  .dl-actions { width: 100%; }
+  .dl-actions .btn { width: 100%; }
+  .dl-brew { display: none; }
 }
 
 /* Water-Ink Engineering Blog */

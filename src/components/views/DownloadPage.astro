@@ -1,6 +1,5 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
-import DownloadBadge from '../DownloadBadge.astro';
 import Icon from '../Icon.astro';
 import TerminalFrame from '../TerminalFrame.astro';
 import { I18N, SITE, appStoreUrl, localizedPath, type LocaleKey } from '../../data/site';
@@ -38,10 +37,41 @@ function packagesOf(r: StaticReleaseItem) {
 }
 
 const latest = latestStable ? packagesOf(latestStable) : { macos: [], windows: [], linux: [] };
-const DESKTOP_ROWS = [
-  { id: 'windows', icon: 'monitor', name: 'Windows', req: 'Windows 10 / 11', packages: latest.windows },
-  { id: 'linux', icon: 'terminal', name: 'Linux', req: isZh ? 'glibc 2.35+（Ubuntu 22.04+）' : 'glibc 2.35+ (Ubuntu 22.04+)', packages: latest.linux },
+type Package = ReturnType<typeof packagesOf>['macos'][number];
+
+const fileLink = (p: Package, version?: string) => ({
+  href: p.asset.cdnUrl || p.asset.url,
+  title: p.asset.name,
+  'data-umami-event': 'download',
+  'data-umami-event-version': version,
+  'data-umami-event-asset': p.asset.name,
+});
+const sizeOf = (p?: Package) => (p && p.asset.size > 0 ? `${Math.round(p.asset.size / 1e6)} MB` : '');
+const storeLink = { href: appStoreUrl(locale), 'data-umami-event': 'appstore-download', 'data-umami-event-source': 'download-page' };
+
+// The id doubles as the public anchor (/download/#windows) that the home page and docs link to.
+const PLATFORMS = [
+  { id: 'macos', icon: 'apple', name: 'macOS' },
+  { id: 'ios', icon: 'smartphone', name: isZh ? 'iPhone 与 iPad' : 'iPhone & iPad' },
+  { id: 'windows', icon: 'windows', name: 'Windows' },
+  { id: 'linux', icon: 'linux', name: 'Linux' },
+  { id: 'web', icon: 'globe', name: isZh ? '浏览器' : 'Browser' },
 ];
+const DESKTOP = [
+  {
+    id: 'windows',
+    packages: latest.windows,
+    cta: isZh ? '下载 Windows 版' : 'Download for Windows',
+    req: isZh ? 'Windows 10 或 11，x64。目前是预览版。' : 'Windows 10 or 11, x64. This is a preview.',
+  },
+  {
+    id: 'linux',
+    packages: latest.linux,
+    cta: isZh ? '下载 Linux 版' : 'Download for Linux',
+    req: isZh ? 'x86_64，glibc 2.35 或更高（Ubuntu 22.04 起）。目前是预览版。' : 'x86_64 with glibc 2.35 or later (Ubuntu 22.04 and up). This is a preview.',
+  },
+];
+const [macMain, macIntel] = latest.macos;
 ---
 
 <MarketingLayout
@@ -53,113 +83,122 @@ const DESKTOP_ROWS = [
       : 'Get Flowie on the App Store (one-time Universal Purchase for Mac, iPhone, and iPad with private iCloud sync), or install free open-source builds for macOS, Windows, Linux, the browser, and Docker.'
   }
   routePath="/download/"
-  mainClass="container narrow page-main"
+  mainClass="page-main dl-page"
 >
-  <h1>{isZh ? '下载 Flowie' : 'Download Flowie'}</h1>
-  <p class="lead">
-    {isZh
-      ? '按设备选一行：App Store 版一次买断并带 iCloud 同步，开源版免费。'
-      : 'Find your device: the App Store edition is a one-time purchase with iCloud sync, the open-source edition is free.'}
-  </p>
+  <section class="dl-hero">
+    <h1>{isZh ? '下载 Flowie' : 'Download Flowie'}</h1>
 
-  <div class="dl-table-wrap">
-    <table class="dl-table" id="dl-table">
-      <thead>
-        <tr>
-          <th scope="col">{isZh ? '平台' : 'Platform'}</th>
-          <th scope="col">
-            App Store
-            <small>{isZh ? '一次买断 · iCloud 同步' : 'One-time purchase · iCloud sync'}</small>
-          </th>
-          <th scope="col">
-            {isZh ? '开源版' : 'Open source'}
-            <small>
-              {isZh ? '免费 · GPL-3.0' : 'Free · GPL-3.0'}
-              {latestStable && (
-                <> · <a href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>v{latestStable.version}</a></>
-              )}
-            </small>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr data-os="macos">
-          <th scope="row">
-            <span class="dl-os"><Icon name="laptop" />macOS</span>
-            <small>{isZh ? 'macOS 13+（iCloud 同步需 14+）' : 'macOS 13+ (iCloud sync: 14+)'}</small>
-          </th>
-          <td data-label="App Store">
-            <DownloadBadge href={appStoreUrl(locale)} icon="apple" label="App Store" event="appstore-download" recommended />
-          </td>
-          <td data-label={isZh ? '开源版' : 'Open source'}>
-            <div class="dl-badges">
-              {latest.macos.map((p) => (
-                <DownloadBadge label={p.label} format={p.format} asset={p.asset} version={latestStable?.version} />
-              ))}
-            </div>
-            <code class="dl-cmd">brew install --cask wesleyel/tap/flowie</code>
-          </td>
-        </tr>
-        <tr data-os="ios">
-          <th scope="row">
-            <span class="dl-os"><Icon name="smartphone" />{isZh ? 'iPhone 与 iPad' : 'iPhone & iPad'}</span>
-            <small>{isZh ? 'iOS / iPadOS 26+，与 Mac 版同一次购买' : 'iOS / iPadOS 26+, same purchase as Mac'}</small>
-          </th>
-          <td data-label="App Store">
-            <DownloadBadge href={appStoreUrl(locale)} icon="apple" label="App Store" event="appstore-download" recommended />
-          </td>
-          <td class="dl-none"><span aria-hidden="true">—</span></td>
-        </tr>
-        {DESKTOP_ROWS.map((row) => (
-          <tr data-os={row.id}>
-            <th scope="row">
-              <span class="dl-os">
-                <Icon name={row.icon} />{row.name}
-                <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
-              </span>
-              <small>{row.req}</small>
-            </th>
-            <td class="dl-none"><span aria-hidden="true">—</span></td>
-            <td data-label={isZh ? '开源版' : 'Open source'}>
-              <div class="dl-badges">
-                {row.packages.length > 0 ? (
-                  row.packages.map((p, idx) => (
-                    <DownloadBadge label={p.label} format={p.format} asset={p.asset} version={latestStable?.version} recommended={idx === 0} />
-                  ))
-                ) : (
-                  <DownloadBadge href={releasesUrl} icon="github" label="GitHub Releases" />
-                )}
-              </div>
-            </td>
-          </tr>
-        ))}
-        <tr>
-          <th scope="row">
-            <span class="dl-os">
-              <Icon name="globe" />{isZh ? '浏览器' : 'Browser'}
-              <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
-            </span>
-            <small>{isZh ? '免安装，可离线使用' : 'Nothing to install, works offline'}</small>
-          </th>
-          <td class="dl-none"><span aria-hidden="true">—</span></td>
-          <td data-label={isZh ? '开源版' : 'Open source'}>
-            <DownloadBadge href="/app/" icon="globe" label={isZh ? '打开网页版' : 'Open web app'} />
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">
-            <span class="dl-os"><Icon name="box" />{isZh ? '同步服务端' : 'Sync server'}</span>
-            <small>linux/amd64 · linux/arm64</small>
-          </th>
-          <td class="dl-none"><span aria-hidden="true">—</span></td>
-          <td data-label={isZh ? '开源版' : 'Open source'}>
-            <DownloadBadge href="#docker" icon="box" label="Docker" format="GHCR" />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <fieldset class="dl-picker">
+      <legend class="visually-hidden">{isZh ? '选择平台' : 'Choose your platform'}</legend>
+      {PLATFORMS.map((os, idx) => (
+        <label>
+          <input type="radio" name="platform" id={os.id} value={os.id} checked={idx === 0} />
+          <Icon name={os.icon} />
+          <span>{os.name}</span>
+        </label>
+      ))}
+    </fieldset>
 
+    <div class="dl-panel" data-panel="macos">
+      <div class="dl-actions">
+        <a class="btn btn-primary" {...storeLink}><Icon name="apple" />{isZh ? '在 App Store 购买' : 'Buy on the App Store'}</a>
+        {macMain ? (
+          <a class="btn btn-secondary" {...fileLink(macMain, latestStable?.version)}><Icon name="download" />{isZh ? '免费下载开源版' : 'Download open source'}</a>
+        ) : (
+          <a class="btn btn-secondary" href={releasesUrl}><Icon name="github" />GitHub Releases</a>
+        )}
+      </div>
+      <p>
+        {isZh
+          ? 'App Store 版一次买断，自带 iCloud 同步。开源版免费，可自建同步服务。'
+          : 'The App Store edition is a one-time purchase with iCloud sync. The open-source edition is free and syncs through your own server.'}
+      </p>
+      <p class="dl-meta">
+        {isZh ? '需要 macOS 13 或更高版本，iCloud 同步需要 macOS 14。' : 'Requires macOS 13 or later, or macOS 14 for iCloud sync.'}
+      </p>
+      {/* A page cannot tell which chip a Mac has, so the button names the one it is for. */}
+      {macIntel && (
+        <p class="dl-meta">
+          {isZh ? '开源版按钮下载的是 Apple 芯片版，Intel 芯片的 Mac 请' : 'The open-source button is for Apple silicon. On an Intel Mac, '}<a {...fileLink(macIntel, latestStable?.version)}>{isZh ? '下载 Intel 版' : 'download the Intel build'}</a>{isZh ? '。' : '.'}
+        </p>
+      )}
+      <div class="dl-brew">
+        <code id="dl-brew">brew install --cask wesleyel/tap/flowie</code>
+        <button type="button" data-copy="dl-brew" data-done={isZh ? '已复制' : 'Copied'}>{isZh ? '复制' : 'Copy'}</button>
+      </div>
+    </div>
+
+    <div class="dl-panel" data-panel="ios">
+      <div class="dl-actions">
+        <a class="btn btn-primary" {...storeLink}><Icon name="apple" />{isZh ? '在 App Store 购买' : 'Buy on the App Store'}</a>
+      </div>
+      <p>{isZh ? '一次买断，Mac、iPhone 与 iPad 通用，通过你的 iCloud 同步。' : 'One purchase covers iPhone, iPad, and Mac, synced through your own iCloud.'}</p>
+      <p class="dl-meta">{isZh ? '需要 iOS 26 或 iPadOS 26。' : 'Requires iOS 26 or iPadOS 26.'}</p>
+    </div>
+
+    {DESKTOP.map(({ id, packages: [main, ...others], cta, req }) => (
+      <div class="dl-panel" data-panel={id}>
+        <div class="dl-actions">
+          {main ? (
+            <a class="btn btn-primary" {...fileLink(main, latestStable?.version)}><Icon name="download" />{cta}</a>
+          ) : (
+            <a class="btn btn-primary" href={releasesUrl}><Icon name="github" />GitHub Releases</a>
+          )}
+        </div>
+        {main && (
+          <p>
+            {isZh ? `免费开源，${main.format} 格式，${sizeOf(main)}。` : `Free and open source. ${main.format}, ${sizeOf(main)}.`}{others.map((p) => (
+              <>{isZh ? '也可以下载 ' : ' Also available as '}<a {...fileLink(p, latestStable?.version)}>{p.format}</a>{isZh ? '。' : '.'}</>
+            ))}
+          </p>
+        )}
+        <p class="dl-meta">{req} <a href={`#help-${id}`}>{isZh ? '安装说明' : 'Installation help'}</a></p>
+      </div>
+    ))}
+
+    <div class="dl-panel" data-panel="web">
+      <div class="dl-actions">
+        <a class="btn btn-primary" href="/app/"><Icon name="globe" />{isZh ? '打开网页版' : 'Open the web app'}</a>
+      </div>
+      <p>{isZh ? '不用安装，免费使用。大纲保存在你的浏览器里，离线也能打开。' : 'Free, with nothing to install. Your outlines stay in your browser and open offline.'}</p>
+      <p class="dl-meta">{isZh ? '目前是预览版。' : 'This is a preview.'}</p>
+    </div>
+
+    {latestStable && (
+      <p class="dl-version">
+        <a href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>{isZh ? `${latestStable.version} 版更新内容` : `What’s new in ${latestStable.version}`}</a>
+        <a href="#versions">{isZh ? '历史版本' : 'Older versions'}</a>
+        <a href="#docker">{isZh ? '自建同步服务' : 'Host your own sync server'}</a>
+      </p>
+    )}
+  </section>
+
+  <script is:inline>
+    // Runs before the panels paint, so visitors never see another platform's buttons first.
+    (function () {
+      function detectPlatform() {
+        var ua = navigator.userAgent || '';
+        var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+        if (/iPhone|iPad|iPod/.test(ua) || (/mac/i.test(p) && navigator.maxTouchPoints > 1)) return 'ios';
+        if (/mac/i.test(p)) return 'macos';
+        if (/win/i.test(p)) return 'windows';
+        // Linux packages are x86_64 only; Android and ARM machines can still use the browser version.
+        if (/Android/.test(ua) || /aarch64|arm/i.test(navigator.platform || '')) return 'web';
+        if (/linux/i.test(p)) return 'linux';
+        return '';
+      }
+      function select(id) {
+        var input = document.querySelector('.dl-picker input[value="' + id + '"]');
+        if (input) input.checked = true;
+        return !!input;
+      }
+      function fromHash() { return select(location.hash.slice(1).replace(/[^a-z]/g, '')); }
+      if (!fromHash()) select(detectPlatform());
+      window.addEventListener('hashchange', fromHash);
+    })();
+  </script>
+
+  <div class="container narrow">
   <h2>{isZh ? '两个版本的区别' : 'Compare editions'}</h2>
   <div class="matrix-wrap">
     <table class="matrix-table">
@@ -197,25 +236,24 @@ const DESKTOP_ROWS = [
 
   <h2>{isZh ? '安装说明' : 'Installation help'}</h2>
   <section class="faq clients">
-    <details data-platform="macos" id="macos">
+    <details data-platform="macos" id="help-macos">
       <summary>macOS</summary>
       {isZh ? (
         <p>
-          支持 macOS 13 或更高版本，分别提供 Apple 芯片（arm64）与 Intel（x64）独立 <code>.dmg</code> 安装包。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
-          <a href={appStoreUrl(locale)}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装（会自动匹配芯片架构）：
+          支持 macOS 13 或更高版本，{macIntel ? <>分别提供 Apple 芯片（arm64）与 Intel（x64）独立 <code>.dmg</code> 安装包</> : 'Apple 芯片与 Intel 共用同一个安装包'}。如需在 Mac、iPhone 与 iPad 间通过 iCloud 同步（macOS 14+），可在{' '}
+          <a href={appStoreUrl(locale)}>App Store</a> 购买通用版；开源版可通过 Homebrew 安装：
           <code>brew install --cask wesleyel/tap/flowie</code>（升级运行{' '}
-          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方下载已签名公证的 <code>.dmg</code>（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
+          <code>brew upgrade --cask wesleyel/tap/flowie</code>），或从上方下载已签名公证的 <code>{macMain?.format ?? '.dmg'}</code>（两种版本均安装至 <code>/Applications/Flowie.app</code>，保留其一即可）。
         </p>
       ) : (
         <p>
-          macOS 13 or later, with separate <code>.dmg</code> installers for Apple silicon (arm64) and Intel (x64). For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
-          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (automatically matching your Mac architecture:{' '}
-          <code>brew install --cask wesleyel/tap/flowie</code>) or the <code>.dmg</code> above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
+          macOS 13 or later, with {macIntel ? <>separate <code>.dmg</code> installers for Apple silicon (arm64) and Intel (x64)</> : 'one package for both Apple silicon and Intel'}. For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
+          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (<code>brew install --cask wesleyel/tap/flowie</code>) or the <code>{macMain?.format ?? '.dmg'}</code> above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
         </p>
       )}
     </details>
 
-    <details data-platform="ios" id="ios">
+    <details data-platform="ios" id="help-ios">
       <summary>{isZh ? 'iPhone 与 iPad' : 'iPhone & iPad'}</summary>
       <p>
         {isZh
@@ -233,7 +271,7 @@ const DESKTOP_ROWS = [
       </p>
     </details>
 
-    <details data-platform="windows" id="windows">
+    <details data-platform="windows" id="help-windows">
       <summary>
         Windows <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
       </summary>
@@ -254,7 +292,7 @@ const DESKTOP_ROWS = [
       </p>
     </details>
 
-    <details data-platform="linux" id="linux">
+    <details data-platform="linux" id="help-linux">
       <summary>
         Linux <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
       </summary>
@@ -277,7 +315,7 @@ const DESKTOP_ROWS = [
       </p>
     </details>
 
-    <details data-platform="web" id="web">
+    <details data-platform="web" id="help-web">
       <summary>
         {isZh ? '浏览器网页版' : 'Browser'} <span class="chip">{isZh ? '预览版' : 'Preview'}</span>
       </summary>
@@ -356,11 +394,13 @@ const DESKTOP_ROWS = [
                     {[packages.macos, packages.windows, packages.linux].map((list) => (
                       <td>
                         {list.length > 0 ? (
-                          <div class="dl-badges">
+                          <span class="versions-files">
                             {list.map((p) => (
-                              <DownloadBadge small label={list.filter((q) => q.format === p.format).length > 1 ? p.label : undefined} format={p.format} asset={p.asset} version={r.version} />
+                              <a {...fileLink(p, r.version)}>
+                                {list.filter((q) => q.format === p.format).length > 1 ? `${p.label} ${p.format}` : p.format}
+                              </a>
                             ))}
-                          </div>
+                          </span>
                         ) : (
                           '—'
                         )}
@@ -394,6 +434,8 @@ const DESKTOP_ROWS = [
     )}
   </div>
 
+  </div>
+
   <script is:inline>
     (function () {
       var box = document.getElementById('versions-table');
@@ -409,50 +451,25 @@ const DESKTOP_ROWS = [
         });
       }
 
-      function detectPlatform() {
-        var ua = navigator.userAgent || '';
-        var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-        if (/iPhone|iPad|iPod/.test(ua) || (/mac/i.test(p) && navigator.maxTouchPoints > 1)) return 'ios';
-        if (/mac/i.test(p)) return 'macos';
-        if (/win/i.test(p)) return 'windows';
-        // Linux packages are x86_64 only, so don't recommend one to ARM machines.
-        if (/Android/.test(ua) || /aarch64|arm/i.test(navigator.platform || '')) return '';
-        if (/linux/i.test(p)) return 'linux';
-        return '';
-      }
-
-      function openClient(name, scroll) {
-        var target = document.querySelector('.clients details[data-platform="' + name + '"]');
-        if (!target) return false;
-        target.open = true;
-        if (scroll) target.scrollIntoView({ block: 'start' });
-        return true;
-      }
-
-      // Marks the visitor's row and promotes its recommended badge; every other package stays one click away.
-      function markOwnPlatform(os) {
-        var row = document.querySelector('#dl-table tr[data-os="' + os + '"]');
-        if (!row) return;
-        row.classList.add('is-own');
-        var pick = row.querySelector('[data-recommended]');
-        if (pick) pick.classList.add('is-primary');
-        var name = row.querySelector('.dl-os');
-        var chip = document.createElement('span');
-        chip.className = 'chip brand';
-        chip.textContent = document.documentElement.lang === 'zh-CN' ? '当前设备' : 'This device';
-        if (name) name.appendChild(chip);
-      }
-
-      var hashName = (location.hash || '').slice(1);
-      var own = detectPlatform();
-      if (own) markOwnPlatform(own);
-      if (!hashName || !openClient(hashName, true)) {
-        if (own) openClient(own, false);
-      }
-      window.addEventListener('hashchange', function () {
-        var h = (location.hash || '').slice(1);
-        if (h) openClient(h, true);
+      document.querySelectorAll('[data-copy]').forEach(function (button) {
+        var label = button.textContent;
+        button.addEventListener('click', function () {
+          navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent).then(function () {
+            button.textContent = button.dataset.done;
+            setTimeout(function () { button.textContent = label; }, 1600);
+          });
+        });
       });
+
+      // #help-windows and #docker point into the collapsed help list, so open the entry they name.
+      function openHelp() {
+        var target = document.getElementById(location.hash.slice(1));
+        if (!target || target.tagName !== 'DETAILS') return;
+        target.open = true;
+        target.scrollIntoView({ block: 'start' });
+      }
+      openHelp();
+      window.addEventListener('hashchange', openHelp);
     })();
   </script>
 </MarketingLayout>
