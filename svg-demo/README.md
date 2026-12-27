@@ -1,25 +1,26 @@
 # Flowie SVG 动图
 
-用一个 Python 脚本生成 Flowie 的界面演示动图：纯 SVG + CSS `@keyframes`，没有 JS，可以直接用 `<img>` 嵌入（GitHub README 同样能播放）。
+官网首页「核心体验」区块的界面演示动图，由 Python 脚本生成：纯 SVG + CSS `@keyframes`，没有 JS，可以直接用 `<img>` 嵌入（GitHub README 同样能播放）。
 
-成品：`public/images/demo/flowie-demo-zh-CN.svg`（1280×810，18 秒循环，约 32 KB）。
+成品：`public/images/demo/flowie-demo-{en,zh-CN}.svg`（1280×810，18 秒循环，各约 45 KB）。系统开启「减弱动态效果」时停在第 5 秒的静止画面。
 
 ## 生成
 
 ```bash
 cd svg-demo
-python3 gen.py                  # 写入 ../public/images/demo/flowie-demo-zh-CN.svg
-python3 gen.py /tmp/x.svg       # 输出到别处
+python3 gen.py                  # 生成全部语言，写入 ../public/images/demo/
+python3 gen.py en /tmp/x.svg    # 只生成一种语言，输出到别处
 ```
 
 ## 怎么改
 
-`gen.py` 里所有动作都写在同一条时间线上，单位是秒，最后统一换算成百分比关键帧：
+文案在 `strings.py`，每种语言一份，与 Mac App Store 截图 `01-outline` 用同一份大纲。其余都在 `gen.py`：所有动作写在同一条时间线上，单位是秒，最后统一换算成百分比关键帧。
 
-- **`timeline (seconds)`**：每一步发生的时刻（回车、打字、⇧Tab、点击勾选、折叠、复原）和底部字幕 `CAPS` / `CAP_TEXT`。
+- **`timeline (seconds)`**：每一步发生的时刻（回车、打字、⇧Tab、点击勾选、折叠、复原）和底部字幕的时段 `CAPS`。
 - **`palette (Flowie Light)`**：颜色取自主仓 `crates/flowie-ui/themes/flowie-light.json`。
-- **布局**：窗口内坐标以 pt 为单位，量自 Mac App Store 截图 `01-outline`：行高 28、缩进 22.5、侧栏宽 222。
-- `anim(frames)` 接收 `[(秒, {CSS 属性: 值})]`，返回一个 class；所有动画共用 `.f` 的时长，保证同步。
+- **布局**：窗口内坐标以 pt 为单位，量自 Mac App Store 截图 `01-outline`：行高 30、缩进 24、侧栏宽 240。应用改版后按新截图重新量。
+- **图标与侧栏插画**：路径取自主仓 `crates/flowie-ui/assets/icons/`（Lucide，ISC）和 `crates/flowie-ui/src/components/landscape.rs`。
+- `anim(frames)` 接收 `[(秒, {CSS 属性: 值})]`，返回一个 class；所有动画共用 `.f` 的时长，保证同步。`visible((起, 止), …)` 是只控制显隐的简写。
 
 ## 文字宽度
 
@@ -54,4 +55,4 @@ document.getAnimations().forEach(a => { a.pause(); a.currentTime = 9.8 * 1000; }
 
 ## 局限
 
-这是示意图，不是真实渲染：字体用系统字体（Windows / Linux 没有苹方和 SF 时会换字体，宽度会有偏差），图标是简化手绘的。
+这是示意图，不是真实渲染：字体用系统字体，Windows / Linux 没有苹方和 SF 时会换字体，宽度会有偏差。

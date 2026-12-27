@@ -311,6 +311,19 @@ const jsonLd = {
         </a>
       </div>
 
+      <div class="feature-demo">
+        <img
+          src={`/images/demo/flowie-demo-${isZh ? 'zh-CN' : 'en'}.svg`}
+          width="1280"
+          height="810"
+          loading="lazy"
+          decoding="async"
+          alt={isZh
+            ? 'Flowie 演示：回车新建条目并输入标签，用 ⇧Tab 调整层级，勾选待办，折叠分支'
+            : 'Flowie demo: add a bullet and tag it, outdent it with ⇧Tab, check off a to-do, and fold a branch'}
+        />
+      </div>
+
       <div class="feature-matrix">
         {capabilities.map((c) => (
           <article class="feature-cell">

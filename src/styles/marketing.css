@@ -957,6 +957,23 @@ html[lang="zh-CN"] .block-eyebrow {
   color: var(--brand);
 }
 
+/* Animated SVG demo (svg-demo/gen.py); narrow screens crop to the page so its text stays legible */
+.feature-demo {
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.feature-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 640px) {
+  .feature-demo { aspect-ratio: 1; }
+  .feature-demo img { width: 215%; max-width: none; margin: -14% 0 0 -54%; }
+}
+
 /* 1px Hairline 3x2 Feature Matrix */
 .feature-matrix {
   display: grid;
