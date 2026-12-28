@@ -47,8 +47,8 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 |---|---|---|
 | Bold / italic | <kbd>⌘B</kbd> / <kbd>⌘I</kbd> | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> |
 | Inline code / inline math | <kbd>⌘E</kbd> / <kbd>⌘⇧E</kbd> | <kbd>Ctrl+E</kbd> / <kbd>Ctrl+Shift+E</kbd> |
-| External link / edit capsule | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
-| Open internal link while editing | <kbd>⌘</kbd>-click | <kbd>Ctrl</kbd>-click |
+| External link / change an address or date, rename everywhere | <kbd>⌘⌥K</kbd> / <kbd>F2</kbd> | <kbd>Alt+K</kbd> / <kbd>F2</kbd> |
+| Open a link while editing | <kbd>⌘</kbd>-click | <kbd>Ctrl</kbd>-click |
 | Copy / Copy as plain text | <kbd>⌘C</kbd> / <kbd>⌘⇧C</kbd> | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+Shift+C</kbd> |
 | Slash menu / link / tag / mention | `/`, `[[`, `#`, `@` | `/`, `[[`, `#`, `@` |
 
@@ -58,14 +58,14 @@ Inside **Quick Capture**, press <kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd> to toggle to
 
 | Syntax | Result |
 |---|---|
-| `**bold**`, `*italic*`, `~~strike~~` | **Bold**, *italic*, ~~strikethrough~~ |
+| `**bold**` / `__bold__`, `*italic*`, `~~strike~~` | **Bold**, *italic*, ~~strikethrough~~ |
 | `` `code` ``, `==highlight==` | `Inline code`, highlighted span |
 | `{red}text{/}` | Semantic text color (`red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`) |
 | `$E = mc^2$` | Inline LaTeX math (RaTeX native rendering) |
 | `$$\int_0^\infty e^{-x}dx = 1$$` | Display LaTeX math |
 | `[[` | Internal link to any bullet/page (with backlinks) |
-| `[title](https://…)` | External link (URL folds away when cursor leaves) |
-| `#tag`, `@name`, `2026-12-07` | Clickable pill tokens; past dates on open to-dos highlight |
+| `[title](https://…)` | External link (the URL stays out of the text; press <kbd>F2</kbd> to change it) |
+| `#tag`, `@name`, `2026-12-07` | Click to search, or edit like any text; past dates on open to-dos highlight |
 | `{{query is:todo is:open}}` | Live embedded search results (insert via `/query`; paginates inline above 20 hits) |
 
 ### Templates & placeholders
