@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Memory retention curve">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8f6f1"/>
+      <stop offset="100%" stop-color="#f1eee7"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e6b8c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1e6b8c" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" rx="14" fill="url(#bg)" stroke="#1f2328" stroke-opacity="0.1"/>
+  <text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#1f2328">Memory Retention · Spaced Review</text>
+  <text x="612" y="34" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#5c626b">R = e^(-t/S)</text>
+  <!-- grid -->
+  <g stroke="#1f2328" stroke-opacity="0.08" stroke-dasharray="3 4">
+    <line x1="56" y1="62" x2="608" y2="62"/>
+    <line x1="56" y1="106" x2="608" y2="106"/>
+    <line x1="56" y1="150" x2="608" y2="150"/>
+    <line x1="56" y1="194" x2="608" y2="194"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#656c75" text-anchor="end">
+    <text x="48" y="66">100%</text>
+    <text x="48" y="110">75%</text>
+    <text x="48" y="154">50%</text>
+    <text x="48" y="198">25%</text>
+  </g>
+  <!-- baseline decay (no review) -->
+  <path d="M 64 62 Q 115 162, 230 184 T 600 198" fill="none" stroke="#8c939e" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <!-- spaced repetition fill & curve -->
+  <path d="M 64 62 Q 90 120, 126 136 L 126 62 Q 175 104, 244 122 L 244 62 Q 335 94, 430 108 L 430 62 Q 520 82, 600 92 L 600 194 L 64 194 Z" fill="url(#area)"/>
+  <path d="M 64 62 Q 90 120, 126 136 L 126 62 Q 175 104, 244 122 L 244 62 Q 335 94, 430 108 L 430 62 Q 520 82, 600 92" fill="none" stroke="#1e6b8c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- review dots -->
+  <g fill="#f8f6f1" stroke="#1e6b8c" stroke-width="2.4">
+    <circle cx="64" cy="62" r="4.5"/>
+    <circle cx="126" cy="62" r="4.5"/>
+    <circle cx="244" cy="62" r="4.5"/>
+    <circle cx="430" cy="62" r="4.5"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#5c626b" text-anchor="middle">
+    <text x="64" y="218">Day 0</text>
+    <text x="126" y="218" fill="#1e6b8c" font-weight="600">Day 1</text>
+    <text x="244" y="218" fill="#1e6b8c" font-weight="600">Day 3</text>
+    <text x="430" y="218" fill="#1e6b8c" font-weight="600">Day 7</text>
+    <text x="596" y="218">Day 14</text>
+  </g>
+</svg>

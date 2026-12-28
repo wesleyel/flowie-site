@@ -10,3 +10,4 @@ public/updates/
 !.env.example
 .dev.vars
 .DS_Store
+__pycache__

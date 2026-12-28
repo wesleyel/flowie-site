@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flowie 30fps One-Take Promo — Real GPU Render</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #111318; color: #e6e4df; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 18px; box-sizing: border-box; }
+  .stage { position: relative; max-width: 960px; width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.08); background: #181a1f; }
+  img#frame { display: block; width: 100%; height: auto; }
+  .hud { max-width: 960px; width: 100%; margin-top: 12px; background: #1c1f26; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; box-sizing: border-box; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .act { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #4db0c6; font-weight: 600; }
+  .cap-row { display: flex; align-items: center; gap: 10px; margin-top: 2px; flex-wrap: wrap; }
+  .cap { font-size: 15px; font-weight: 500; }
+  .kbd { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; background: #262b35; border: 1px solid rgba(255,255,255,0.14); font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #d8dee9; letter-spacing: .02em; }
+  .kbd[hidden] { display: none; }
+  .stats { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #9ea4b0; }
+  .controls, .acts { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { background: #2a2e38; color: #e6e4df; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #363b47; }
+  button.active { background: #204c5a; border-color: #4db0c6; color: #fff; }
+  input[type=range] { flex: 1; min-width: 240px; accent-color: #4db0c6; }
+  .timecode { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #9ea4b0; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <img id="frame" alt="Flowie 30fps frame">
+  </div>
+  <div class="hud">
+    <div class="top">
+      <div>
+        <div class="act" id="act"></div>
+        <div class="cap-row">
+          <div class="cap" id="cap"></div>
+          <span class="kbd" id="kbd" hidden></span>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="controls">
+      <button id="play">Pause</button>
+      <button id="prevFrame">-1 Frame</button>
+      <button id="nextFrame">+1 Frame</button>
+      <button class="spd" data-spd="0.5">0.5&times;</button>
+      <button class="spd active" data-spd="1.0">1.0&times;</button>
+      <button class="spd" data-spd="1.5">1.5&times;</button>
+      <button class="spd" data-spd="2.0">2.0&times;</button>
+      <input id="scrub" type="range" min="0" max="0" value="0">
+      <span class="timecode" id="timecode"></span>
+    </div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <script>
+    const MANIFEST = /*__MANIFEST__*/;
+    const FPS = MANIFEST.fps;
+    const TOTAL_TICKS = MANIFEST.total_video_frames;
+    const FRAMES = MANIFEST.frames;
+
+    document.title = `Flowie 30fps One-Take Promo — Real GPU Render (${TOTAL_TICKS} frames @ ${FPS}fps)`;
+
+    const imgEl = document.getElementById("frame");
+    const actEl = document.getElementById("act");
+    const capEl = document.getElementById("cap");
+    const kbdEl = document.getElementById("kbd");
+    const statsEl = document.getElementById("stats");
+    const timeEl = document.getElementById("timecode");
+    const scrub = document.getElementById("scrub");
+    const playBtn = document.getElementById("play");
+    const actsEl = document.getElementById("acts");
+    const spdBtns = Array.from(document.querySelectorAll(".spd"));
+
+    scrub.max = Math.max(0, TOTAL_TICKS - 1);
+    imgEl.src = FRAMES[0].path;
+
+    const actsSeen = [];
+    for (const f of FRAMES) {
+      if (!actsSeen.length || actsSeen[actsSeen.length - 1].act !== f.act) {
+        actsSeen.push({ act: f.act, tick: f.start_tick });
+      }
+    }
+    const actBtns = actsSeen.map(({ act, tick }) => {
+      const btn = document.createElement("button");
+      btn.className = "act-btn";
+      btn.dataset.tick = tick;
+      btn.textContent = act.split(" · ")[0];
+      btn.onclick = () => {
+        curTickFloat = tick;
+        playing = true;
+        renderTick(curTickFloat);
+      };
+      actsEl.appendChild(btn);
+      return btn;
+    });
+
+    const CACHE = new Map();
+    let playing = true;
+    let speed = 1.0;
+    let curTickFloat = 0.0;
+    let lastTs = null;
+    let lastShotIdx = -1;
+
+    function findShotAtTick(tick) {
+      let lo = 0, hi = FRAMES.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (FRAMES[mid].start_tick <= tick) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    }
+
+    function preloadAround(shotIdx) {
+      const keepStart = Math.max(0, shotIdx - 10);
+      const keepEnd = Math.min(FRAMES.length - 1, shotIdx + 45);
+      for (const k of CACHE.keys()) {
+        if (k < keepStart || k > keepEnd) CACHE.delete(k);
+      }
+      for (let i = shotIdx; i <= keepEnd; i++) {
+        if (!CACHE.has(i)) {
+          const im = new Image();
+          im.src = FRAMES[i].path;
+          CACHE.set(i, im);
+        }
+      }
+    }
+
+    function renderTick(tick) {
+      const tInt = Math.max(0, Math.min(TOTAL_TICKS - 1, Math.floor(tick)));
+      const sIdx = findShotAtTick(tInt);
+      const f = FRAMES[sIdx];
+      if (sIdx !== lastShotIdx) {
+        lastShotIdx = sIdx;
+        const cached = CACHE.get(sIdx);
+        imgEl.src = cached && cached.complete ? cached.src : f.path;
+        preloadAround(sIdx);
+        actEl.textContent = `[shot #${f.index}/${FRAMES.length}] ${f.act}`;
+        capEl.textContent = f.caption;
+        const sc = f.shortcut;
+        const keyText = sc ? (sc.primary || (Array.isArray(sc.display) ? sc.display.join(" / ") : "")) : "";
+        if (keyText) {
+          kbdEl.textContent = keyText;
+          kbdEl.title = sc.label || "";
+          kbdEl.hidden = false;
+        } else {
+          kbdEl.textContent = "";
+          kbdEl.hidden = true;
+        }
+        statsEl.textContent = `${f.width}x${f.height} · draw ${f.draw_ms}ms · render ${f.render_ms}ms · ${f.quad_count} quads`;
+        actBtns.forEach((b, bi) => {
+          const start = Number(b.dataset.tick);
+          const nextStart = bi + 1 < actBtns.length ? Number(actBtns[bi + 1].dataset.tick) : TOTAL_TICKS;
+          b.classList.toggle("active", tInt >= start && tInt < nextStart);
+        });
+      }
+      scrub.value = tInt;
+      timeEl.textContent = `f ${tInt + 1}/${TOTAL_TICKS} (${(tInt / FPS).toFixed(1)}s / ${(TOTAL_TICKS / FPS).toFixed(1)}s @ ${FPS}fps)`;
+      playBtn.textContent = playing ? "Pause" : "Play";
+    }
+
+    function loop(ts) {
+      if (lastTs !== null && playing) {
+        const dt = Math.min(0.1, (ts - lastTs) / 1000.0);
+        curTickFloat = (curTickFloat + dt * FPS * speed) % TOTAL_TICKS;
+      }
+      lastTs = ts;
+      renderTick(curTickFloat);
+      requestAnimationFrame(loop);
+    }
+
+    playBtn.onclick = () => { playing = !playing; renderTick(curTickFloat); };
+    document.getElementById("prevFrame").onclick = () => {
+      playing = false;
+      curTickFloat = (Math.floor(curTickFloat) - 1 + TOTAL_TICKS) % TOTAL_TICKS;
+      renderTick(curTickFloat);
+    };
+    document.getElementById("nextFrame").onclick = () => {
+      playing = false;
+      curTickFloat = (Math.floor(curTickFloat) + 1) % TOTAL_TICKS;
+      renderTick(curTickFloat);
+    };
+    scrub.oninput = (e) => { playing = false; curTickFloat = Number(e.target.value); renderTick(curTickFloat); };
+    spdBtns.forEach((b) => {
+      b.onclick = () => {
+        speed = Number(b.dataset.spd);
+        spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+      };
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+      else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevFrame").click(); }
+      else if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextFrame").click(); }
+    });
+    renderTick(0);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
