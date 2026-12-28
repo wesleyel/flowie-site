@@ -16,7 +16,7 @@ Key facts:
 - Embed live paginated \`{{query …}}\` search blocks via \`/query\`, save reusable subtree templates with custom \`/\` abbreviations and date/time expansion (\`/templates\`, \`is:template\`), and jot thoughts anywhere on desktop via Global Quick Capture (\`⌘⇧Space\` / \`Ctrl+Shift+Space\`, \`flowie --capture\`).
 - Connect AI assistants through the built-in MCP server (\`Flowie mcp\`, stdio). Settings → Agent controls read and write access, with one-step undo safety. See the [MCP guide](${SITE.url}/guide/mcp/).
 - Customize keyboard shortcuts and mouse side buttons. Use Go to (\`⌘K\`), Command Palette (\`⌘⇧K\`), or type \`/\` for commands.
-- In the Windows and Linux desktop apps, hold Ctrl and turn the mouse wheel over the active outline to resize its text. Press Ctrl+0 to reset it.
+- Resize outline text on macOS with ⌘=, ⌘- and ⌘0 (reset). On Windows and Linux use Ctrl+=, Ctrl+- and Ctrl+0, or hold Ctrl and turn the mouse wheel over the active outline. See Settings → Appearance → Outline size for your current shortcuts.
 
 ## Documentation (English & 简体中文)
 
