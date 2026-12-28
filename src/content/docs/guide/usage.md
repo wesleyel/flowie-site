@@ -11,6 +11,7 @@ In the [browser version](/guide/sync/#in-a-browser-preview), shortcuts reserved 
 
 - **Quick Jump (<kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd>) & Command Palette (<kbd>⌘⇧K</kbd> / <kbd>Ctrl+Shift+K</kbd>)**: Press <kbd>⌘K</kbd> to fuzzy-jump to any bullet, starred page, or saved search (or type a new title to create a page on Home). Press <kbd>⌘⇧K</kbd> — or type `>` inside <kbd>⌘K</kbd> — to search and run any built-in or custom command with live toggle states and shortcut badges.
 - **Outline sidebar (<kbd>⌘\</kbd> / <kbd>Ctrl+\</kbd>)**: Toggles a resizable sidebar showing **Starred** pages at the top and the **Outline** page tree below, keeping its own expand/collapse state without altering outline folding.
+- **Outline text size** — In the Windows and Linux apps, click the text of a bullet, then hold <kbd>Ctrl</kbd> and turn the mouse wheel over the outline. Text, bullets and checkboxes resize together. Menus and the sidebar stay the same size. Press <kbd>Ctrl+0</kbd> to restore the default size.
 - **History & scroll memory**: **Back** and **Forward** (<kbd>⌘⌥←</kbd> / <kbd>⌘⌥→</kbd>, or mouse side buttons) restore the exact viewport you were reading. If you scrolled away from the caret, typing brings the caret smoothly back into view. Zooming out one level (<kbd>⌘[</kbd>) keeps the bullet you just left visible in its parent.
 - **Focus modes**:
   - **Typewriter mode (<kbd>⌘⌥T</kbd> / <kbd>Alt+Shift+T</kbd>)**: Keeps the line you are typing centered vertically while still allowing free wheel or trackpad scrolling.

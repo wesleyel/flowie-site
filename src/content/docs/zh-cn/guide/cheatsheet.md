@@ -32,6 +32,8 @@ Flowie 的默认快捷键采用成对对称设计，跨平台肌肉记忆一致�
 | 前往页面或已保存搜索… | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 | 命令面板 | <kbd>⌘⇧K</kbd>（或 <kbd>⌘K</kbd> 内输入 `>`） | <kbd>Ctrl+Shift+K</kbd>（或 <kbd>Ctrl+K</kbd> 内输入 `>`） |
 | 进入条目 / 返回上级页面 | <kbd>⌘]</kbd> / <kbd>⌘[</kbd> | <kbd>Ctrl+]</kbd> / <kbd>Ctrl+[</kbd> |
+| 放大 / 缩小 / 重置大纲字号（桌面端） | <kbd>⌘=</kbd> / <kbd>⌘-</kbd> / <kbd>⌘0</kbd> | <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> / <kbd>Ctrl+0</kbd> |
+| 在大纲正文上用滚轮调字号（桌面端） | — | 按住 <kbd>Ctrl</kbd> 滚动鼠标滚轮 |
 | 浏览历史后退 / 前进 | <kbd>⌘⌥←</kbd> / <kbd>⌘⌥→</kbd> | <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> |
 | 今日日记 / 回到主页 | <kbd>⌘⇧T</kbd> / <kbd>⌘⇧H</kbd> | <kbd>Ctrl+Shift+T</kbd> / <kbd>Ctrl+Shift+H</kbd> |
 | 显示 / 隐藏大纲侧栏 | <kbd>⌘\</kbd> | <kbd>Ctrl+\</kbd> |

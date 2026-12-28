@@ -32,6 +32,8 @@ All default bindings follow symmetric pairs so muscle memory transfers cleanly a
 | Go to page or saved search… | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 | Command Palette | <kbd>⌘⇧K</kbd> (or `>` in <kbd>⌘K</kbd>) | <kbd>Ctrl+Shift+K</kbd> (or `>` in <kbd>Ctrl+K</kbd>) |
 | Zoom into bullet / out to parent | <kbd>⌘]</kbd> / <kbd>⌘[</kbd> | <kbd>Ctrl+]</kbd> / <kbd>Ctrl+[</kbd> |
+| Increase / decrease / reset outline text size (desktop) | <kbd>⌘=</kbd> / <kbd>⌘-</kbd> / <kbd>⌘0</kbd> | <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> / <kbd>Ctrl+0</kbd> |
+| Resize text over the active outline (desktop) | — | Hold <kbd>Ctrl</kbd> and turn the mouse wheel |
 | Back / forward in history | <kbd>⌘⌥←</kbd> / <kbd>⌘⌥→</kbd> | <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> |
 | Today's Journal / Go Home | <kbd>⌘⇧T</kbd> / <kbd>⌘⇧H</kbd> | <kbd>Ctrl+Shift+T</kbd> / <kbd>Ctrl+Shift+H</kbd> |
 | Toggle outline sidebar | <kbd>⌘\</kbd> | <kbd>Ctrl+\</kbd> |
