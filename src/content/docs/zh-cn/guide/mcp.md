@@ -3,7 +3,7 @@ title: 连接 AI 助手 (MCP)
 description: 通过内置 MCP 服务（stdio 与 Streamable HTTP / SSE）将 Claude Code、Claude Desktop、Cursor 或远程 AI 助手接入正在运行的 Flowie，实时读写大纲并享受单步撤销保障。
 ---
 
-Flowie 内置 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 服务端（支持 `2025-11-25` 并向后兼容至 `2024-11-05`），同时提供标准输入输出（`stdio`，`flowie mcp`）与内置 **HTTP 传输**（Streamable HTTP `/mcp` 与兼容旧版的 HTTP+SSE `/sse`）。AI 助手直接与正在运行的 Flowie 通信——**修改实时呈现在窗口中，每一次工具调用都只占一步 <kbd>⌘Z</kbd> 撤销，删除的条目一律进入 30 天废纸篓**。
+Flowie 内置 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 服务端（支持 `2025-11-25` 并向后兼容至 `2024-11-05`），同时提供标准输入输出（`stdio`，`flowie mcp`）与内置 **HTTP 传输**（Streamable HTTP `/mcp` 与兼容旧版的 HTTP+SSE `/sse`）。AI 助手直接与正在运行的 Flowie 通信——**修改实时呈现在窗口中，一次写入的改动可按一次 <kbd>⌘Z</kbd> 全部撤销，删除的条目一律进入 30 天废纸篓**。
 
 ## 1. 在 Flowie 中开启访问权限
 
@@ -79,24 +79,21 @@ HTTP 客户端配置示例：
 
 ## 内置 MCP 工具一览
 
+Flowie 1.3.0 提供六个工具。升级后请重新连接客户端或刷新工具列表，并更新仍在调用旧工具的提示词。
+
 | 工具名 | 权限 | 功能说明 |
 |---|---|---|
-| `current` | 读取 | 返回当前打开的页面、生效的搜索条件、光标/选中的条目、图片文件夹状态与自定义指令 |
-| `search` | 读取 | 使用 Flowie 完整[搜索语法](/zh-cn/guide/cheatsheet/#搜索过滤条件)检索全库 |
-| `read` | 读取 | 将一个或多个子树导出为带短 ID（如 `[id:3f9a1c]`）的 Markdown；入参支持 4 位以上唯一十六进制前缀、`home`、`current`、`today` 或 `YYYY-MM-DD`；`format: "outline"` 支持无损往返 |
-| `read_image` | 读取 | 查看大纲内已有的图片（每次最多 5 张；位图自动缩放、SVG 默认光栅化为 PNG，传 `include_source: true` 可附带 SVG 源码） |
-| `starred` | 读取 | 列出星标页面与已保存的搜索 |
-| `create` | 写入 | 按缩进插入多级 Outline MD 列表（支持待办、标题、引用、备注、公式、标签、镜像、星标、折叠与 `[at:…]` / `[after:…]` 锚点），合并为单步撤销 |
-| `patch` | 写入 | 原子批量修改多处条目（正文、备注、局部替换、星标、折叠、移动、删除、镜像），单步撤销 |
-| `journal` | 写入 | 向今日或指定 `YYYY-MM-DD` 日记页追加列表条目（不存在时自动建页） |
-| `update` | 写入 | 修改条目的正文、备注、完成状态、折叠状态或块类型 |
-| `complete` | 写入 | 标记条目完成或重新打开 |
-| `move` | 写入 | 将一个或多个条目移入指定父节点或紧跟某条目之后 |
-| `delete` | 写入 | 将条目移入 30 天废纸篓 |
-| `attach_image` | 写入 | 从已授权的**图片文件夹**插入图片条目与说明 |
-| `batch` | 写入 | 原子批量执行多条 `create` / `patch` / `journal` / `update` / `complete` / `move` / `delete`（全成功或全回滚、单步撤销、支持 `$key` 交叉引用） |
-| `open` | 界面 | 在 Flowie 窗口中打开并聚焦指定条目或日记页 |
+| `current` | 读取 | 查看当前页面、搜索条件、光标或选中的条目、图片文件夹状态和自定义指令。 |
+| `read` | 读取 | 用 `id` 或 `ids` 读取条目和子树，用 `query` 按[搜索语法](/zh-cn/guide/cheatsheet/#搜索过滤条件)检索，或用 `starred: true` 列出收藏。不指定范围时列出主页的直接子条目。 |
+| `read_image` | 读取 | 一次查看大纲中已有的最多五张图片，无需设置图片文件夹。设置 `include_source: true` 可同时获取 SVG 预览和源码。 |
+| `write` | 写入 | 在 `ops` 中一次提交最多 500 个操作。任一操作失败都不会保存这批修改，成功后可以一步撤销。 |
+| `attach_image` | 写入 | 从「设置 → Agent」里指定的图片文件夹添加 PNG、JPEG、GIF、WebP 或 SVG 图片。 |
+| `open` | 窗口 | 传入 `id` 在 Flowie 窗口中打开已有条目。只想获取链接时，可向 `read` 请求 `url` 字段。 |
 
-## 接口兼容性承诺
+### 升级到 1.3.0 后如何修改提示词
 
-同一大版本（Major）内，MCP 工具名称、必填参数与返回结构保持向后兼容。任何拟废弃的工具或参数都会先在工具描述与本文档中标记 **Deprecated**，至少间隔一个次版本（Minor）后才会移除。
+- 把 `search` 改成 `read`，传入 `{"query":"#项目 is:open"}` 来搜索。把 `starred` 改成 `read`，传入 `{"starred":true}` 来查看收藏。
+- `read` 默认返回 JSON，其中包含修订号、条目短 ID 和正文。也可以用 `home`、`current`、`today` 或 `2026-12-28` 这样的日期作为 ID。需要 Outline MD 时指定 `format: "outline"`。
+- 把 `batch` 和原先单独调用的编辑工具改成 `write`。每项操作的 `op` 可用 `create`、`patch`、`journal`、`update`、`complete`、`move` 或 `delete`。将 `read` 返回的修订号传给 `if_revision`，可以避免覆盖读取之后发生的修改。
+
+次版本升级可能更名或移除工具。升级时请查看更新日志并刷新客户端的工具列表。

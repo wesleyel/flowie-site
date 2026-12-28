@@ -3,7 +3,7 @@ title: AI Assistants (MCP)
 description: Connect Claude Code, Claude Desktop, Cursor, Gemini, or any local or remote MCP client over stdio or built-in Streamable HTTP / SSE with single-step undo safety.
 ---
 
-Flowie ships a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server (`2025-11-25`, compatible with earlier revisions back to `2024-11-05`) supporting both standard input/output (`stdio`, `flowie mcp`) and built-in **HTTP transport** (Streamable HTTP at `/mcp` plus legacy HTTP+SSE at `/sse`). AI assistants talk directly to your running Flowie app — **edits appear on screen in real time, every tool call is a single <kbd>⌘Z</kbd> undo step, and deleted bullets go safely to the Trash**.
+Flowie ships a built-in [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server (`2025-11-25`, compatible with earlier revisions back to `2024-11-05`) supporting both standard input/output (`stdio`, `flowie mcp`) and built-in **HTTP transport** (Streamable HTTP at `/mcp` plus legacy HTTP+SSE at `/sse`). AI assistants talk directly to your running Flowie app — **edits appear on screen in real time, one <kbd>⌘Z</kbd> undoes all edits in a single write, and deleted bullets go safely to the Trash**.
 
 ## 1. Enable agent access in Flowie
 
@@ -79,24 +79,21 @@ Example remote or HTTP client configuration:
 
 ## Available MCP tools
 
+Flowie 1.3.0 exposes six tools. After upgrading, reconnect your client or refresh its tool list. Update any saved prompts that call the old tools.
+
 | Tool | Mode | Description |
 |---|---|---|
-| `current` | Read | Returns the zoomed page, active search filter, focused or selected bullet(s), image folder status, and custom instructions |
-| `search` | Read | Queries bullets using Flowie's full [search syntax](/guide/cheatsheet/#search-operators) |
-| `read` | Read | Reads one or more subtrees as Markdown annotated with short IDs (`[id:3f9a1c]`; accepts 4+ hex prefixes, `home`, `current`, `today`, or `YYYY-MM-DD`; `format: "outline"` for lossless round-trips) |
-| `read_image` | Read | Inspects up to 5 images already stored in your outline (raster images downscaled and SVG diagrams rasterized to PNG within `max_edge`, optional `include_source: true` for SVG XML) |
-| `starred` | Read | Lists starred pages and saved searches |
-| `create` | Write | Inserts nested Outline MD bullets (with to-dos, headings, quotes, notes, math, tags, mirrors, stars, folds, and `[at:…]` / `[after:…]` anchors) as one undo step |
-| `patch` | Write | Applies many targeted Outline MD edits (text, notes, find/replace, flags, moves, deletes, mirrors) atomically in one undo step |
-| `journal` | Write | Appends Markdown bullets to today's or any `YYYY-MM-DD` journal page |
-| `update` | Write | Updates a bullet's text, note, completion, collapsed state, or block kind |
-| `complete` | Write | Marks a bullet completed or reopens it |
-| `move` | Write | Moves one or more bullets under a parent or right after another bullet |
-| `delete` | Write | Moves bullets to Flowie's 30-day Trash |
-| `attach_image` | Write | Attaches an image from the authorized **Image folder** |
-| `batch` | Write | Executes multiple `create` / `patch` / `journal` / `update` / `complete` / `move` / `delete` ops atomically (all-or-nothing, single undo step, `$key` cross-references) |
-| `open` | UI | Zooms Flowie's window into a specific bullet or journal day |
+| `current` | Read | Get the open page, search filter, focus or selection, image folder status and custom instructions. |
+| `read` | Read | Read a bullet or subtree by `id` or `ids`, run a [search](/guide/cheatsheet/#search-operators) with `query`, or list favorites with `starred: true`. Omit the selector to list the children of Home. |
+| `read_image` | Read | Inspect up to five images already in the outline without setting an image folder. Use `include_source: true` to include SVG source alongside its preview. |
+| `write` | Write | Submit up to 500 operations in `ops`. The whole batch succeeds or fails together. One Undo reverses the batch. |
+| `attach_image` | Write | Add a PNG, JPEG, GIF, WebP or SVG from the image folder selected in Settings → Agent. |
+| `open` | Window | Show an existing bullet in Flowie by `id`. To get a link without navigating, request the `url` field with `read`. |
 
-## Stability & deprecation guarantee
+### Updating saved prompts for 1.3.0
 
-Tool names, required parameters, and response shapes remain backward-compatible within a major version. Any retired tool or parameter is marked **Deprecated** in both its tool schema and this guide before being removed in a subsequent minor release.
+- Replace `search` with `read` using `{"query":"#work is:open"}`. Replace `starred` with `read` using `{"starred":true}`.
+- By default, `read` returns JSON with a revision and rows of short IDs and text. You can use `home`, `current`, `today` or a date such as `2026-12-28` as an ID. Request `format: "outline"` to work with Outline MD.
+- Replace `batch` and individual editing tools with `write`. Set each operation’s `op` to `create`, `patch`, `journal`, `update`, `complete`, `move` or `delete`. Pass the revision returned by `read` as `if_revision` to avoid overwriting intervening changes.
+
+Minor releases may rename or remove tools. Check the changelog and refresh your client’s tool list when upgrading.
