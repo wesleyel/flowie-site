@@ -91,7 +91,7 @@ def assemble_outputs(
     print(f"[out] {len(frames)} PNGs ({total_ticks} frames @ {FPS}fps = {total_duration_ms / 1000:.1f}s) -> {out_dir}")
     print(
         f"[ffmpeg] ffmpeg -f concat -safe 0 -i {out_dir / 'frames.ffconcat'} "
-        f"-vsync cfr -r {FPS} -c:v libx264 -crf 16 -pix_fmt yuv420p {out_dir / 'demo.mp4'}"
+        f"-r {FPS} -frames:v {total_ticks} -c:v libx264 -crf 16 -pix_fmt yuv420p {out_dir / 'demo.mp4'}"
     )
     return manifest
 
