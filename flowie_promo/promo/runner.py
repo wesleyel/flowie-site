@@ -77,8 +77,8 @@ def assemble_outputs(
 
     ff_lines = ["ffconcat version 1.0"]
     for f in frames:
-        ff_lines.extend((f"file '{f.path}'", f"duration {f.ticks / FPS:.6f}"))
-    ff_lines.append(f"file '{frames[-1].path}'")
+        ff_lines.extend((f"file '{f.path}'", f"option framerate {FPS}", f"duration {f.ticks / FPS:.6f}"))
+    ff_lines.extend((f"file '{frames[-1].path}'", f"option framerate {FPS}"))
     (out_dir / "frames.ffconcat").write_text("\n".join(ff_lines) + "\n", encoding="utf-8")
 
     if preview_template is not None and preview_template.is_file():
