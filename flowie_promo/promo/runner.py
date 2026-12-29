@@ -153,14 +153,16 @@ def launch_and_record(
     proc = subprocess.Popen([str(exe_path)], env=env, cwd=str(repo_root))
 
     with ExitStack() as stack:
-        rpc_holder: list[RpcClient] = []
-        stack.callback(lambda: _shutdown_process(proc, rpc_holder[0] if rpc_holder else None))
         if sys.platform != "win32":
             sock_path = Path(endpoint)
-            stack.callback(lambda: sock_path.unlink(missing_ok=True))
+            stack.callback(sock_path.unlink, missing_ok=True)
 
-        rpc = stack.enter_context(RpcClient.connect(endpoint))
-        rpc_holder.append(rpc)
+        try:
+            rpc = stack.enter_context(RpcClient.connect(endpoint))
+        except BaseException:
+            _shutdown_process(proc, None)
+            raise
+        stack.callback(_shutdown_process, proc, rpc)
 
         director = Director(
             rpc,
