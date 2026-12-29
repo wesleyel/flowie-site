@@ -24,6 +24,8 @@ flowie_promo/
 
 ## 项目放置与编译
 
+需要 **Python 3.10 或更高版本**。先运行 `python3 --version` 检查版本。如果默认解释器较旧，请将下文的 `python3` 换成已安装的新版本命令（如 `python3.12`）。
+
 在 `flowie_promo/` 中运行以下命令。将 `--repo-root` 指向 Flowie 源码仓库，将 `--db` 指向准备好的英文大纲。
 
 ```bash
