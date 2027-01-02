@@ -89,6 +89,7 @@ const [macMain, macIntel] = latest.macos;
 >
   <section class="dl-hero">
     <h1>{isZh ? '下载 Flowie' : 'Download Flowie'}</h1>
+    <p class="dl-meta">{isZh ? '下方桌面安装包默认为正式版；也可主动选择 RC 候选版或查看 Nightly。' : 'Desktop downloads below use Stable by default; opt into RC testing or check Nightly availability.'} <a href={localizedPath(locale, '/guide/installing/')}>{isZh ? '安装与更新指南' : 'Install & update guide'}</a></p>
 
     <fieldset class="dl-picker">
       <legend class="visually-hidden">{isZh ? '选择平台' : 'Choose your platform'}</legend>
@@ -105,7 +106,7 @@ const [macMain, macIntel] = latest.macos;
       <div class="dl-actions">
         <a class="btn btn-primary" {...storeLink}><Icon name="apple" />{isZh ? '在 App Store 购买' : 'Buy on the App Store'}</a>
         {macMain ? (
-          <a class="btn btn-secondary" {...fileLink(macMain, latestStable?.version)}><Icon name="download" />{isZh ? '免费下载开源版' : 'Download open source'}</a>
+          <a class="btn btn-secondary" {...fileLink(macMain, latestStable?.version)}><Icon name="download" />{isZh ? '下载开源正式版' : 'Download Stable'}</a>
         ) : (
           <a class="btn btn-secondary" href={releasesUrl}><Icon name="github" />GitHub Releases</a>
         )}
@@ -206,6 +207,11 @@ const [macMain, macIntel] = latest.macos;
   <div class="container narrow">
   <h2 id="rc">{isZh ? 'RC 候选版渠道' : 'RC channel'}</h2>
   <p>{isZh ? '正式渠道仅接收正式版；RC 渠道提前接收发布候选版，也会接收后续正式版。测试版可能存在不稳定问题，请先备份数据。' : 'Stable receives only final releases. RC receives release candidates and subsequent final releases. RC builds may be unstable; back up your data first.'}</p>
+  <div class="dl-brew">
+    <code id="dl-brew-rc">brew install --cask wesleyel/tap/flowie@rc</code>
+    <button type="button" data-copy="dl-brew-rc" data-done={isZh ? '已复制' : 'Copied'}>{isZh ? '复制' : 'Copy'}</button>
+  </div>
+  <p class="dl-meta">{isZh ? 'macOS Homebrew：另选 RC cask（与正式版互斥）。支持新渠道界面的直接安装版在「设置 → 关于」选择渠道。' : 'macOS Homebrew: choose the separate RC cask (mutually exclusive with Stable). Direct builds with the new channel interface choose the channel in Settings → About.'} <a href={localizedPath(locale, '/guide/installing/')}>{isZh ? '安装、信任与安全切换说明' : 'Installation, trust and safe switching'}</a></p>
   {latestRc?.isCandidate ? (
     <>
       <p><a href={latestRc.url}>{latestRc.version}</a> · {isZh ? '最新 RC 候选版' : 'Latest RC build'}</p>
@@ -223,9 +229,9 @@ const [macMain, macIntel] = latest.macos;
       </div>
     </>
   ) : (
-    <p>{isZh ? '当前没有比正式版更新的 RC，请使用上方正式版。' : 'No RC build is newer than Stable right now; use the Stable download above.'}</p>
+    <p>{isZh ? '当前没有比正式版更新的 RC；RC cask 此时也跟随最新正式版。' : 'No RC build is newer than Stable right now; the RC cask also follows the latest Stable release.'}</p>
   )}
-  <p>{isZh ? 'App Store 版通过商店更新，网页版为持续更新的预览版；两者均不使用桌面 RC 或 Nightly 安装包。' : 'The App Store edition updates through the store; the web app is a rolling preview. Neither uses desktop RC or Nightly packages.'}</p>
+  <p>{isZh ? 'App Store 版由商店管理更新，TestFlight 为 Apple 的独立测试机制；网页版为持续更新的预览版。两者均不使用桌面 RC 或 Nightly 安装包。' : 'The App Store edition updates through the store; TestFlight is Apple’s separate testing mechanism. The web app is a rolling preview. Neither uses desktop RC or Nightly packages.'}</p>
 
   <h2 id="nightly">{isZh ? 'Nightly 每日构建渠道' : 'Nightly channel'}</h2>
   <p>{isZh ? 'Nightly 来自 main 开发分支，仅供主动参与测试的用户。可能包含未完成的功能或不兼容变更。请先备份数据、手动安装，不与正式版或 RC 自动互切。' : 'Nightly builds come from the main development branch and are for opt-in testers only. They may include unfinished features or incompatible changes. Back up data, install manually, and do not switch automatically between Nightly and Stable or RC.'}</p>
@@ -273,7 +279,7 @@ const [macMain, macIntel] = latest.macos;
         <tr>
           <th scope="row">{isZh ? '更新' : 'Updates'}</th>
           <td>{isZh ? 'App Store 自动更新' : 'Automatic through the App Store'}</td>
-          <td>{isZh ? '应用内更新，macOS 也可用 Homebrew' : 'In the app, or Homebrew on macOS'}</td>
+          <td>{isZh ? '直接安装包：应用内更新；Homebrew：brew 更新；网页：持续更新' : 'Direct packages: in-app updates; Homebrew: brew; web: rolling preview'}</td>
         </tr>
         <tr>
           <th scope="row">{isZh ? '价格' : 'Price'}</th>
@@ -298,9 +304,10 @@ const [macMain, macIntel] = latest.macos;
       ) : (
         <p>
           macOS 13 or later, with {macIntel ? <>separate <code>.dmg</code> installers for Apple silicon (arm64) and Intel (x64)</> : 'one package for both Apple silicon and Intel'}. For iCloud sync across Mac (macOS 14+), iPhone, and iPad, get the Universal Purchase on the{' '}
-          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (<code>brew install --cask wesleyel/tap/flowie</code>) or the <code>{macMain?.format ?? '.dmg'}</code> above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
+          <a href={appStoreUrl(locale)}>App Store</a>; or install the signed, Apple-notarized open-source build via Homebrew (<code>brew install --cask wesleyel/tap/flowie</code>; update with <code>brew upgrade --cask wesleyel/tap/flowie</code>) or the <code>{macMain?.format ?? '.dmg'}</code> above (both install to <code>/Applications/Flowie.app</code>, so keep one edition).
         </p>
       )}
+      <p>{isZh ? 'Homebrew 6 对第三方 tap 启用显式信任。完整名称的安装命令仅信任该 cask；若已有安装提示未信任，请明确执行 ' : 'Homebrew 6 requires third-party tap trust. Installing the fully qualified name trusts only that cask; if an existing installation needs trust, run '}<code>brew trust --cask wesleyel/tap/flowie</code>{isZh ? '（RC 则使用 flowie@rc）。详见 ' : ' (use flowie@rc for RC). See '}<a href="https://docs.brew.sh/Tap-Trust">{isZh ? 'Homebrew Tap Trust' : 'Homebrew Tap Trust'}</a>.</p>
     </details>
 
     <details data-platform="ios" id="help-ios">

@@ -3,7 +3,7 @@ title: 从源码编译
 description: 配置工具链，在 macOS、Windows、Linux、iOS 与 WebAssembly 上编译运行 Flowie，并执行本地 CI 检查。
 ---
 
-Flowie 基于 Rust 与 [GPUI](https://gpui.rs)（通过 [gpui-kit](https://crates.io/crates/gpui-kit)）构建，数学公式采用 [RaTeX](https://github.com/erweixin/RaTeX) 原生排版。[`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) 固定了 Rust 工具链版本（`1.98.1`），请先通过 [rustup](https://rustup.rs) 安装。
+Flowie 基于 Rust 与 [GPUI](https://gpui.rs)（使用已发布的 GPUI crates，见 `Cargo.toml`）构建，数学公式采用 [RaTeX](https://github.com/erweixin/RaTeX) 原生排版。[`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) 固定了所需 Rust 工具链版本，请先通过 [rustup](https://rustup.rs) 安装。
 
 ```bash
 git clone https://github.com/wesleyel/flowie.git
@@ -80,7 +80,7 @@ cargo xtask web build             # 编译 WASM 并输出静态站点至 web/dis
 
 ## 本地 CI 检查清单
 
-提交 PR 前建议在本地跑通与 `.github/workflows/ci.yml` 一致的检查：
+提交 PR 前建议在本地跑通与 `.github/workflows/ci.yml` 一致的检查。DevOps 离线检查需要 Python 3（Windows 如无 `python3` 命令，可使用对应的 Python 3 启动方式）：
 
 ```bash
 cargo fmt --all -- --check
@@ -91,8 +91,9 @@ cargo xtask crate check
 cargo xtask check-notes --check
 cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p outlinemd -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
 cargo xtask web check
+python3 scripts/devops/check.py
 ```
 
 其中 `cargo xtask crate check` 用于校验工作区内的 5 个独立发布库（`midrank`、`mathglyph`、`outlinemd`、`scrollmap`、`treeloom`）：清单元数据、双许可证文件、`--no-default-features` 与 `--all-features` 下的 clippy / 单元测试 / 文档测试、`wasm32-unknown-unknown`、docs.rs 文档构建及 `cargo package`（传入 `--quick` 仅做快速元数据与打包列表检查）。
 
-升级 `gpui-kit` 后可运行 `scripts/ci/check-gpui-patches.sh --check` 核对 `third_party/gpui-pre-*` 本地补丁；此外还可使用 `cargo run -p mathglyph --features gpui --example math_demo` 打开公式排版演示窗，或用 `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` 检查翻译覆盖率。
+升级 GPUI 后可运行 `scripts/devops/ci/check-gpui-patches.sh --check` 核对 `third_party/gpui_platform_macos` 本地补丁；此外还可使用 `cargo run -p mathglyph --features gpui --example math_demo` 打开公式排版演示窗，或用 `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` 检查翻译覆盖率。
