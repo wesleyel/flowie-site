@@ -9,6 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildChangelogHistory, CHANNEL_FILES, isRcTag, publishedReleases, selectChannels, validateNightlyManifest } from './release-channels.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UPSTREAM_OUT = resolve(ROOT, '.upstream');
@@ -60,9 +61,9 @@ async function syncChangelogs() {
   }
 }
 
-function pickAsset(assets, suffix) {
+function pickAsset(assets, version, suffix) {
   const hit = (assets || []).find(
-    (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
+    (a) => a && typeof a.name === 'string' && a.name === `Flowie-${version}${suffix}`
   );
   if (!hit) return null;
   const shaHit = (assets || []).find((a) => a && a.name === `${hit.name}.sha256`);
@@ -70,6 +71,7 @@ function pickAsset(assets, suffix) {
     name: hit.name,
     url: hit.browser_download_url,
     sha256Url: shaHit ? shaHit.browser_download_url : null,
+    sha256: /^sha256:([a-f0-9]{64})$/i.exec(hit.digest || '')?.[1]?.toLowerCase() || '',
     size: hit.size ?? 0,
   };
 }
@@ -136,79 +138,15 @@ async function fetchSha256Text(url) {
   }
 }
 
-function parseAllChangelogSections(filePath) {
-  const out = new Map();
-  if (!existsSync(filePath)) return out;
-  let cur = null;
-  for (const line of readFileSync(filePath, 'utf8').split(/\r?\n/)) {
-    if (line.startsWith('## [')) {
-      const m = line.match(/^## \[([^\]]+)\](?:\s*-\s*(.+))?/);
-      if (m && m[1] !== 'Unreleased') {
-        cur = { version: m[1].trim(), date: (m[2] || '').trim(), lines: [] };
-        out.set(cur.version, cur);
-        continue;
-      }
-      cur = null;
-      continue;
-    }
-    if (!cur) continue;
-    if (line.startsWith('[') && line.includes(']: ')) continue;
-    cur.lines.push(line);
-  }
-  return out;
-}
-
-function parseSemverParts(v) {
-  const m = String(v || '')
-    .trim()
-    .replace(/^v/, '')
-    .match(/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/);
-  if (!m) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity];
-}
-
-function compareSemver(a, b) {
-  const pa = parseSemverParts(a);
-  const pb = parseSemverParts(b);
-  if (!pa || !pb) return 0;
-  for (let i = 0; i < 4; i++) {
-    if (pa[i] !== pb[i]) return pa[i] - pb[i];
-  }
-  return 0;
-}
-
-function buildChangelogHistory(targetVersion, includePrereleases) {
-  const enMap = parseAllChangelogSections(resolve(UPSTREAM_OUT, 'CHANGELOG.md'));
-  const zhMap = parseAllChangelogSections(resolve(UPSTREAM_OUT, 'CHANGELOG.zh-CN.md'));
-  const entries = [];
-  for (const [version, sec] of enMap) {
-    if (!parseSemverParts(version)) continue;
-    const isPre = version.includes('-');
-    if (!includePrereleases && isPre) continue;
-    if (compareSemver(version, targetVersion) > 0) continue;
-    const en = sec.lines.join('\n').trim();
-    const zh = zhMap.get(version)?.lines.join('\n').trim() || '';
-    if (!en && !zh) continue;
-    entries.push({
-      version,
-      date: sec.date,
-      prerelease: isPre,
-      notes: { en, 'zh-CN': zh },
-    });
-  }
-  entries.sort((a, b) => compareSemver(b.version, a.version));
-  return entries.slice(0, 25);
-}
-
-async function buildUpdateManifest(release, r2Manifest) {
+async function buildUpdateManifest(release, r2Manifest, includePrereleases, publishedTags) {
   if (!release) return null;
-  const history = buildChangelogHistory(release.version, release.isCandidate);
-  if (r2Manifest && r2Manifest.tag === release.tag && r2Manifest.assets) {
-    return {
-      ...r2Manifest,
-      history: Array.isArray(r2Manifest.history) && r2Manifest.history.length > 0 ? r2Manifest.history : history,
-    };
-  }
+  const history = buildChangelogHistory(
+    readFileSync(resolve(UPSTREAM_OUT, 'CHANGELOG.md'), 'utf8'),
+    readFileSync(resolve(UPSTREAM_OUT, 'CHANGELOG.zh-CN.md'), 'utf8'),
+    release.version, includePrereleases, publishedTags,
+  );
+  const r2Assets = r2Manifest?.tag === release.tag && r2Manifest.version === release.version &&
+    r2Manifest.prerelease === isRcTag(release.tag) ? r2Manifest.assets : null;
   const sumsMap = await fetchSha256SumsMap(release.sha256SumsUrl);
   const mappings = [
     ['macos_arm64', release.macosArm64],
@@ -223,7 +161,12 @@ async function buildUpdateManifest(release, r2Manifest) {
   await Promise.all(
     mappings.map(async ([key, asset]) => {
       if (!asset) return;
-      const sha256 = sumsMap.get(asset.name) || (await fetchSha256Text(asset.sha256Url));
+      const cached = r2Assets?.[key];
+      const cachedSha = cached?.name === asset.name && cached.size === asset.size &&
+        cached.url === `${R2_PUBLIC_URL}/releases/${release.tag}/${asset.name}` &&
+        /^[a-f0-9]{64}$/i.test(cached.sha256) ? cached.sha256 : '';
+      const sha256 = sumsMap.get(asset.name) || asset.sha256 || (await fetchSha256Text(asset.sha256Url)) || cachedSha;
+      if (!sha256) return; // Never offer an unverified installer to the in-app updater.
       assets[key] = {
         name: asset.name,
         url: asset.cdnUrl || asset.url,
@@ -237,7 +180,7 @@ async function buildUpdateManifest(release, r2Manifest) {
     version: release.version,
     tag: release.tag,
     date: release.date,
-    prerelease: release.isCandidate,
+    prerelease: isRcTag(release.tag),
     url: `${SITE_URL}/changelog/#${release.tag}`,
     notes: {
       en: extractChangelogSection('CHANGELOG.md', release.version),
@@ -262,7 +205,7 @@ function attachCdnUrls(release, r2Manifest) {
   for (const [field, key] of pairs) {
     const asset = release[field];
     const cdn = r2Manifest.assets[key];
-    if (asset && cdn && typeof cdn.url === 'string' && cdn.url) {
+    if (asset && cdn?.name === asset.name && cdn.url === `${R2_PUBLIC_URL}/releases/${release.tag}/${asset.name}` && /^[a-f0-9]{64}$/i.test(cdn.sha256)) {
       asset.cdnUrl = cdn.url;
     }
   }
@@ -271,21 +214,15 @@ function attachCdnUrls(release, r2Manifest) {
 async function attachR2AssetsIfMirrored(release) {
   if (!release || !release.tag) return;
   const fields = ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'windowsSetup', 'linuxAppImage', 'linuxTarGz'];
-  const probe = fields.map((f) => release[f]).find((a) => a && a.name);
-  if (!probe) return;
-  const probeUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${probe.name}`;
-  try {
-    const res = await fetch(probeUrl, { method: 'HEAD', headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
-    if (!res.ok) return;
-  } catch {
-    return;
-  }
-  for (const field of fields) {
+  await Promise.all(fields.map(async (field) => {
     const asset = release[field];
-    if (asset && asset.name && !asset.cdnUrl) {
-      asset.cdnUrl = `${R2_PUBLIC_URL}/releases/${release.tag}/${asset.name}`;
-    }
-  }
+    if (!asset?.name || asset.cdnUrl) return;
+    const url = `${R2_PUBLIC_URL}/releases/${release.tag}/${asset.name}`;
+    try {
+      const res = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'flowie-site-builder' }, redirect: 'follow' });
+      if (res.ok) asset.cdnUrl = url;
+    } catch {}
+  }));
 }
 
 function stripInternalAssetFields(release) {
@@ -293,6 +230,7 @@ function stripInternalAssetFields(release) {
   for (const field of ['macosArm64', 'macosX64', 'macosZip', 'windowsZip', 'windowsSetup', 'linuxAppImage', 'linuxTarGz']) {
     if (release[field]) {
       delete release[field].sha256Url;
+      delete release[field].sha256;
     }
   }
   return release;
@@ -301,30 +239,30 @@ function stripInternalAssetFields(release) {
 async function syncReleasesStatic() {
   const targetPath = resolve(GENERATED_DIR, 'releases.json');
   const [r2Latest, r2Candidate] = await Promise.all([
-    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/latest.json`),
-    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/candidate.json`),
+    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/stable.json`).then((m) => m || fetchJsonSafe(`${R2_PUBLIC_URL}/updates/latest.json`)),
+    fetchJsonSafe(`${R2_PUBLIC_URL}/updates/rc.json`).then((m) => m || fetchJsonSafe(`${R2_PUBLIC_URL}/updates/candidate.json`)),
   ]);
 
   let normalized = null;
   try {
     const all = [];
-    for (let page = 1; page <= 3; page++) {
+    for (let page = 1; ; page++) {
       const res = await fetch(
         `https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`,
         { headers }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const batch = await res.json();
-      if (!Array.isArray(batch) || batch.length === 0) break;
+      if (!Array.isArray(batch)) throw new Error('Invalid releases API response');
+      if (batch.length === 0) break;
       all.push(...batch);
       if (batch.length < 100) break;
     }
 
-    normalized = all
-      .filter((r) => r && !r.draft && /^v\d+\.\d+\.\d+/.test(String(r.tag_name || '')))
+    normalized = publishedReleases(all)
       .map((r) => {
         const version = String(r.tag_name || '').replace(/^v/, '');
-        const isCandidate = Boolean(r.prerelease || /-rc\.\d+$/i.test(r.tag_name || ''));
+        const isCandidate = isRcTag(r.tag_name);
         const sumsHit = (r.assets || []).find((a) => a && a.name === 'SHA256SUMS.txt');
         const item = {
           tag: r.tag_name,
@@ -333,48 +271,72 @@ async function syncReleasesStatic() {
           url: r.html_url,
           isCandidate,
           sha256SumsUrl: sumsHit ? sumsHit.browser_download_url : null,
-          macosArm64: pickAsset(r.assets, '-macos-arm64.dmg'),
-          macosX64: pickAsset(r.assets, '-macos-x64.dmg'),
-          macosZip: pickAsset(r.assets, '-macos.zip'),
-          windowsZip: pickAsset(r.assets, '-windows-x64.zip'),
-          windowsSetup: pickAsset(r.assets, '-windows-x64-setup.exe'),
-          linuxAppImage: pickAsset(r.assets, '-linux-x86_64.AppImage'),
-          linuxTarGz: pickAsset(r.assets, '-linux-x86_64.tar.gz'),
+          macosArm64: pickAsset(r.assets, version, '-macos-arm64.dmg'),
+          macosX64: pickAsset(r.assets, version, '-macos-x64.dmg'),
+          macosZip: pickAsset(r.assets, version, '-macos.zip'),
+          windowsZip: pickAsset(r.assets, version, '-windows-x64.zip'),
+          windowsSetup: pickAsset(r.assets, version, '-windows-x64-setup.exe'),
+          linuxAppImage: pickAsset(r.assets, version, '-linux-x86_64.AppImage'),
+          linuxTarGz: pickAsset(r.assets, version, '-linux-x86_64.tar.gz'),
         };
         attachCdnUrls(item, r2Latest);
         attachCdnUrls(item, r2Candidate);
         return item;
       });
   } catch (err) {
-    if (existsSync(targetPath)) {
-      console.warn(`[sync-upstream] releases API unavailable (${err.message}); using committed src/generated/releases.json`);
-      normalized = JSON.parse(readFileSync(targetPath, 'utf8'));
-    } else {
-      console.warn(`[sync-upstream] releases API unavailable (${err.message}); writing empty src/generated/releases.json`);
-      normalized = [];
-    }
+    // Fail the build rather than redeploy stale cached releases as current channels.
+    // Cloudflare keeps serving the last successful deployment.
+    throw new Error(`Cannot determine current release channels: ${err.message}`, { cause: err });
   }
 
-  if (Array.isArray(normalized)) {
-    await Promise.all(normalized.map((item) => attachR2AssetsIfMirrored(item)));
-  }
+  if (!Array.isArray(normalized)) throw new Error('Invalid static releases');
+  normalized = normalized.filter((r) => r && r.tag === `v${r.version}`);
+  await Promise.all(normalized.map((item) => attachR2AssetsIfMirrored(item)));
 
-  const latestStable = normalized.find((r) => !r.isCandidate) ?? normalized[0] ?? null;
-  const latestAny = normalized[0] ?? null;
+  const ordered = publishedReleases(normalized.map((r) => ({ ...r, tag_name: r.tag, draft: false, prerelease: r.isCandidate })));
+  const { stable, rc } = selectChannels(ordered);
+  const publishedTags = new Set(ordered.map((r) => r.tag));
+  normalized = ordered.map(({ tag_name, draft, prerelease, ...r }) => ({ ...r, isCandidate: isRcTag(r.tag) }));
 
   mkdirSync(PUBLIC_UPDATES, { recursive: true });
-  const latestManifest = await buildUpdateManifest(latestStable, r2Latest);
-  if (latestManifest) {
-    writeFileSync(resolve(PUBLIC_UPDATES, 'latest.json'), JSON.stringify(latestManifest, null, 2) + '\n');
-  }
-  const candidateManifest = await buildUpdateManifest(latestAny, r2Candidate);
-  if (candidateManifest) {
-    writeFileSync(resolve(PUBLIC_UPDATES, 'candidate.json'), JSON.stringify(candidateManifest, null, 2) + '\n');
+  for (const [channel, release, r2] of [['stable', stable, r2Latest], ['rc', rc, r2Candidate]]) {
+    const manifest = await buildUpdateManifest(release, r2, channel === 'rc', publishedTags);
+    for (const filename of CHANNEL_FILES[channel]) {
+      const path = resolve(PUBLIC_UPDATES, filename);
+      if (manifest) writeFileSync(path, JSON.stringify(manifest, null, 2) + '\n');
+      else rmSync(path, { force: true });
+    }
   }
 
   const sanitized = normalized.map(stripInternalAssetFields);
   writeFileSync(targetPath, JSON.stringify(sanitized, null, 2) + '\n');
   console.log(`[sync-upstream] saved ${sanitized.length} static releases and update manifests`);
+}
+
+// Nightly is a separately approved feed. Do not derive it from releases, RC,
+// Stable, or the rolling browser bundle; staging manifests are never public.
+async function syncNightly() {
+  const target = resolve(PUBLIC_UPDATES, 'nightly.json');
+  let manifest = null;
+  try {
+    const res = await fetch(`${R2_PUBLIC_URL}/updates/nightly.json`, { redirect: 'error', headers: { 'User-Agent': 'flowie-site-builder' } });
+    if (res.ok) manifest = validateNightlyManifest(await res.json(), R2_PUBLIC_URL);
+    if (manifest) {
+      const complete = await Promise.all(Object.values(manifest.assets).map(async (asset) => {
+        const probe = await fetch(asset.url, { method: 'HEAD', redirect: 'error', headers: { 'User-Agent': 'flowie-site-builder' } });
+        const length = probe.headers.get('Content-Length');
+        return probe.ok && (length === null || Number(length) === asset.size);
+      }));
+      if (!complete.every(Boolean)) manifest = null;
+    }
+  } catch { manifest = null; }
+  if (!manifest) {
+    rmSync(target, { force: true });
+    console.log('[sync-upstream] Nightly feed missing or invalid; Nightly remains unavailable');
+    return;
+  }
+  writeFileSync(target, JSON.stringify(manifest, null, 2) + '\n');
+  console.log(`[sync-upstream] accepted approved Nightly ${manifest.version}`);
 }
 
 async function syncWebApp() {
@@ -484,5 +446,6 @@ async function syncBenchmarks() {
 
 await syncChangelogs();
 await syncReleasesStatic();
+await syncNightly();
 await syncBenchmarks();
 await syncWebApp();

@@ -165,3 +165,30 @@ export function loadStaticReleases(): StaticReleaseItem[] {
   }
 }
 
+
+
+/** Validated, separately generated Nightly data is never part of static release history. */
+export function loadNightlyRelease(): StaticReleaseItem | null {
+  const path = resolve(process.cwd(), 'public/updates/nightly.json');
+  if (!existsSync(path)) return null;
+  try {
+    const data = JSON.parse(readFileSync(path, 'utf8'));
+    if (data.channel !== 'nightly' || data.published !== true || data.source !== 'main') return null;
+    return {
+      tag: '',
+      version: data.version,
+      date: data.date,
+      url: `${SITE.githubUrl}/commit/${data.commit}`,
+      isCandidate: true,
+      macosArm64: data.assets.macos_arm64,
+      macosX64: data.assets.macos_x64,
+      macosZip: null,
+      windowsZip: data.assets.windows_x64,
+      windowsSetup: data.assets.windows_x64_setup,
+      linuxAppImage: data.assets.linux_appimage,
+      linuxTarGz: data.assets.linux_tar_gz,
+    };
+  } catch {
+    return null;
+  }
+}
