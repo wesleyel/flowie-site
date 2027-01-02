@@ -3,6 +3,8 @@ title: Getting Started & Tutorial
 description: Learn Flowie's core keyboard workflow in five minutes and explore practical setups for projects, to-dos, and reading notes.
 ---
 
+If you have not installed Flowie yet, see [Install & Update](/guide/installing/) for platform packages and a guide to choosing your update channel.
+
 When you launch Flowie for the first time, it opens a built-in interactive tutorial outline. You can always bring back a fresh copy from **Help → Flowie Tutorial** (or try Flowie right now in the [Browser Preview](/app/)). The tutorial covers the essentials below and links back here for the full reference.
 
 ## Five-minute essentials

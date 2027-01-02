@@ -54,7 +54,7 @@ Open **Settings → Agent → HTTP transport** and turn on **Enable HTTP server*
 - **Streamable HTTP (`2025-11-25` / `2025-06-18` / `2025-03-26`)**: `http://127.0.0.1:38123/mcp` (`POST`, `GET` SSE with `Last-Event-ID` resume, and `DELETE` session cleanup)
 - **Legacy HTTP+SSE (`2024-11-05`)**: `http://127.0.0.1:38123/sse` (discovers `/messages?sessionId=…`)
 
-Example remote or HTTP client configuration:
+Example configuration for an HTTP MCP client connecting to the Flowie server:
 
 ```json
 {
@@ -75,11 +75,11 @@ Example remote or HTTP client configuration:
 - **Constant-time Bearer token check**: Tokens are compared in constant time, never logged, and can be rotated anytime via **Regenerate**.
 - **Origin & DNS-rebinding protection**: Foreign `Origin` headers outside loopback (or `agent_http.allowed_origins` in `settings.json`) are rejected with `403 Forbidden`. In loopback mode, non-loopback `Host` headers are also rejected with `403`.
 - **Resource bounds & clean shutdown**: Requests are capped at `10 MiB`, concurrent requests at `64`, concurrent SSE streams at `16`, and idle SSE streams close after `5 minutes`. Disabling HTTP or quitting Flowie closes all SSE streams and clears every session.
-- **Remote client SSRF protection**: When connecting Flowie to remote HTTP/SSE MCP servers (`agent_remote_servers`), Flowie only connects to `http(s)` endpoints explicitly enabled by the user, disables automatic HTTP redirects, and rejects cross-origin SSE endpoint redirects.
+- **Development note**: The Rust source contains a separately tested, allowlisted outbound HTTP/SSE client transport. This is not an endpoint picker or a user-facing remote-client setup flow. The connection steps above configure an MCP client to call the Flowie server.
 
 ## Available MCP tools
 
-Flowie 1.3.0 exposes six tools. After upgrading, reconnect your client or refresh its tool list. Update any saved prompts that call the old tools.
+Flowie exposes six built-in tools since 1.3.0. After upgrading, reconnect your client or refresh its tool list. Update any saved prompts that call the old tools.
 
 | Tool | Mode | Description |
 |---|---|---|

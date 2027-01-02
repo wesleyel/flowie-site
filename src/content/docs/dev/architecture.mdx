@@ -17,7 +17,7 @@ The data structures that enforce that budget are published as standalone dual-li
 
 ## 1. Viewport-only GPU layout & vector math (`GPUI` + `mathglyph`)
 
-Flowie renders directly on the GPU via [GPUI](https://gpui.rs) (through [gpui-kit](https://crates.io/crates/gpui-kit)). Neither the main outline nor the Starred / Recent sidebar builds a retained widget tree for off-screen bullets:
+Flowie renders directly on the GPU via [GPUI](https://gpui.rs) (using the published GPUI crates). Neither the main outline nor the Starred / Recent sidebar builds a retained widget tree for off-screen bullets:
 
 - **Constant-cost steady frames**: Each frame shapes and paints only the ~30–45 rows intersecting the viewport. Steady-state viewport draws take **2.6–5.3 ms** whether the open outline holds 50 nodes or 247,001 nodes, and expanding a 19,003-item sidebar stays at **6.0 ms** per warm frame.
 - **Native vector LaTeX without WebViews**: Inline `$…$` and multi-line `$$…$$` (`\begin{aligned}`, matrices, cases) compile directly into GPUI vector glyphs via [`mathglyph`](https://crates.io/crates/mathglyph) (powered by [RaTeX](https://github.com/erweixin/RaTeX)). While typing an incomplete expression such as an unclosed `{`, a fault-tolerant fallback keeps the live preview strip painting in **~4.2 ms** without flashing raw errors.

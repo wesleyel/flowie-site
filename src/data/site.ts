@@ -135,7 +135,7 @@ export const I18N = {
     snippets_title: 'Quick commands',
     snippets: [
       {
-        label: 'macOS (Homebrew)',
+        label: 'macOS (Homebrew Stable)',
         code: 'brew install --cask wesleyel/tap/flowie\nbrew upgrade --cask wesleyel/tap/flowie',
       },
       {
@@ -271,7 +271,7 @@ export const I18N = {
     snippets_title: '常用命令',
     snippets: [
       {
-        label: 'macOS (Homebrew)',
+        label: 'macOS (Homebrew 正式版)',
         code: 'brew install --cask wesleyel/tap/flowie\nbrew upgrade --cask wesleyel/tap/flowie',
       },
       {

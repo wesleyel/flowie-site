@@ -3,7 +3,7 @@ title: Building from Source
 description: Set up platform toolchains, compile Flowie on macOS, Windows, Linux, iOS, and WebAssembly, and pass local CI checks.
 ---
 
-Flowie is written in Rust on [GPUI](https://gpui.rs) (via [gpui-kit](https://crates.io/crates/gpui-kit)), with [RaTeX](https://github.com/erweixin/RaTeX) for native math typesetting. [`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) pins the Rust toolchain (`1.98.1`); install it with [rustup](https://rustup.rs).
+Flowie is written in Rust on [GPUI](https://gpui.rs) (using the published GPUI crates; see `Cargo.toml`), with [RaTeX](https://github.com/erweixin/RaTeX) for native math typesetting. [`rust-toolchain.toml`](https://github.com/wesleyel/flowie/blob/main/rust-toolchain.toml) pins the required Rust toolchain; install it with [rustup](https://rustup.rs).
 
 ```bash
 git clone https://github.com/wesleyel/flowie.git
@@ -80,7 +80,7 @@ For Flowie's 16.7 ms GPUI frame-budget design and standalone crates, see [Perfor
 
 ## Local CI checks
 
-Before opening a pull request, verify the checks run by `.github/workflows/ci.yml`:
+Before opening a pull request, verify the checks run by `.github/workflows/ci.yml`. Install Python 3 for the offline DevOps checks (on Windows, use your Python 3 launcher if `python3` is not available):
 
 ```bash
 cargo fmt --all -- --check
@@ -91,8 +91,9 @@ cargo xtask crate check
 cargo xtask check-notes --check
 cargo check --locked -p flowie-core -p flowie-sync -p midrank -p mathglyph -p outlinemd -p scrollmap -p treeloom --no-default-features --target wasm32-unknown-unknown
 cargo xtask web check
+python3 scripts/devops/check.py
 ```
 
 `cargo xtask crate check` validates the five standalone crates (`midrank`, `mathglyph`, `outlinemd`, `scrollmap`, `treeloom`): manifests, dual-license files, package contents, clippy/tests/doctests for `--no-default-features` and `--all-features`, `wasm32-unknown-unknown`, docs.rs `cargo doc`, and `cargo package` (pass `--quick` for manifest and package-list checks only).
 
-After a `gpui-kit` bump, `scripts/ci/check-gpui-patches.sh --check` diffs `third_party/gpui-pre-*` against upstream. Also useful: `cargo run -p mathglyph --features gpui --example math_demo` (math playground) and `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` (translation coverage).
+After a GPUI bump, `scripts/devops/ci/check-gpui-patches.sh --check` diffs `third_party/gpui_platform_macos` against upstream. Also useful: `cargo run -p mathglyph --features gpui --example math_demo` (math playground) and `cargo test -p flowie-ui -p flowie-app i18n -- --nocapture` (translation coverage).

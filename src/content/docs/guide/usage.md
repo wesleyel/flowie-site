@@ -42,6 +42,30 @@ Flowie **shows symbols where the cursor is**: move into bold, colored text or in
   - <kbd>Enter</kbd> starts a new line in the formula, <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> jumps between brackets and out of the formula, and <kbd>Esc</kbd> hides the result.
   - Mistakes are underlined in red, with the reason once you pause; unfinished formulas are laid out all the same. Currency values like `$5 and $6` remain plain text.
 
+## Fonts and formula rendering
+
+Desktop 1.3.1-rc.1 introduced these choices; they are also available in browser and Apple builds containing the feature. The preference changes the display only and stays on the device.
+
+### Formula font
+
+On desktop and Web, open **Settings → Editor → Formula font** and choose a typeface. The live preview shows the selection.
+
+| Typeface | Availability |
+|---|---|
+| **KaTeX Classic** | Default |
+| **STIX Two Math (Experimental)** | Bundled open font |
+| **Cambria Math** | Native Windows only, when a compatible locally installed face is verified; not bundled or downloaded by Flowie |
+
+Unsupported formulas or unavailable fonts fall back **as a whole** to KaTeX Classic without editing the LaTeX source or overwriting the saved preference.
+
+On iPhone and iPad builds containing the feature, choose Classic or STIX under **Settings → Appearance → Formula Font**. Cambria is not offered on Apple platforms or the browser. Check your App Store version for availability.
+
+### Interface, outline, heading and code fonts
+
+In **Settings → Appearance**, desktop font pickers list installed and registered font families; Web lists registered bundled fonts only, not every font installed on the device. New code font choices verify equal advances and glyph coverage for printable ASCII. Other characters can have wider cells or use fallback fonts. Previously saved unverified code fonts are kept and labelled; you can reset them or choose a verified family.
+
+iPhone and iPad use the native system text and code faces with curated heading choices rather than a list of all installed fonts.
+
 ## Search, saved searches & inline queries
 
 Press <kbd>⌘F</kbd> (<kbd>Ctrl+F</kbd>) to filter the current page or entire outline. Combine multiple terms freely:

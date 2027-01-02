@@ -9,6 +9,7 @@ description: Flowie 完整中文使用手册、快捷键与搜索语法速查表
 
 | 指南 | 内容概览 |
 |---|---|
+| [安装与更新](/zh-cn/guide/installing/) | 选择正式版、RC 或 Nightly，按平台安装并安全切换渠道 |
 | [快速上手与交互导览](/zh-cn/guide/getting-started/) | 五分钟核心操作导览、「每个条目都是一页」的心智模型，以及三套开箱即用的大纲组织范式 |
 | [编辑、搜索与数据管理](/zh-cn/guide/usage/) | 块类型、按光标展开的行内标记与 LaTeX 公式、双向链接、镜像、模板、搜索、导入导出、废纸篓与本地存储路径 |
 | [快捷键与语法速查表](/zh-cn/guide/cheatsheet/) | 一页查全 macOS / Windows / Linux / iPad 快捷键、`/` 斜杠命令、行内标记颜色与全部搜索过滤词 |

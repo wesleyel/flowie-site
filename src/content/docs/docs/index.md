@@ -9,6 +9,7 @@ Welcome to the Flowie documentation. Press <kbd>⌘K</kbd> (or <kbd>Ctrl+K</kbd>
 
 | Guide | What you'll learn |
 |---|---|
+| [Install & Update](/guide/installing/) | Choose Stable, RC or Nightly, install by platform, and switch channels safely |
 | [Getting Started & Tutorial](/guide/getting-started/) | Five-minute interactive walkthrough, core outlining model ("every bullet is a page"), and three ready-to-use workflows |
 | [Using Flowie](/guide/usage/) | Editing, block types, cursor-aware markup & LaTeX math, links, mirrors, templates, search, import/export, Trash, and local storage paths |
 | [Shortcuts & Syntax Cheat Sheet](/guide/cheatsheet/) | Single-page reference for macOS / Windows / Linux / iPad shortcuts, `/` slash commands, inline formatting, and search filters |

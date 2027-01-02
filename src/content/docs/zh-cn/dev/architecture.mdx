@@ -17,7 +17,7 @@ Flowie 将整个知识库保存在同一棵连续的大纲树中，而非拆成�
 
 ## 1. 视口级 GPU 排版与原生矢量公式（`GPUI` + `mathglyph`）
 
-Flowie 基于 [GPUI](https://gpui.rs)（经由 [gpui-kit](https://crates.io/crates/gpui-kit)）直接驱动 GPU 渲染，主大纲与「星标 / 最近访问」侧边栏均不为屏幕外的节点构建常驻组件树：
+Flowie 基于 [GPUI](https://gpui.rs)（使用已发布的 GPUI crates）直接驱动 GPU 渲染，主大纲与「星标 / 最近访问」侧边栏均不为屏幕外的节点构建常驻组件树：
 
 - **恒定开销的稳态帧绘制**：每一帧只对当前视口相交的约 30～45 行做文本整形与绘制。无论大纲有 50 行还是 247,001 行，稳态视口帧耗时均稳定在 **2.6–5.3 ms**；展开含 19,003 个条目的侧边栏后暖态帧仅 **6.0 ms**。
 - **零 WebView 原生矢量公式**：行内 `$…$` 与多行 `$$…$$`（含 `\begin{aligned}`、矩阵与分段函数）通过 [`mathglyph`](https://crates.io/crates/mathglyph)（底层基于 [RaTeX](https://github.com/erweixin/RaTeX)）直接编译为 GPUI 矢量字形。输入未闭合括号 `{` 等中间态时，容错解析器仍可在 **~4.2 ms** 内维持实时公式预览条而不闪烁报错。

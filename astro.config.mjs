@@ -174,6 +174,11 @@ export default defineConfig({
               slug: 'docs',
             },
             {
+              label: 'Install & Update',
+              translations: { 'zh-CN': '安装与更新' },
+              slug: 'guide/installing',
+            },
+            {
               label: 'Getting Started & Tutorial',
               translations: { 'zh-CN': '快速上手与交互导览' },
               slug: 'guide/getting-started',
