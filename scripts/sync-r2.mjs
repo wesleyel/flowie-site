@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Mirrors the latest stable and candidate Flowie desktop releases from GitHub Releases
-// to Cloudflare R2 (`media.flowie.org`) and publishes `updates/latest.json` and
-// `updates/candidate.json` for in-app auto-updates and /download/.
+// Mirrors the newest Stable and RC Flowie desktop releases from GitHub Releases.
+// Publishes stable.json/rc.json plus byte-identical latest.json/candidate.json aliases.
+// Deliberately does not read or write nightly.json; its approval-gated publisher is independent.
 //
 // Requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
 
@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { buildChangelogHistory, CHANNEL_FILES, isRcTag, publishedReleases, selectChannels } from './release-channels.mjs';
 
 const REPO = process.env.FLOWIE_GITHUB_REPO || 'wesleyel/flowie';
 const BUCKET = process.env.FLOWIE_R2_BUCKET || 'flowie-media';
@@ -87,70 +88,6 @@ function extractChangelogSection(md, version) {
   return lines.join('\n').trim();
 }
 
-function parseSemverParts(v) {
-  const m = String(v || '')
-    .trim()
-    .replace(/^v/, '')
-    .match(/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/);
-  if (!m) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity];
-}
-
-function compareSemver(a, b) {
-  const pa = parseSemverParts(a);
-  const pb = parseSemverParts(b);
-  if (!pa || !pb) return 0;
-  for (let i = 0; i < 4; i++) {
-    if (pa[i] !== pb[i]) return pa[i] - pb[i];
-  }
-  return 0;
-}
-
-function parseAllSections(md) {
-  const out = new Map();
-  if (!md) return out;
-  let cur = null;
-  for (const line of md.split(/\r?\n/)) {
-    if (line.startsWith('## [')) {
-      const m = line.match(/^## \[([^\]]+)\](?:\s*-\s*(.+))?/);
-      if (m && m[1] !== 'Unreleased') {
-        cur = { version: m[1].trim(), date: (m[2] || '').trim(), lines: [] };
-        out.set(cur.version, cur);
-        continue;
-      }
-      cur = null;
-      continue;
-    }
-    if (!cur) continue;
-    if (line.startsWith('[') && line.includes(']: ')) continue;
-    cur.lines.push(line);
-  }
-  return out;
-}
-
-function buildChangelogHistory(changelogEn, changelogZh, targetVersion, includePrereleases) {
-  const enMap = parseAllSections(changelogEn);
-  const zhMap = parseAllSections(changelogZh);
-  const entries = [];
-  for (const [version, sec] of enMap) {
-    if (!parseSemverParts(version)) continue;
-    const isPre = version.includes('-');
-    if (!includePrereleases && isPre) continue;
-    if (compareSemver(version, targetVersion) > 0) continue;
-    const en = sec.lines.join('\n').trim();
-    const zh = zhMap.get(version)?.lines.join('\n').trim() || '';
-    if (!en && !zh) continue;
-    entries.push({
-      version,
-      date: sec.date,
-      prerelease: isPre,
-      notes: { en, 'zh-CN': zh },
-    });
-  }
-  entries.sort((a, b) => compareSemver(b.version, a.version));
-  return entries.slice(0, 25);
-}
-
 async function sleep(ms) {
   await new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
@@ -219,7 +156,7 @@ async function mirrorRelease(
 ) {
   const tag = release.tag_name;
   const version = tag.replace(/^v/, '');
-  const isCandidate = Boolean(release.prerelease || /-rc\.\d+$/i.test(tag));
+  const isCandidate = isRcTag(tag);
   const date = String(release.published_at || '').slice(0, 10);
 
   const assetsMeta = {};
@@ -230,7 +167,7 @@ async function mirrorRelease(
 
   for (const [key, suffix, contentType] of ASSETS) {
     const asset = (release.assets || []).find(
-      (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
+      (a) => a && typeof a.name === 'string' && a.name === `Flowie-${tag.slice(1)}${suffix}`
     );
     if (!asset) {
       continue;
@@ -255,10 +192,12 @@ async function mirrorRelease(
 
     let shaText = null;
     const expectedFromSums = upstreamSums.get(asset.name);
+    let upstreamVerified = false;
     if (expectedFromSums) {
       if (expectedFromSums !== digest) {
         throw new Error(`SHA-256 mismatch for ${asset.name}: expected ${expectedFromSums}, got ${digest}`);
       }
+      upstreamVerified = true;
     } else if (shaAsset) {
       const upstreamShaText = (await fetchText(shaAsset.browser_download_url)).trim();
       const upstreamToken = upstreamShaText.split(/\s+/)[0]?.toLowerCase() || '';
@@ -267,7 +206,14 @@ async function mirrorRelease(
           throw new Error(`SHA-256 mismatch for ${asset.name}: expected ${upstreamToken}, got ${digest}`);
         }
         shaText = `${upstreamShaText}\n`;
+        upstreamVerified = true;
       }
+    }
+    // Historical assets may lack SHA files, but a live update feed must be verified.
+    const githubDigest = /^sha256:([a-f0-9]{64})$/i.exec(asset.digest || '')?.[1]?.toLowerCase();
+    if (githubDigest && githubDigest !== digest) throw new Error(`GitHub digest mismatch for ${asset.name}`);
+    if (!skipExistingAssets && !upstreamVerified && !githubDigest) {
+      throw new Error(`No upstream SHA-256 for ${asset.name}`);
     }
 
     const filePath = join(workdir, asset.name);
@@ -320,12 +266,9 @@ async function mirrorRelease(
       en: extractChangelogSection(changelogEn, version),
       'zh-CN': extractChangelogSection(changelogZh, version),
     },
-    history: buildChangelogHistory(changelogEn, changelogZh, version, isCandidate),
     assets: assetsMeta,
   };
-  const manifestPath = join(workdir, `manifest-${tag}.json`);
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-  return manifestPath;
+  return manifest;
 }
 
 async function urlExists(url) {
@@ -342,7 +285,7 @@ async function releaseAlreadyMirrored(release) {
   const urls = [];
   for (const [, suffix] of ASSETS) {
     const asset = (release.assets || []).find(
-      (a) => a && typeof a.name === 'string' && a.name.endsWith(suffix) && !a.name.includes('.sha256')
+      (a) => a && typeof a.name === 'string' && a.name === `Flowie-${tag.slice(1)}${suffix}`
     );
     if (asset) {
       urls.push(`${PUBLIC_URL}/releases/${tag}/${asset.name}`);
@@ -359,58 +302,72 @@ async function main() {
     return;
   }
 
-  const releases = await fetchJson(`https://api.github.com/repos/${REPO}/releases?per_page=100`, ghHeaders);
-  if (!Array.isArray(releases)) {
-    throw new Error('Failed to list GitHub releases');
+  const releases = [];
+  for (let page = 1; ; page++) {
+    const batch = await fetchJson(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, ghHeaders);
+    if (!Array.isArray(batch)) throw new Error('Failed to list GitHub releases');
+    releases.push(...batch);
+    if (batch.length < 100) break;
   }
-
-  const valid = releases.filter((r) => r && !r.draft && /^v\d+\.\d+\.\d+/.test(String(r.tag_name || '')));
-  const latestAny = valid[0] || null;
-  const latestStable =
-    valid.find((r) => !r.prerelease && !/-rc\.\d+$/i.test(String(r.tag_name || ''))) || null;
-
-  const stableTag = latestStable?.tag_name || null;
-  const anyTag = latestAny?.tag_name || null;
-
-  const [r2Latest, r2Candidate, changelogEn, changelogZh] = await Promise.all([
-    fetchJson(`${PUBLIC_URL}/updates/latest.json`),
-    fetchJson(`${PUBLIC_URL}/updates/candidate.json`),
+  const valid = publishedReleases(releases);
+  const publishedTags = new Set(valid.map((r) => r.tag_name));
+  const channels = selectChannels(valid);
+  const [r2Stable, r2Latest, r2Rc, r2Candidate, changelogEn, changelogZh] = await Promise.all([
+    ...[...CHANNEL_FILES.stable, ...CHANNEL_FILES.rc].map((name) => fetchJson(`${PUBLIC_URL}/updates/${name}`)),
     loadChangelog('CHANGELOG.md'),
     loadChangelog('CHANGELOG.zh-CN.md'),
   ]);
-
+  const existing = { stable: [r2Stable, r2Latest], rc: [r2Rc, r2Candidate] };
   const workdir = join(tmpdir(), `flowie-r2-${Date.now()}`);
   mkdirSync(workdir, { recursive: true });
   try {
     const mirrored = new Map();
-
-    const needsLatest =
-      Boolean(latestStable) &&
-      (r2Latest?.tag !== stableTag || !Array.isArray(r2Latest?.history) || r2Latest.history.length === 0);
-    if (latestStable && needsLatest) {
-      const manifestPath = await mirrorRelease(latestStable, changelogEn, changelogZh, workdir, {
-        isLatestStable: true,
-      });
-      await r2Put('updates/latest.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
-      mirrored.set(stableTag, manifestPath);
-    } else if (latestStable) {
-      console.log(`[sync-r2] updates/latest.json already at ${stableTag}`);
-    }
-
-    const needsCandidate =
-      Boolean(latestAny) &&
-      (r2Candidate?.tag !== anyTag || !Array.isArray(r2Candidate?.history) || r2Candidate.history.length === 0);
-    if (latestAny && needsCandidate) {
-      let manifestPath = mirrored.get(anyTag);
-      if (!manifestPath) {
-        manifestPath = await mirrorRelease(latestAny, changelogEn, changelogZh, workdir, {
-          isLatestStable: false,
-        });
+    for (const [channel, release] of Object.entries(channels)) {
+      if (!release) {
+        console.log(`[sync-r2] No published ${channel} release; not pointing to another channel.`);
+        // If every release in this channel was withdrawn, retire its old pointers safely.
+        // Version 0.0.0 with no assets cannot trigger an update in existing clients.
+        if (existing[channel].some(Boolean)) {
+          const path = join(workdir, `manifest-${channel}.json`);
+          writeFileSync(path, JSON.stringify({ version: '0.0.0', prerelease: false, history: [], assets: {} }, null, 2) + '\n');
+          for (const filename of CHANNEL_FILES[channel]) {
+            await r2Put(`updates/${filename}`, path, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
+          }
+        }
+        continue;
       }
-      await r2Put('updates/candidate.json', manifestPath, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
-      mirrored.set(anyTag, manifestPath);
-    } else if (latestAny) {
-      console.log(`[sync-r2] updates/candidate.json already at ${anyTag}`);
+      const tag = release.tag_name;
+      const version = tag.slice(1);
+      const history = buildChangelogHistory(changelogEn, changelogZh, version, channel === 'rc', publishedTags);
+      const [canonical, alias] = existing[channel];
+      const validManifest = (manifest) => manifest?.tag === tag && manifest.version === version &&
+        manifest.prerelease === isRcTag(tag) && manifest.assets &&
+        JSON.stringify(manifest.history) === JSON.stringify(history) &&
+        ASSETS.every(([key, suffix]) => {
+          const asset = (release.assets || []).find((a) => a && a.name === `Flowie-${version}${suffix}`);
+          if (!asset) return !manifest.assets[key];
+          const entry = manifest.assets[key];
+          return entry?.name === asset.name && entry.size === asset.size &&
+            /^[a-f0-9]{64}$/i.test(entry.sha256) && entry.url === `${PUBLIC_URL}/releases/${tag}/${asset.name}`;
+        });
+      if (validManifest(canonical) && validManifest(alias) && JSON.stringify(canonical) === JSON.stringify(alias)) {
+        console.log(`[sync-r2] ${channel} manifests already at ${tag}`);
+        mirrored.set(tag, canonical);
+        continue;
+      }
+      // Upload all versioned assets before publishing either manifest. Reuse assets when
+      // RC and Stable point at the same final build, but keep channel histories separate.
+      let base = mirrored.get(tag);
+      if (!base || (channel === 'stable' && !validManifest(canonical))) {
+        base = await mirrorRelease(release, changelogEn, changelogZh, workdir, { isLatestStable: channel === 'stable' });
+      }
+      mirrored.set(tag, base);
+      const manifest = { ...base, history };
+      const path = join(workdir, `manifest-${channel}.json`);
+      writeFileSync(path, JSON.stringify(manifest, null, 2) + '\n');
+      for (const filename of CHANNEL_FILES[channel]) {
+        await r2Put(`updates/${filename}`, path, 'application/json; charset=utf-8', 'public, max-age=60, s-maxage=60');
+      }
     }
 
     // Backfill older releases not yet mirrored in R2 so historical download links also use CDN.

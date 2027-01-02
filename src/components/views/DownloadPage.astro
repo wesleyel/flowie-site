@@ -3,7 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Icon from '../Icon.astro';
 import TerminalFrame from '../TerminalFrame.astro';
 import { I18N, SITE, appStoreUrl, localizedPath, type LocaleKey } from '../../data/site';
-import { loadStaticReleases, type StaticReleaseAsset, type StaticReleaseItem } from '../../lib/changelog';
+import { loadStaticReleases, loadNightlyRelease, type StaticReleaseAsset, type StaticReleaseItem } from '../../lib/changelog';
 
 interface Props {
   locale: LocaleKey;
@@ -14,7 +14,9 @@ const isZh = locale === 'zh';
 const t = I18N[locale];
 const releases = loadStaticReleases();
 const VISIBLE_LIMIT = 6;
-const latestStable = releases.find((r) => !r.isCandidate) ?? releases[0] ?? null;
+const latestStable = releases.find((r) => !r.isCandidate) ?? null;
+const latestRc = releases[0] ?? null;
+const nightly = loadNightlyRelease();
 const extraCount = Math.max(0, releases.length - VISIBLE_LIMIT);
 const releasesUrl = `${SITE.githubUrl}/releases`;
 
@@ -161,15 +163,18 @@ const [macMain, macIntel] = latest.macos;
         <a class="btn btn-primary" href="/app/"><Icon name="globe" />{isZh ? '打开网页版' : 'Open the web app'}</a>
       </div>
       <p>{isZh ? '不用安装，免费使用。大纲保存在你的浏览器里，离线也能打开。' : 'Free, with nothing to install. Your outlines stay in your browser and open offline.'}</p>
-      <p class="dl-meta">{isZh ? '目前是预览版。' : 'This is a preview.'}</p>
+      <p class="dl-meta">{isZh ? '网页版为持续更新的预览版，独立于桌面 Stable、RC 和 Nightly 渠道。' : 'The web app is a rolling preview, separate from the desktop Stable, RC and Nightly channels.'}</p>
     </div>
 
-    {latestStable && (
+    {latestStable ? (
       <p class="dl-version">
         <a href={localizedPath(locale, `/changelog/#v${latestStable.version}`)}>{isZh ? `${latestStable.version} 版更新内容` : `What’s new in ${latestStable.version}`}</a>
+        <a href="#rc">RC</a> <a href="#nightly">Nightly</a>
         <a href="#versions">{isZh ? '历史版本' : 'Older versions'}</a>
         <a href="#docker">{isZh ? '自建同步服务' : 'Host your own sync server'}</a>
       </p>
+    ) : (
+      <p class="dl-version">{isZh ? '目前没有已发布的正式版。' : 'No Stable desktop release has been published.'} <a href="#rc">RC</a> <a href="#nightly">Nightly</a></p>
     )}
   </section>
 
@@ -199,6 +204,51 @@ const [macMain, macIntel] = latest.macos;
   </script>
 
   <div class="container narrow">
+  <h2 id="rc">{isZh ? 'RC 候选版渠道' : 'RC channel'}</h2>
+  <p>{isZh ? '正式渠道仅接收正式版；RC 渠道提前接收发布候选版，也会接收后续正式版。测试版可能存在不稳定问题，请先备份数据。' : 'Stable receives only final releases. RC receives release candidates and subsequent final releases. RC builds may be unstable; back up your data first.'}</p>
+  {latestRc?.isCandidate ? (
+    <>
+      <p><a href={latestRc.url}>{latestRc.version}</a> · {isZh ? '最新 RC 候选版' : 'Latest RC build'}</p>
+      <div class="versions-scroll">
+        <table>
+          <thead><tr><th scope="col">{isZh ? '平台' : 'Platform'}</th><th scope="col">{isZh ? '下载' : 'Downloads'}</th></tr></thead>
+          <tbody>
+            {Object.entries(packagesOf(latestRc)).map(([platform, packages]) => (
+              <tr><th scope="row">{platform === 'macos' ? 'macOS' : platform === 'windows' ? 'Windows' : 'Linux'}</th>
+                <td><span class="versions-files">{packages.map((p) => <a {...fileLink(p, latestRc.version)}>{p.label} {p.format}</a>)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ) : (
+    <p>{isZh ? '当前没有比正式版更新的 RC，请使用上方正式版。' : 'No RC build is newer than Stable right now; use the Stable download above.'}</p>
+  )}
+  <p>{isZh ? 'App Store 版通过商店更新，网页版为持续更新的预览版；两者均不使用桌面 RC 或 Nightly 安装包。' : 'The App Store edition updates through the store; the web app is a rolling preview. Neither uses desktop RC or Nightly packages.'}</p>
+
+  <h2 id="nightly">{isZh ? 'Nightly 每日构建渠道' : 'Nightly channel'}</h2>
+  <p>{isZh ? 'Nightly 来自 main 开发分支，仅供主动参与测试的用户。可能包含未完成的功能或不兼容变更。请先备份数据、手动安装，不与正式版或 RC 自动互切。' : 'Nightly builds come from the main development branch and are for opt-in testers only. They may include unfinished features or incompatible changes. Back up data, install manually, and do not switch automatically between Nightly and Stable or RC.'}</p>
+  {nightly ? (
+    <>
+      <p><a href={nightly.url}>{nightly.version}</a> · {isZh ? '已批准的 Nightly 构建' : 'Approved Nightly build'}</p>
+      <div class="versions-scroll">
+        <table>
+          <thead><tr><th scope="col">{isZh ? '平台' : 'Platform'}</th><th scope="col">{isZh ? '下载' : 'Downloads'}</th></tr></thead>
+          <tbody>
+            {Object.entries(packagesOf(nightly)).map(([platform, packages]) => (
+              <tr><th scope="row">{platform === 'macos' ? 'macOS' : platform === 'windows' ? 'Windows' : 'Linux'}</th>
+                <td><span class="versions-files">{packages.map((p) => <a {...fileLink(p, nightly.version)}>{p.label} {p.format}</a>)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ) : (
+    <p>{isZh ? 'Nightly 尚无经批准的公开安装包；不会自动替换为正式版或 RC。' : 'No approved public Nightly package is available yet; Stable and RC builds are not substituted.'}</p>
+  )}
+
   <h2>{isZh ? '两个版本的区别' : 'Compare editions'}</h2>
   <div class="matrix-wrap">
     <table class="matrix-table">
@@ -386,9 +436,9 @@ const [macMain, macIntel] = latest.macos;
                     <td>
                       <a href={r.url}>{r.version}</a>
                       {latestStable && r.tag === latestStable.tag && (
-                        <span class="tag">{isZh ? '最新' : 'Latest'}</span>
+                        <span class="tag">{isZh ? '最新正式版' : 'Latest Stable'}</span>
                       )}
-                      {r.isCandidate && <span class="tag muted">{isZh ? '候选版' : 'Candidate'}</span>}
+                      {r.isCandidate && <span class="tag muted">RC</span>}
                     </td>
                     <td>{r.date || '—'}</td>
                     {[packages.macos, packages.windows, packages.linux].map((list) => (

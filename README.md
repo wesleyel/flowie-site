@@ -5,9 +5,16 @@ Official bilingual (`en` + `zh-CN`) website, user & build documentation, statica
 ## Architecture
 
 - **Zero dual-maintenance**: `scripts/sync-upstream.mjs` pulls `CHANGELOG.md`, `CHANGELOG.zh-CN.md`, published GitHub Releases (`src/generated/releases.json`), and the prebuilt WebAssembly app (`public/app/`) from `wesleyel/flowie` at build time.
+- **Release channels**: Stable uses the highest published final SemVer; RC uses the highest published final or `-rc.N` version. Both Pages and R2 publish `updates/stable.json` and `updates/rc.json`, with the legacy `latest.json` and `candidate.json` aliases. Stable never points to an RC, while RC receives final releases as they become available. The browser app remains the rolling `web-preview` build from main, separate from desktop update channels.
 - **Static downloads**: Every version and asset link on `/download/` and `/zh-cn/download/` is baked into static HTML during CI — visitors' browsers never hit `api.github.com/repos/.../releases`.
 - **Full-text search**: Pagefind indexes both English and Simplified Chinese documentation and changelogs (`⌘K` / `Ctrl+K`).
 - **Community Discussions (`/discussions/`)**: Thin Cloudflare Pages Function (`functions/api/discussions.js`) queries GitHub GraphQL with a read-only `GH_DISSCUSSION_TOKEN` to render the thread list and 1st-floor OP Markdown, while thread detail pages (`?id=<number>`) mount [Giscus](https://giscus.app) with `mapping="number"` for comments, reactions, and GitHub OAuth sign-in.
+
+### Nightly publishing contract
+
+The public Nightly feed is independent of both tagged release discovery and the rolling browser preview. The site only ingests the approved `updates/nightly.json` from the configured R2 origin; `sync-r2.mjs` never writes or replaces that object. Its version must be `X.Y.Z-nightly.YYYYMMDD.RUN_NUMBER.RUN_ATTEMPT`, with `channel: "nightly"`, `published: true`, `prerelease: true`, `source: "main"`, full 40-character hex `commit`, and integer `run_number` and `run_attempt` matching the version. It must provide all six platform assets, exact versioned filenames, positive byte sizes and SHA-256 digests. Assets must reside at `<R2_PUBLIC_URL>/nightly/<version>/<filename>`, not in the tagged releases namespace.
+
+A separate approval-gated, signed publisher is responsible for uploading complete immutable assets before atomically replacing the single Nightly pointer. CI-only `nightly-staging.json` is not public and must have `published: false` with no download links. Missing, malformed, or unpublished feeds produce no Pages Nightly manifest and no Nightly download links. Never substitute Stable/RC; Nightly installation is explicitly manual until cross-channel version/format safety is implemented.
 
 ## Commands
 
